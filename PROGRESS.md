@@ -96,13 +96,30 @@
       - `merge_micro_drills.py` memverifikasi 13 matkul (`130` soal baru, `71` sudut belum terulas, `0` duplikat); `node --check app.js`, `node --check sw.js`, dan `verify_pwa.py` (21 target precache) lulus.
       - Chrome QA mengonfirmasi `Aktif (portal-v12 siap offline)`, `0` error konsol & `0` issue Chromium, Beranda menampilkan `2080` Bank Soal + `Database Visual` (`13 Matkul`, `118 Bab`, `2080 Total Soal`, `71 Sudut UAS Belum Terulas`, `650 Lab`), diagram `FLOW`/`HIERARCHY`/`CURVE`/`MATRIX`/`SCALE` bebas potong & bebas tumpang tindih, siklus **Baca 1 Konteks → Tes Baru (alasan Benar/Kurang Benar/Salah) → Soal Terdahulu** dan **Rollover Cepat** berjalan mulus + tercatat di `Riwayat Sesi`, serta Mobile `390x844` di `Belajar` (`Statistika Sesi 1`) memiliki `nav.bottom-nav` tepat `390px` (ke-5 tab tampil utuh tanpa overflow).
 
+13. **Fitur Laporan Aktivitas Otomatis & Rentang Bebas (`portal-v13`)**:
+    - **Pencatatan Log Aktivitas Lokal (`__activityLog` di `localStorage`)**: Mencatat cap waktu lokal (`ts`, `dateKey`, `timeStr`, `minuteOfDay`) untuk setiap soal yang dikerjakan (matkul, bab, benar/salah, durasi detik), bab yang dibaca & ditandai paham, langkah/sesi Baca–Tes 15 menit, flashcard & micro-drill, serta pelacak menit belajar aktif otomatis (per 15 detik aktif saat tab terlihat).
+    - **Laporan Terjadwal Tanpa Server (`__activityReports` & `#report-ready-banner`)**:
+      - **Laporan Siang** (default pukul `12:00`, rentang aktivitas `09:00–12:00`) dan **Laporan Harian** (default pukul `21:00`, rentang `00:00` sampai saat laporan).
+      - Jam jadwal laporan dan rentang siang dapat diubah dan disimpan di **Pengaturan** (`⏰ Jadwal Laporan Aktivitas Otomatis`), termasuk tombol kembalikan ke default.
+      - Pemicu otomatis tanpa server: berjalan saat aplikasi dibuka (`init`), kembali aktif (`visibilitychange` / `focus`), dan pengecekan ringan `setInterval` 30 detik saat aplikasi terbuka — menampilkan banner **"Laporan siap!"** sekaligus menyimpan laporan ke riwayat.
+    - **Halaman Laporan (`#sec-laporan`, akses via sidebar `Laporan`, topbar `📋 Laporan`, banner, dan Statistik)**:
+      - Ringkasan KPI hari ini, pembuat **Laporan Rentang Bebas** (tanggal + jam mulai & selesai + preset Siang/Seharian), kartu detail laporan dengan **grafik akurasi SVG inline** per matkul dan per bab, daftar bab terkuat, bab dibaca, topik terlemah, daftar soal salah untuk diulang (dengan pratinjau teks bersih), serta target besok.
+      - Tombol **📋 Salin Teks (WhatsApp)** (format ringkas siap tempel tanpa data pribadi), **⬇ Unduh MD** (`laporan_aktivitas_<jenis>_<tanggal>.md` tanpa data pribadi), dan daftar **Riwayat Laporan Per Tanggal**.
+    - **Cadangan JSON (`schema_version: 3`)**: Ekspor & impor cadangan JSON menyertakan penuh `__activityLog`, `__activityReports`, `__reportSettings`, tema, dan ukuran font tanpa data pribadi.
+    - **Service Worker `portal-v13` & Integritas Data**: Cache [sw.js](sw.js) dinaikkan ke `portal-v13` / `portal-runtime-v13` (`v2.6.0`); seluruh isi `data/` tetap tidak diubah (`git status -s -- data/` bersih) dan seluruh path tetap relatif.
+    - **Hasil Uji (`http://localhost:8000` Desktop `1280x800` & Mobile `390x844` + Simulasi Jam `?simTime=`)**:
+      - `node --check app.js`, `node --check sw.js`, `verify_pwa.py` (21 target precache), dan pemeriksaan path relatif lulus 100%.
+      - Simulasi jam di Chrome mengonfirmasi: pukul `10:30` banner belum muncul; aktivitas belajar (2 bab dibaca, 1 flashcard, 3 soal latihan, 1 micro-drill Baca–Tes) tercatat; pukul `12:05` banner **"Laporan Siang siap!"** (`09:00–12:00`) muncul otomatis dan tersimpan; pukul `21:05` banner **"Laporan Harian siap!"** (`00:00–21:05`) muncul otomatis dan tersimpan bersama Laporan Siang di riwayat tanggal yang sama.
+      - Pembuatan laporan rentang bebas (`09:00–11:30`), salin teks WhatsApp, unduh `.md`, simpan & persistensi jadwal baru (`12:30` / `21:30`) lalu reset ke default, serta ekspor cadangan JSON (`9 log aktivitas & 3 riwayat laporan`) lulus tanpa data pribadi.
+      - Tampilan Mobile `390x844` pada Halaman Laporan dan Pengaturan lulus tanpa *horizontal overflow*, label grafik SVG (`50% (2/4)`) tampil penuh tanpa terpotong, pratinjau soal salah bersih dari token `**`/`$`, dan `0` error konsol.
+
 ---
 
 ### Hal yang Tidak Dapat Berjalan Tanpa Server / Keterbatasan Mode Statis
 - **Pustaka Python di luar `stdlib + numpy + pandas`**: Sebanyak 96 lab yang mengimpor `scipy`, `scikit-learn`, atau `matplotlib` tidak dieksekusi di browser dan disajikan sebagai contoh baca-saja beserta output yang diharapkan.
 - **Penyimpanan ke folder disk server secara langsung**: Digantikan oleh unduhan browser (`Blob` + `<a download>`) dan riwayat `localStorage`.
 - **Sinkronisasi lintas perangkat**: Karena tanpa database/server, data `localStorage` hanya tersimpan di browser dan perangkat yang digunakan saat itu; namun pengguna dapat **mengekspor & mengimpor cadangan `.json`** dari menu **Pengaturan** untuk memindahkan progres antar perangkat.
-- **Akses Offline Penuh Sebelum Kunjungan Pertama**: Aset lokal (`index.html`, `styles.css`, `app.js`, `manifest.json`, ikon, dan seluruh `data/`) di-*precache* oleh `sw.js`, sedangkan CDN (KaTeX, Marked.js, Pyodide, Google Fonts) di-*cache* ke `portal-runtime-v12` setelah pertama kali dimuat.
+- **Akses Offline Penuh Sebelum Kunjungan Pertama**: Aset lokal (`index.html`, `styles.css`, `app.js`, `manifest.json`, ikon, dan seluruh `data/`) di-*precache* oleh `sw.js`, sedangkan CDN (KaTeX, Marked.js, Pyodide, Google Fonts) di-*cache* ke `portal-runtime-v13` setelah pertama kali dimuat.
 
 ---
 

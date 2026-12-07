@@ -1177,3 +1177,122 @@ body.theme-dark .opt-fb-row.kurang_benar {
   .visual-compare-row { grid-template-columns: 1fr; }
   .sprint-stage-card { padding: 16px; }
 }
+
+/* =========================================================
+   LAPORAN AKTIVITAS (HARIAN, SIANG, RENTANG BEBAS)
+   ========================================================= */
+.report-ready-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(183,211,192,0.42), rgba(213,200,240,0.42));
+  border: 1.5px solid var(--sage-strong); border-radius: var(--radius-lg);
+  padding: 13px 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+body.theme-dark .report-ready-banner {
+  background: linear-gradient(135deg, rgba(94,140,117,0.34), rgba(145,127,188,0.34));
+  border-color: var(--sage);
+}
+body.focus-mode #report-ready-banner { display: none !important; }
+
+.laporan-hero-card {
+  background: linear-gradient(135deg, rgba(207,227,245,0.36), rgba(183,211,192,0.32), rgba(213,200,240,0.3));
+  border: 1px solid var(--border); border-radius: var(--radius-xl);
+  padding: 18px 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+  max-width: 100%; min-width: 0;
+}
+.laporan-today-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.report-builder-controls {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 10px; align-items: end;
+}
+.schedule-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px; margin-top: 10px;
+}
+.report-field {
+  display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 700;
+  color: var(--text-muted); min-width: 0;
+}
+.report-field input[type="date"],
+.report-field input[type="time"] {
+  width: 100%; min-width: 0; box-sizing: border-box;
+  font-family: inherit; font-size: 14.5px; font-weight: 600;
+  padding: 9px 11px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+}
+.laporan-grid {
+  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 16px; align-items: start;
+}
+.laporan-grid > * { min-width: 0; max-width: 100%; }
+
+.report-detail-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+  padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+}
+.report-type-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 800; padding: 4px 11px; border-radius: 999px;
+}
+.report-type-pill.harian { background: var(--lavender); color: var(--lavender-ink); }
+.report-type-pill.siang { background: var(--peach); color: var(--peach-ink); }
+.report-type-pill.bebas { background: var(--baby-blue); color: var(--baby-blue-ink); }
+
+.report-kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 10px; margin-bottom: 14px;
+}
+.report-sub-box {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 12px 14px; margin-bottom: 12px; min-width: 0; max-width: 100%;
+}
+.report-sub-box h4 { margin: 0 0 8px; font-size: 14.5px; }
+.report-sub-list { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.65; }
+.report-sub-list li { margin-bottom: 4px; word-break: break-word; }
+
+.report-wa-box {
+  width: 100%; min-height: 168px; box-sizing: border-box;
+  font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55;
+  padding: 12px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: var(--code-bg); color: var(--code-ink);
+  resize: vertical; white-space: pre-wrap;
+}
+
+.report-history-group { margin-bottom: 14px; }
+.report-date-heading {
+  font-size: 12.5px; font-weight: 800; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.4px; margin: 0 0 8px;
+}
+.report-hist-card {
+  width: 100%; text-align: left; display: block; cursor: pointer;
+  background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-md);
+  padding: 11px 13px; margin-bottom: 8px; color: var(--text); font-family: inherit;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.report-hist-card:hover { background: var(--bg-hover); transform: translateY(-1px); }
+.report-hist-card.active {
+  border-color: var(--lavender-strong); background: var(--bg-card);
+  box-shadow: 0 4px 14px rgba(130, 110, 185, 0.16);
+}
+.report-hist-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.report-hist-meta {
+  font-size: 12.5px; color: var(--text-muted); margin-top: 5px;
+  display: flex; gap: 10px; flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .laporan-grid { grid-template-columns: 1fr; }
+  .report-builder-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-builder-controls button { grid-column: 1 / -1; }
+}
+@media (max-width: 639px) {
+  .report-builder-controls,
+  .schedule-grid { grid-template-columns: 1fr; }
+  .laporan-hero-card { padding: 14px; }
+  .report-ready-banner { padding: 12px; }
+  .svg-chart-wrap svg { min-width: 0; }
+}

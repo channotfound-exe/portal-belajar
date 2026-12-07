@@ -54,8 +54,64 @@ const state = {
   sandboxMode: false,
   activeSearchHighlight: "",
   gsScope: "all",
+  quizQuestionShownAt: 0,
+  lastChapterLogKey: "",
+  lastChapterLogAt: 0,
+  activeReportId: null,
   progress: loadProgress(),
 };
+
+/* Clock helper with optional ?simTime=YYYY-MM-DDTHH:MM for deterministic testing */
+const SIM_CLOCK_BOOT_MS = Date.now();
+const SIM_CLOCK_ANCHOR_MS = (() => {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("simTime");
+    if (!raw) return null;
+    const m = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$/);
+    if (!m) return null;
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0), 0);
+    return Number.isNaN(d.getTime()) ? null : d.getTime();
+  } catch {
+    return null;
+  }
+})();
+
+function getCurrentTime() {
+  if (SIM_CLOCK_ANCHOR_MS !== null) {
+    return new Date(SIM_CLOCK_ANCHOR_MS + (Date.now() - SIM_CLOCK_BOOT_MS));
+  }
+  return new Date();
+}
+
+function formatDateKey(d = getCurrentTime()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function formatHHMM(d = getCurrentTime()) {
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function parseHHMM(str, fallbackMins = 0) {
+  const m = String(str || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return fallbackMins;
+  const hh = Math.max(0, Math.min(23, Number(m[1])));
+  const mm = Math.max(0, Math.min(59, Number(m[2])));
+  return hh * 60 + mm;
+}
+
+function formatTanggalIndo(dateKey) {
+  const m = String(dateKey || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return String(dateKey || "-");
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  try {
+    return d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  } catch {
+    return dateKey;
+  }
+}
 
 let pyodideInstance = null;
 let pyodideInitPromise = null;
@@ -133,10 +189,89 @@ function getStudySessions() {
 }
 
 function getTodayDateKey() {
-  try {
-    return new Date().toLocaleDateString("en-CA");
-  } catch {
-    return new Date().toISOString().slice(0, 10);
+  return formatDateKey(getCurrentTime());
+}
+
+function getActivityLog() {
+  if (!Array.isArray(state.progress.__activityLog)) {
+    state.progress.__activityLog = [];
+  }
+  return state.progress.__activityLog;
+}
+
+function getActivityReports() {
+  if (!Array.isArray(state.progress.__activityReports)) {
+    state.progress.__activityReports = [];
+  }
+  return state.progress.__activityReports;
+}
+
+function getReportSettings() {
+  if (!state.progress.__reportSettings || typeof state.progress.__reportSettings !== "object") {
+    state.progress.__reportSettings = {
+      dailyTime: "21:00",
+      middayTime: "12:00",
+      middayStart: "09:00",
+      middayEnd: "12:00",
+    };
+  }
+  const s = state.progress.__reportSettings;
+  if (!/^\d{2}:\d{2}$/.test(s.dailyTime || "")) s.dailyTime = "21:00";
+  if (!/^\d{2}:\d{2}$/.test(s.middayTime || "")) s.middayTime = "12:00";
+  if (!/^\d{2}:\d{2}$/.test(s.middayStart || "")) s.middayStart = "09:00";
+  if (!/^\d{2}:\d{2}$/.test(s.middayEnd || "")) s.middayEnd = "12:00";
+  return s;
+}
+
+function cleanPlainPreview(text, maxLen = 110) {
+  let s = String(text || "")
+    .replace(/\$\$[\s\S]*?\$\$/g, " [rumus] ")
+    .replace(/\$([^$]+)\$/g, (_, inner) =>
+      inner
+        .replace(/\\(?:text|mathrm|mathbf)\{([^}]*)\}/g, "$1")
+        .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "$1/$2")
+        .replace(/\\([a-zA-Z]+)/g, "$1")
+        .replace(/[{}]/g, "")
+    )
+    .replace(/\$/g, "")
+    .replace(/[*_`~#]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (s.length > maxLen) {
+    s = `${s.slice(0, maxLen).replace(/\s+\S*$/, "")}…`;
+  }
+  return s;
+}
+
+function logActivityEvent(evt) {
+  const now = getCurrentTime();
+  const log = getActivityLog();
+  const courseObj = evt.course || state.activeCourse || null;
+  const entry = {
+    id: `act_${now.getTime()}_${Math.random().toString(36).slice(2, 7)}`,
+    kind: evt.kind || "soal",
+    ts: now.getTime(),
+    dateKey: formatDateKey(now),
+    timeStr: formatHHMM(now),
+    minuteOfDay: now.getHours() * 60 + now.getMinutes(),
+    courseId: evt.courseId || (courseObj ? courseObj.id : ""),
+    courseTitle: evt.courseTitle || (courseObj ? courseObj.title.split("(")[0].trim() : "Umum"),
+    bab: evt.bab || "",
+    correct: evt.correct === undefined ? null : Boolean(evt.correct),
+    durationSec: Math.max(0, Math.round(Number(evt.durationSec) || 0)),
+    minutes: Number(evt.minutes) || 0,
+    qId: evt.qId !== undefined && evt.qId !== null ? String(evt.qId) : "",
+    qPrompt: evt.qPrompt ? cleanPlainPreview(evt.qPrompt, 115) : "",
+    remedial: evt.remedial || "",
+    detail: evt.detail ? String(evt.detail).slice(0, 120) : "",
+  };
+  log.push(entry);
+  if (log.length > 3000) {
+    log.splice(0, log.length - 3000);
+  }
+  saveProgress();
+  if (state.activeSection === "laporan") {
+    renderLaporanTodayStrip();
   }
 }
 
@@ -268,8 +403,8 @@ function getCourseTheme(cid) {
   return COURSE_THEMES[cid] || { color: "#B7D3C0", emoji: "📘" };
 }
 
-const APP_VERSION = "v2.5.0 (Pastel Kalem — Visual & Sprint 15m)";
-const CACHE_LABEL = "portal-v12";
+const APP_VERSION = "v2.6.0 (Pastel Kalem — Laporan Aktivitas)";
+const CACHE_LABEL = "portal-v13";
 
 /* Theme & Font Size System (saved in localStorage) */
 function getThemePref() {
@@ -768,6 +903,11 @@ async function init() {
     renderDailyReminderBanner();
     refreshGamifyUI();
     refreshSessionsCount();
+    syncReportSettingsUI();
+    checkScheduledActivityReports();
+    initActiveTimeTracker();
+    initReportSchedulerLoop();
+    refreshLaporanCountBadge();
     updateSettingsVersionInfo();
   } catch (err) {
     document.getElementById("course-grid").innerHTML = `<div class="empty-state"><h4>Gagal Memuat Data</h4><p>Pastikan aplikasi dibuka lewat server statis atau GitHub Pages. (${escHtml(err.message)})</p></div>`;
@@ -818,7 +958,10 @@ function navigateTo(sectionName, opts = {}) {
     } else if (sectionName === "statistik") {
       refreshGamifyUI();
       renderAnalyticsTab();
+    } else if (sectionName === "laporan") {
+      renderLaporanPage();
     } else if (sectionName === "pengaturan") {
+      syncReportSettingsUI();
       updateSettingsVersionInfo();
     }
     if (!opts.skipSave && (sectionName === "belajar" || sectionName === "latihan")) {
@@ -1111,9 +1254,10 @@ function bindGlobalEvents() {
   document.getElementById("btn-export-backup-json").addEventListener("click", () => {
     const payload = {
       app: "portal-belajar-sains-data",
-      schema_version: 2,
-      exported_at: new Date().toISOString(),
+      schema_version: 3,
+      exported_at: getCurrentTime().toISOString(),
       theme_pref: getThemePref(),
+      font_size: getFontSizePref(),
       progress: state.progress,
     };
     const filename = `cadangan_progres_portal_${getTodayDateKey()}.json`;
@@ -1126,8 +1270,10 @@ function bindGlobalEvents() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    const actCount = getActivityLog().length;
+    const repCount = getActivityReports().length;
     const msgEl = document.getElementById("backup-status-msg");
-    if (msgEl) msgEl.textContent = `✓ Cadangan lengkap diekspor (${filename}).`;
+    if (msgEl) msgEl.textContent = `✓ Cadangan lengkap diekspor (${filename}) — mencakup ${actCount} log aktivitas & ${repCount} riwayat laporan.`;
   });
 
   const importBtn = document.getElementById("btn-import-backup-json");
@@ -1146,7 +1292,8 @@ function bindGlobalEvents() {
           if (parsed.app === "portal-belajar-sains-data" && parsed.progress && typeof parsed.progress === "object") {
             importedProg = parsed.progress;
             if (parsed.theme_pref) applyTheme(parsed.theme_pref);
-          } else if (parsed.__gamify || parsed.__lastCourseId || parsed.__lastPosition || Object.keys(parsed).some((k) => state.index.some((item) => item.id === k))) {
+            if (parsed.font_size) applyFontSize(parsed.font_size);
+          } else if (parsed.__gamify || parsed.__lastCourseId || parsed.__lastPosition || parsed.__activityLog || parsed.__activityReports || Object.keys(parsed).some((k) => state.index.some((item) => item.id === k))) {
             importedProg = parsed;
           }
         }
@@ -1163,10 +1310,16 @@ function bindGlobalEvents() {
         refreshSessionsCount();
         renderDashboard();
         renderDailyReminderBanner();
+        syncReportSettingsUI();
+        checkScheduledActivityReports();
+        refreshLaporanCountBadge();
         if (state.activeSection === "statistik") renderAnalyticsTab();
+        if (state.activeSection === "laporan") renderLaporanPage();
         updateSettingsVersionInfo();
         const xp = getGamify().xp || 0;
-        if (msgEl) msgEl.textContent = `✅ Cadangan berhasil dipulihkan dari ${file.name} (Total XP: ${xp}).`;
+        const actCount = getActivityLog().length;
+        const repCount = getActivityReports().length;
+        if (msgEl) msgEl.textContent = `✅ Cadangan berhasil dipulihkan dari ${file.name} (XP: ${xp}, Log aktivitas: ${actCount}, Riwayat laporan: ${repCount}).`;
       } catch (err) {
         if (msgEl) msgEl.textContent = `❌ Gagal mengimpor cadangan JSON: ${err.message}`;
       } finally {
@@ -1199,6 +1352,9 @@ function bindGlobalEvents() {
     renderDashboard();
     renderDailyReminderBanner();
     renderPomodoroUI();
+    syncReportSettingsUI();
+    renderReportReadyBanner();
+    refreshLaporanCountBadge();
     updateSettingsVersionInfo();
     if (resetBox) resetBox.style.display = "none";
     const msgEl = document.getElementById("backup-status-msg");
@@ -1686,11 +1842,35 @@ function renderChapterDetail() {
   applyMath(card);
   highlightAndScrollIfActive(card);
 
+  // Catat log aktivitas "bab dibaca" (deduplikasi 5 menit untuk bab yang sama)
+  if (state.activeSection === "belajar" && state.activeBelajarTab === "modul") {
+    const chKey = `${c.id}::${ch.bab}`;
+    const nowMs = Date.now();
+    if (state.lastChapterLogKey !== chKey || nowMs - state.lastChapterLogAt > 300000) {
+      state.lastChapterLogKey = chKey;
+      state.lastChapterLogAt = nowMs;
+      logActivityEvent({
+        kind: "bab_baca",
+        course: c,
+        bab: ch.bab,
+        durationSec: 45,
+        detail: ch.title,
+      });
+    }
+  }
+
   document.getElementById("btn-toggle-mastered").addEventListener("click", () => {
     prog.mastered[ch.bab] = !prog.mastered[ch.bab];
     if (prog.mastered[ch.bab]) {
       awardXp(`bab_${c.id}_${ch.bab}`, 20);
       recordDailyActivity("chapters", c, `Paham ${ch.bab}`);
+      logActivityEvent({
+        kind: "bab_baca",
+        course: c,
+        bab: ch.bab,
+        durationSec: 60,
+        detail: `Ditandai paham: ${ch.title}`,
+      });
     } else {
       saveProgress();
     }
@@ -1944,6 +2124,7 @@ function renderCurrentQuestion() {
   }
 
   const q = state.filteredQuestions[state.activeQIdx];
+  state.quizQuestionShownAt = Date.now();
   const isExamMode = state.quizMode === "exam";
   const chosen = isExamMode ? state.examAnswers[q._key] : getAnswer(prog, q);
   const isFlagged = isFlaggedQ(prog, q);
@@ -2078,6 +2259,18 @@ function renderCurrentQuestion() {
         }
       }
       saveProgress();
+      const qDurSec = Math.max(1, Math.min(600, Math.round((Date.now() - (state.quizQuestionShownAt || Date.now())) / 1000)));
+      logActivityEvent({
+        kind: "soal",
+        course: c,
+        bab: q.bab,
+        correct: optIdx === q.answer_index,
+        durationSec: qDurSec,
+        qId: q.id,
+        qPrompt: q.question,
+        remedial: q.remedial_section || q.bab,
+        detail: `Latihan ${state.quizMode}`,
+      });
       recordDailyActivity("questions", c, `Latihan ${q.bab} #${q.id}`);
       saveLastPosition({ section: "latihan", latihanTab: "quiz", qKey: q._key });
       checkStageCompletionCelebration(c, prog, q._stage);
@@ -2207,6 +2400,23 @@ function finishExam() {
   const examRight = examList.filter((item) => state.examAnswers[item._key] === item.answer_index).length;
   const examAns = examList.filter((item) => state.examAnswers[item._key] !== undefined).length;
   const pct = examList.length ? Math.round((examRight / examList.length) * 100) : 0;
+  const examElapsed = Math.max(1, (state.examTotalSeconds || 0) - (state.examSecondsLeft || 0));
+  const perQDur = examAns ? Math.max(1, Math.round(examElapsed / examAns)) : 15;
+  examList.forEach((q) => {
+    const chosen = state.examAnswers[q._key];
+    if (chosen === undefined) return;
+    logActivityEvent({
+      kind: "soal",
+      course: c,
+      bab: q.bab,
+      correct: chosen === q.answer_index,
+      durationSec: perQDur,
+      qId: q.id,
+      qPrompt: q.question,
+      remedial: q.remedial_section || q.bab,
+      detail: "Simulasi UAS",
+    });
+  });
   recordStudySession({
     courseId: c.id,
     courseTitle: c.title.split("(")[0].trim(),
@@ -2339,6 +2549,14 @@ function rateCurrentFlashcard(nextStatus) {
     awardXp(`fc_${c.id}_${card.cardKey}`, 5);
   }
   saveProgress();
+  logActivityEvent({
+    kind: "flashcard",
+    course: c,
+    bab: card.bab,
+    correct: nextStatus === "hafal",
+    durationSec: 10,
+    detail: card.pointText,
+  });
   recordDailyActivity("flashcards", c, `Flashcard ${card.bab}`);
   refreshGamifyUI();
 
@@ -4483,6 +4701,17 @@ function handleSprintAnswer(optIdx, itemKind, itemData) {
   }
 
   recordDailyActivity("questions", c, `Sprint 15m ${itemData.bab}`);
+  logActivityEvent({
+    kind: itemKind === "new" ? "micro_drill" : "soal",
+    course: c,
+    bab: itemData.bab,
+    correct: isCorrect,
+    durationSec: Math.max(1, Math.round(elapsedMs / 1000)),
+    qId: itemData.id,
+    qPrompt: itemData.question || itemData.title || "",
+    remedial: itemData.remedial_section || itemData.bab,
+    detail: itemKind === "new" ? "Micro-Drill Baca-Tes" : "Rollover Soal Terdahulu",
+  });
   saveProgress();
   refreshGamifyUI();
   updateCourseTopbar();
@@ -4520,6 +4749,13 @@ function finishSprintSession() {
       mode: "Sprint 15m Baca–Tes",
       score: `${sprintState.totalCorrect}/${sprintState.totalAnswered} (${acc}%)`,
       detail: `${sprintState.contextsRead} konteks • ${sprintState.newAnswered} baru + ${sprintState.prevAnswered} terdahulu`,
+    });
+    logActivityEvent({
+      kind: "baca_tes",
+      course: c,
+      bab: sprintState.drills[sprintState.drillIdx]?.bab || "",
+      durationSec: Math.max(15, Math.round((sprintState.totalResponseMs || 0) / 1000)),
+      detail: `Sesi Baca-Tes selesai (${sprintState.totalCorrect}/${sprintState.totalAnswered})`,
     });
     if (sprintState.totalCorrect >= 3) launchSubtleConfetti();
   }
@@ -4592,6 +4828,13 @@ function renderSprintUI() {
     document.getElementById("btn-sprint-go-test")?.addEventListener("click", () => {
       ensureSprintSessionRunning();
       sprintState.contextsRead++;
+      logActivityEvent({
+        kind: "baca_tes",
+        course: c,
+        bab: drill.bab,
+        durationSec: 20,
+        detail: `Baca konteks: ${drill.title}`,
+      });
       sprintState.phase = "test_new";
       sprintState.answeredCurrent = false;
       sprintState.chosenOpt = null;
@@ -4791,6 +5034,806 @@ function renderSprintUI() {
     if (btn) btn.textContent = sprintState.autoAdvancePaused ? "▶ Lanjut Auto" : "⏸ Tahan Baca";
   });
   document.getElementById("btn-rollover-next-now")?.addEventListener("click", advanceRolloverQuestion);
+}
+
+/* =========================================================
+   LAPORAN AKTIVITAS (LOGGING, SCHEDULER, WA & MD EXPORT)
+   ========================================================= */
+let activeTimeTrackerStarted = false;
+let activeStudyAccumSec = 0;
+let lastUserInteractionMs = Date.now();
+let reportSchedulerStarted = false;
+
+function initActiveTimeTracker() {
+  if (activeTimeTrackerStarted) return;
+  activeTimeTrackerStarted = true;
+  const touchActivity = () => {
+    lastUserInteractionMs = Date.now();
+  };
+  ["click", "keydown", "scroll", "touchstart"].forEach((ev) => {
+    window.addEventListener(ev, touchActivity, { passive: true });
+  });
+  setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    if (Date.now() - lastUserInteractionMs > 180000) return;
+    activeStudyAccumSec += 15;
+    if (activeStudyAccumSec >= 60) {
+      activeStudyAccumSec -= 60;
+      const ch = state.activeCourse && (state.activeCourse.chapters || [])[state.activeChapterIdx];
+      logActivityEvent({
+        kind: "active_min",
+        course: state.activeCourse,
+        bab: ch ? ch.bab : "",
+        durationSec: 60,
+        minutes: 1,
+        detail: "Belajar aktif",
+      });
+    }
+  }, 15000);
+}
+
+function initReportSchedulerLoop() {
+  if (reportSchedulerStarted) return;
+  reportSchedulerStarted = true;
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      checkScheduledActivityReports();
+    }
+  });
+  window.addEventListener("focus", () => {
+    checkScheduledActivityReports();
+  });
+  // Cek ringan setiap 30 detik jika aplikasi terbuka tepat saat jam laporan
+  setInterval(() => {
+    if (document.visibilityState === "visible") {
+      checkScheduledActivityReports();
+    }
+  }, 30000);
+
+  bindLaporanEvents();
+}
+
+function refreshLaporanCountBadge() {
+  const badge = document.getElementById("laporan-count-badge");
+  if (!badge) return;
+  const count = getActivityReports().length;
+  badge.textContent = String(count);
+  badge.style.display = count > 0 ? "inline-flex" : "none";
+}
+
+function syncReportSettingsUI() {
+  const s = getReportSettings();
+  const elDaily = document.getElementById("set-daily-report-time");
+  const elMid = document.getElementById("set-midday-report-time");
+  const elStart = document.getElementById("set-midday-start");
+  const elEnd = document.getElementById("set-midday-end");
+  if (elDaily) elDaily.value = s.dailyTime;
+  if (elMid) elMid.value = s.middayTime;
+  if (elStart) elStart.value = s.middayStart;
+  if (elEnd) elEnd.value = s.middayEnd;
+
+  const summary = document.getElementById("laporan-schedule-summary");
+  if (summary) {
+    summary.textContent = `Jadwal aktif: Laporan Siang pukul ${s.middayTime} (${s.middayStart}–${s.middayEnd}) & Laporan Harian pukul ${s.dailyTime} (00:00–${s.dailyTime}).`;
+  }
+}
+
+function computeActivitySummary(dateKey, rangeStart, rangeEnd) {
+  const startMin = parseHHMM(rangeStart, 0);
+  const endMin = parseHHMM(rangeEnd, 23 * 60 + 59);
+  const log = getActivityLog();
+  const events = log.filter((e) => {
+    if (e.dateKey !== dateKey) return false;
+    const m = typeof e.minuteOfDay === "number" ? e.minuteOfDay : parseHHMM(e.timeStr, 0);
+    return m >= startMin && m <= endMin;
+  });
+
+  const activeMinEvents = events.filter((e) => e.kind === "active_min");
+  const loggedMinutes = activeMinEvents.reduce((acc, e) => acc + (e.minutes || 1), 0);
+  const interactionEvents = events.filter((e) => e.kind !== "active_min");
+  const interactionSec = interactionEvents.reduce((acc, e) => acc + (e.durationSec || 15), 0);
+  const totalMinutes = events.length
+    ? Math.max(loggedMinutes, Math.max(1, Math.ceil(interactionSec / 60)))
+    : 0;
+
+  const soalEvents = events.filter((e) => e.kind === "soal" || e.kind === "micro_drill");
+  const totalSoal = soalEvents.length;
+  const benarSoal = soalEvents.filter((e) => e.correct === true).length;
+  const salahSoal = totalSoal - benarSoal;
+  const overallAcc = totalSoal ? Math.round((benarSoal / totalSoal) * 100) : null;
+
+  const babReadMap = new Map();
+  events
+    .filter((e) => e.kind === "bab_baca" && e.bab)
+    .forEach((e) => {
+      const k = `${e.courseId}::${e.bab}`;
+      if (!babReadMap.has(k)) {
+        babReadMap.set(k, { courseId: e.courseId, courseTitle: e.courseTitle || "Umum", bab: e.bab, detail: e.detail || "" });
+      }
+    });
+  const babReadList = Array.from(babReadMap.values());
+
+  const bacaTesCount = events.filter((e) => e.kind === "baca_tes").length;
+  const flashcardEvents = events.filter((e) => e.kind === "flashcard");
+  const flashcardCount = flashcardEvents.length;
+  const flashcardHafal = flashcardEvents.filter((e) => e.correct === true).length;
+  const microDrillCount = events.filter((e) => e.kind === "micro_drill").length;
+
+  const courseMap = new Map();
+  const babMap = new Map();
+  const wrongMap = new Map();
+
+  soalEvents.forEach((e) => {
+    const cid = e.courseId || "umum";
+    const cTitle = e.courseTitle || "Umum";
+    if (!courseMap.has(cid)) {
+      courseMap.set(cid, {
+        courseId: cid,
+        courseTitle: cTitle,
+        total: 0,
+        correct: 0,
+        color: getCourseTheme(cid).color,
+      });
+    }
+    const cRec = courseMap.get(cid);
+    cRec.total++;
+    if (e.correct) cRec.correct++;
+
+    const babName = e.bab || "Umum";
+    const bKey = `${cid}::${babName}`;
+    if (!babMap.has(bKey)) {
+      babMap.set(bKey, {
+        key: bKey,
+        courseId: cid,
+        courseTitle: cTitle,
+        bab: babName,
+        total: 0,
+        correct: 0,
+        wrong: 0,
+        color: getCourseTheme(cid).color,
+      });
+    }
+    const bRec = babMap.get(bKey);
+    bRec.total++;
+    if (e.correct) bRec.correct++;
+    else bRec.wrong++;
+
+    if (!e.correct) {
+      const wKey = `${cid}::${babName}::${e.qId || e.qPrompt.slice(0, 40)}`;
+      if (!wrongMap.has(wKey)) {
+        wrongMap.set(wKey, {
+          courseTitle: cTitle,
+          bab: babName,
+          qId: e.qId || "-",
+          prompt: e.qPrompt || e.detail || "Soal latihan",
+          remedial: e.remedial || babName,
+          timeStr: e.timeStr || "",
+        });
+      }
+    }
+  });
+
+  const byCourse = Array.from(courseMap.values())
+    .map((c) => ({ ...c, acc: c.total ? Math.round((c.correct / c.total) * 100) : 0 }))
+    .sort((a, b) => b.total - a.total || b.acc - a.acc);
+
+  const byBab = Array.from(babMap.values())
+    .map((b) => ({ ...b, acc: b.total ? Math.round((b.correct / b.total) * 100) : 0 }))
+    .sort((a, b) => b.acc - a.acc || b.correct - a.correct);
+
+  const strongestBab = byBab.length ? byBab[0] : null;
+  const weakestTopics = [...byBab]
+    .filter((b) => b.wrong > 0 || b.acc < 80)
+    .sort((a, b) => a.acc - b.acc || b.wrong - a.wrong)
+    .slice(0, 5);
+  const wrongQuestions = Array.from(wrongMap.values()).slice(0, 15);
+
+  const g = getGamify();
+  const dailyTarget = g.dailyTarget || 15;
+  let tomorrowTarget = "";
+  if (weakestTopics.length) {
+    const topWeak = weakestTopics[0];
+    tomorrowTarget = `Ulangi ${topWeak.bab} (${topWeak.courseTitle}, akurasi ${topWeak.acc}%) minimal 10 soal remedial + capai target ${dailyTarget} aktivitas harian.`;
+  } else if (totalSoal > 0 || babReadList.length > 0) {
+    tomorrowTarget = `Pertahankan akurasi tinggi! Lanjutkan 1 bab baru, 1 sesi Baca–Tes 15 menit, dan minimal ${dailyTarget} aktivitas harian.`;
+  } else {
+    tomorrowTarget = `Mulai sesi ringan besok: baca 1 bab ringkas dan kerjakan minimal ${dailyTarget} soal latihan / micro-drill.`;
+  }
+
+  return {
+    eventCount: events.length,
+    totalMinutes,
+    totalSoal,
+    benarSoal,
+    salahSoal,
+    overallAcc,
+    babReadList,
+    bacaTesCount,
+    flashcardCount,
+    flashcardHafal,
+    microDrillCount,
+    byCourse,
+    byBab,
+    strongestBab,
+    weakestTopics,
+    wrongQuestions,
+    tomorrowTarget,
+  };
+}
+
+function buildReportTexts(rep) {
+  const typeLabel =
+    rep.type === "harian"
+      ? "Laporan Harian"
+      : rep.type === "siang"
+        ? "Laporan Siang"
+        : "Laporan Rentang Bebas";
+  const tanggalIndo = formatTanggalIndo(rep.dateKey);
+  const s = rep.summary;
+  const accStr = s.overallAcc === null ? "-" : `${s.overallAcc}%`;
+  const strongestStr = s.strongestBab
+    ? `${s.strongestBab.bab} (${s.strongestBab.courseTitle}, ${s.strongestBab.acc}%)`
+    : "-";
+  const repeatStr = s.weakestTopics.length
+    ? s.weakestTopics.slice(0, 3).map((w) => `${w.bab} (${w.courseTitle}, ${w.acc}%)`).join("; ")
+    : "Tidak ada bab bermasalah";
+
+  // Format singkat siap ditempel ke WhatsApp (tanpa data pribadi)
+  const waLines = [
+    `*LAPORAN AKTIVITAS BELAJAR* (${typeLabel})`,
+    `Tanggal: ${tanggalIndo}`,
+    `Rentang: ${rep.rangeStart} - ${rep.rangeEnd}`,
+    `Total aktif: ${s.totalMinutes} menit`,
+    `Soal: ${s.benarSoal}/${s.totalSoal} benar (${accStr})`,
+    `Aktivitas: ${s.babReadList.length} bab dibaca | ${s.bacaTesCount} Baca-Tes | ${s.flashcardCount} flashcard | ${s.microDrillCount} micro-drill`,
+    `Bab terkuat: ${strongestStr}`,
+    `Harus diulang: ${repeatStr}`,
+    `Target besok: ${s.tomorrowTarget}`,
+  ];
+  const whatsappText = waLines.join("\n");
+
+  // Format Markdown lengkap untuk diunduh (tanpa data pribadi)
+  const md = [];
+  md.push(`# ${typeLabel} — Portal Belajar Sains Data`);
+  md.push("");
+  md.push(`- **Tanggal:** ${tanggalIndo} (\`${rep.dateKey}\`)`);
+  md.push(`- **Rentang Waktu:** ${rep.rangeStart} – ${rep.rangeEnd}`);
+  md.push(`- **Dibuat pada:** ${rep.createdTime}`);
+  md.push("");
+  md.push("## 1. Ringkasan Aktivitas");
+  md.push("| Metrik | Nilai |");
+  md.push("| --- | --- |");
+  md.push(`| Total Menit Belajar Aktif | ${s.totalMinutes} menit |`);
+  md.push(`| Jumlah Soal Dikerjakan | ${s.totalSoal} soal (${s.benarSoal} benar, ${s.salahSoal} salah) |`);
+  md.push(`| Akurasi Keseluruhan | ${accStr} |`);
+  md.push(`| Bab Dibaca | ${s.babReadList.length} bab |`);
+  md.push(`| Sesi / Langkah Baca–Tes | ${s.bacaTesCount} |`);
+  md.push(`| Flashcard & Micro-Drill | ${s.flashcardCount} flashcard (${s.flashcardHafal} hafal) • ${s.microDrillCount} micro-drill |`);
+  md.push(`| Bab Terkuat | ${strongestStr} |`);
+  md.push("");
+
+  md.push("## 2. Akurasi per Mata Kuliah");
+  if (s.byCourse.length) {
+    md.push("| Mata Kuliah | Benar / Total | Akurasi |");
+    md.push("| --- | --- | --- |");
+    s.byCourse.forEach((c) => {
+      md.push(`| ${c.courseTitle} | ${c.correct}/${c.total} | ${c.acc}% |`);
+    });
+  } else {
+    md.push("_Belum ada soal yang dikerjakan pada rentang waktu ini._");
+  }
+  md.push("");
+
+  md.push("## 3. Akurasi per Bab");
+  if (s.byBab.length) {
+    md.push("| Mata Kuliah | Bab | Benar / Total | Akurasi |");
+    md.push("| --- | --- | --- | --- |");
+    s.byBab.forEach((b) => {
+      md.push(`| ${b.courseTitle} | ${b.bab} | ${b.correct}/${b.total} | ${b.acc}% |`);
+    });
+  } else {
+    md.push("_Belum ada rincian soal per bab pada rentang waktu ini._");
+  }
+  md.push("");
+
+  md.push("## 4. Bab yang Dibaca");
+  if (s.babReadList.length) {
+    s.babReadList.forEach((b) => {
+      md.push(`- **${b.courseTitle}** — ${b.bab}${b.detail ? ` (${b.detail})` : ""}`);
+    });
+  } else {
+    md.push("_Belum ada bab yang dibuka pada rentang waktu ini._");
+  }
+  md.push("");
+
+  md.push("## 5. Topik Terlemah & Prioritas Ulang");
+  if (s.weakestTopics.length) {
+    s.weakestTopics.forEach((w, idx) => {
+      md.push(`${idx + 1}. **${w.bab}** (${w.courseTitle}) — Akurasi **${w.acc}%** (${w.wrong} salah dari ${w.total} soal)`);
+    });
+  } else {
+    md.push("_Tidak ada topik terlemah yang tercatat pada rentang ini._");
+  }
+  md.push("");
+
+  md.push("## 6. Daftar Soal Salah untuk Diulang");
+  if (s.wrongQuestions.length) {
+    s.wrongQuestions.forEach((wq, idx) => {
+      md.push(`${idx + 1}. [${wq.courseTitle} • ${wq.bab} • #${wq.qId}] ${cleanPlainPreview(wq.prompt, 115)} _(Materi: ${wq.remedial})_`);
+    });
+  } else {
+    md.push("_Tidak ada soal salah pada rentang waktu ini._");
+  }
+  md.push("");
+
+  md.push("## 7. Target Besok");
+  md.push(`- ${s.tomorrowTarget}`);
+  md.push("");
+
+  return { whatsappText, markdownText: md.join("\n") };
+}
+
+function generateActivityReport({ type = "bebas", dateKey, rangeStart, rangeEnd, autoKey = null }) {
+  const now = getCurrentTime();
+  const dKey = dateKey || formatDateKey(now);
+  const rStart = rangeStart || "00:00";
+  const rEnd = rangeEnd || formatHHMM(now);
+  const summary = computeActivitySummary(dKey, rStart, rEnd);
+  const rep = {
+    id: `rep_${type}_${dKey}_${now.getTime()}_${Math.random().toString(36).slice(2, 5)}`,
+    autoKey: autoKey || null,
+    type, // harian | siang | bebas
+    dateKey: dKey,
+    rangeStart: rStart,
+    rangeEnd: rEnd,
+    createdAt: now.getTime(),
+    createdTime: `${dKey} ${formatHHMM(now)}`,
+    summary,
+  };
+  const texts = buildReportTexts(rep);
+  rep.whatsappText = texts.whatsappText;
+  rep.markdownText = texts.markdownText;
+
+  const list = getActivityReports();
+  list.unshift(rep);
+  if (list.length > 120) list.length = 120;
+  saveProgress();
+  refreshLaporanCountBadge();
+  return rep;
+}
+
+function checkScheduledActivityReports() {
+  const s = getReportSettings();
+  const now = getCurrentTime();
+  const today = formatDateKey(now);
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const reports = getActivityReports();
+  let newlyCreated = null;
+
+  // 1. Cek Laporan Siang (default 12:00, rentang 09:00-12:00)
+  const middayMin = parseHHMM(s.middayTime, 12 * 60);
+  const middayKey = `siang_${today}`;
+  if (nowMin >= middayMin && !reports.some((r) => r.autoKey === middayKey)) {
+    newlyCreated = generateActivityReport({
+      type: "siang",
+      dateKey: today,
+      rangeStart: s.middayStart,
+      rangeEnd: s.middayEnd,
+      autoKey: middayKey,
+    });
+  }
+
+  // 2. Cek Laporan Harian (default 21:00, rentang 00:00 sampai saat laporan)
+  const dailyMin = parseHHMM(s.dailyTime, 21 * 60);
+  const dailyKey = `harian_${today}`;
+  if (nowMin >= dailyMin && !reports.some((r) => r.autoKey === dailyKey)) {
+    newlyCreated = generateActivityReport({
+      type: "harian",
+      dateKey: today,
+      rangeStart: "00:00",
+      rangeEnd: formatHHMM(now),
+      autoKey: dailyKey,
+    });
+  }
+
+  if (newlyCreated) {
+    state.progress.__readyReportId = newlyCreated.id;
+    if (state.progress.__dismissedReportBannerId === newlyCreated.id) {
+      delete state.progress.__dismissedReportBannerId;
+    }
+    saveProgress();
+    if (state.activeSection === "laporan") {
+      state.activeReportId = newlyCreated.id;
+      renderLaporanPage();
+    }
+  }
+  renderReportReadyBanner();
+}
+
+function renderReportReadyBanner() {
+  const banner = document.getElementById("report-ready-banner");
+  if (!banner) return;
+  const today = getTodayDateKey();
+  const reports = getActivityReports();
+  let targetRep = reports.find((r) => r.id === state.progress.__readyReportId && r.dateKey === today);
+  if (!targetRep) {
+    targetRep = reports.find((r) => r.dateKey === today && (r.type === "harian" || r.type === "siang"));
+  }
+  if (!targetRep || state.progress.__dismissedReportBannerId === targetRep.id) {
+    banner.style.display = "none";
+    return;
+  }
+  const titleEl = document.getElementById("report-ready-title");
+  const descEl = document.getElementById("report-ready-desc");
+  const typeLabel = targetRep.type === "harian" ? "Laporan Harian" : "Laporan Siang";
+  const s = targetRep.summary;
+  const accStr = s.overallAcc === null ? "-" : `${s.overallAcc}%`;
+  if (titleEl) titleEl.textContent = `${typeLabel} siap!`;
+  if (descEl) {
+    descEl.textContent = `Rentang ${targetRep.rangeStart}–${targetRep.rangeEnd} • ${s.totalMinutes} menit aktif • ${s.benarSoal}/${s.totalSoal} soal benar (${accStr}) • tersimpan di riwayat.`;
+  }
+  banner.dataset.reportId = targetRep.id;
+  banner.style.display = "flex";
+}
+
+function renderLaporanTodayStrip() {
+  const host = document.getElementById("laporan-today-strip");
+  if (!host) return;
+  const today = getTodayDateKey();
+  const nowStr = formatHHMM(getCurrentTime());
+  const sum = computeActivitySummary(today, "00:00", nowStr);
+  const accStr = sum.overallAcc === null ? "-" : `${sum.overallAcc}%`;
+  host.innerHTML = `
+    <div class="stat-tile s-sage"><div class="stat-num">${sum.totalMinutes}m</div><div class="stat-lbl">Menit Aktif Hari Ini</div></div>
+    <div class="stat-tile s-lav"><div class="stat-num">${sum.benarSoal}/${sum.totalSoal}</div><div class="stat-lbl">Soal Benar (${accStr})</div></div>
+    <div class="stat-tile s-blue"><div class="stat-num">${sum.babReadList.length}</div><div class="stat-lbl">Bab Dibaca</div></div>
+    <div class="stat-tile s-peach"><div class="stat-num">${sum.bacaTesCount + sum.flashcardCount}</div><div class="stat-lbl">Baca–Tes &amp; Flashcard</div></div>`;
+}
+
+function renderLaporanPage() {
+  syncReportSettingsUI();
+  renderLaporanTodayStrip();
+
+  const dateInput = document.getElementById("rep-custom-date");
+  if (dateInput && !dateInput.value) {
+    dateInput.value = getTodayDateKey();
+  }
+
+  const reports = getActivityReports();
+  const totalEl = document.getElementById("laporan-history-total");
+  if (totalEl) totalEl.textContent = `${reports.length} laporan`;
+
+  if (!state.activeReportId && reports.length) {
+    state.activeReportId = reports[0].id;
+  } else if (state.activeReportId && !reports.some((r) => r.id === state.activeReportId)) {
+    state.activeReportId = reports[0] ? reports[0].id : null;
+  }
+
+  renderActivityReportsHistory(reports);
+  const activeRep = reports.find((r) => r.id === state.activeReportId) || null;
+  renderActiveReportDetail(activeRep);
+}
+
+function renderActivityReportsHistory(reports) {
+  const host = document.getElementById("activity-reports-history");
+  if (!host) return;
+  if (!reports.length) {
+    host.innerHTML = `<div class="empty-state" style="padding:20px;"><p style="margin:0;">Belum ada riwayat laporan. Gunakan tombol <strong>Buat Laporan Sekarang</strong> atau tunggu jadwal otomatis (12:00 &amp; 21:00).</p></div>`;
+    return;
+  }
+
+  // Kelompokkan per tanggal (dateKey terbaru dulu)
+  const grouped = new Map();
+  reports.forEach((r) => {
+    const dk = r.dateKey || "Tanpa Tanggal";
+    if (!grouped.has(dk)) grouped.set(dk, []);
+    grouped.get(dk).push(r);
+  });
+
+  const sortedDates = Array.from(grouped.keys()).sort((a, b) => (a < b ? 1 : -1));
+  host.innerHTML = sortedDates
+    .map((dk) => {
+      const items = grouped.get(dk);
+      const cardsHtml = items
+        .map((r) => {
+          const typeLabel =
+            r.type === "harian" ? "🌙 Laporan Harian" : r.type === "siang" ? "☀️ Laporan Siang" : "⚡ Rentang Bebas";
+          const s = r.summary;
+          const accStr = s.overallAcc === null ? "-" : `${s.overallAcc}%`;
+          return `
+            <button type="button" class="report-hist-card ${r.id === state.activeReportId ? "active" : ""}" data-report-id="${escHtml(r.id)}">
+              <div class="report-hist-top">
+                <span class="report-type-pill ${escHtml(r.type)}">${typeLabel}</span>
+                <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${escHtml(r.rangeStart)}–${escHtml(r.rangeEnd)}</span>
+              </div>
+              <div class="report-hist-meta">
+                <span>⏱ ${s.totalMinutes} mnt</span>
+                <span>📝 ${s.benarSoal}/${s.totalSoal} (${accStr})</span>
+                <span>📖 ${s.babReadList.length} bab</span>
+              </div>
+            </button>`;
+        })
+        .join("");
+      return `
+        <div class="report-history-group">
+          <div class="report-date-heading">📅 ${escHtml(formatTanggalIndo(dk))}</div>
+          ${cardsHtml}
+        </div>`;
+    })
+    .join("");
+
+  host.querySelectorAll(".report-hist-card").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeReportId = btn.dataset.reportId;
+      renderLaporanPage();
+    });
+  });
+}
+
+function renderActiveReportDetail(rep) {
+  const host = document.getElementById("active-report-view");
+  if (!host) return;
+  if (!rep) {
+    host.innerHTML = `
+      <div class="empty-state" style="padding:26px;">
+        <h4>Belum ada laporan terpilih</h4>
+        <p>Klik <strong>Buat Laporan Sekarang</strong> di atas, atau tunggu Laporan Siang / Laporan Harian otomatis saat jadwalnya tiba.</p>
+      </div>`;
+    return;
+  }
+
+  const s = rep.summary;
+  const typeLabel =
+    rep.type === "harian" ? "🌙 Laporan Harian" : rep.type === "siang" ? "☀️ Laporan Siang" : "⚡ Laporan Rentang Bebas";
+  const accStr = s.overallAcc === null ? "-" : `${s.overallAcc}%`;
+
+  const courseRows = s.byCourse.map((c) => ({
+    label: c.courseTitle,
+    pct: c.acc,
+    barColor: c.color || "#B7D3C0",
+    valueText: `${c.acc}% (${c.correct}/${c.total})`,
+  }));
+  const babRows = s.byBab.slice(0, 8).map((b) => ({
+    label: `${b.bab} (${b.courseTitle.slice(0, 10)})`,
+    pct: b.acc,
+    barColor: b.acc >= 80 ? "#88BCA1" : b.acc >= 60 ? "#F2BE8C" : "#E59A9A",
+    valueText: `${b.acc}% (${b.correct}/${b.total})`,
+  }));
+
+  const chartHtml = courseRows.length
+    ? `<div class="report-sub-box">
+        <h4>📊 Grafik Akurasi per Mata Kuliah</h4>
+        <div class="svg-chart-wrap">${renderHorizontalSvgBarChart({ rows: courseRows, emptyText: "Belum ada soal pada rentang ini.", targetThreshold: 80 })}</div>
+      </div>`
+    : `<div class="report-sub-box"><h4>📊 Grafik Akurasi</h4><p class="muted" style="margin:0;font-size:13.5px;">Belum ada soal yang dikerjakan pada rentang ${escHtml(rep.rangeStart)}–${escHtml(rep.rangeEnd)}.</p></div>`;
+
+  const babChartHtml = babRows.length
+    ? `<div class="report-sub-box">
+        <h4>📈 Grafik Akurasi per Bab</h4>
+        <div class="svg-chart-wrap">${renderHorizontalSvgBarChart({ rows: babRows, emptyText: "Belum ada data bab.", targetThreshold: 80 })}</div>
+      </div>`
+    : "";
+
+  const babReadHtml = s.babReadList.length
+    ? `<ul class="report-sub-list">${s.babReadList
+        .map((b) => `<li><strong>${escHtml(b.courseTitle)}</strong> — ${escHtml(b.bab)}${b.detail ? ` (${escHtml(b.detail)})` : ""}</li>`)
+        .join("")}</ul>`
+    : `<p class="muted" style="margin:0;font-size:13.5px;">Belum ada bab dibaca pada rentang waktu ini.</p>`;
+
+  const weakHtml = s.weakestTopics.length
+    ? `<ul class="report-sub-list">${s.weakestTopics
+        .map((w) => `<li><strong>${escHtml(w.bab)}</strong> (${escHtml(w.courseTitle)}) — Akurasi <strong>${w.acc}%</strong> (${w.wrong} salah dari ${w.total})</li>`)
+        .join("")}</ul>`
+    : `<p class="muted" style="margin:0;font-size:13.5px;">🎉 Tidak ada topik bermasalah pada rentang waktu ini.</p>`;
+
+  const wrongQHtml = s.wrongQuestions.length
+    ? `<ul class="report-sub-list">${s.wrongQuestions
+        .map((wq) => `<li><strong>${escHtml(wq.courseTitle)} • ${escHtml(wq.bab)} (#${escHtml(wq.qId)})</strong>: ${escHtml(cleanPlainPreview(wq.prompt, 115))} <span class="muted">(${escHtml(wq.remedial)})</span></li>`)
+        .join("")}</ul>`
+    : `<p class="muted" style="margin:0;font-size:13.5px;">Tidak ada soal salah untuk diulang pada rentang ini.</p>`;
+
+  host.innerHTML = `
+    <div class="report-detail-head">
+      <div>
+        <span class="report-type-pill ${escHtml(rep.type)}">${typeLabel}</span>
+        <h3 style="margin:6px 0 2px;">${escHtml(formatTanggalIndo(rep.dateKey))}</h3>
+        <div class="muted" style="font-size:13px;">Rentang: <strong>${escHtml(rep.rangeStart)} – ${escHtml(rep.rangeEnd)}</strong> • Dibuat: ${escHtml(rep.createdTime)}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-copy-wa-report" class="btn btn-primary btn-sm" type="button">📋 Salin Teks (WhatsApp)</button>
+        <button id="btn-download-report-md" class="btn btn-ghost btn-sm" type="button">⬇ Unduh MD</button>
+        <button id="btn-delete-active-report" class="btn btn-ghost btn-sm" type="button" title="Hapus laporan ini">🗑</button>
+      </div>
+    </div>
+    <div id="report-action-status" class="save-status" style="margin-bottom:10px;"></div>
+
+    <div class="report-kpi-grid">
+      <div class="stat-tile s-sage"><div class="stat-num">${s.totalMinutes} mnt</div><div class="stat-lbl">Menit Aktif</div></div>
+      <div class="stat-tile s-lav"><div class="stat-num">${s.benarSoal}/${s.totalSoal}</div><div class="stat-lbl">Soal (${accStr})</div></div>
+      <div class="stat-tile s-blue"><div class="stat-num">${s.babReadList.length}</div><div class="stat-lbl">Bab Dibaca</div></div>
+      <div class="stat-tile s-peach"><div class="stat-num">${s.bacaTesCount} / ${s.flashcardCount}</div><div class="stat-lbl">Baca–Tes / FC</div></div>
+    </div>
+
+    ${chartHtml}
+    ${babChartHtml}
+
+    <div class="report-sub-box">
+      <h4>🏆 Bab Terkuat &amp; 📖 Bab yang Dibaca</h4>
+      <p style="margin:0 0 8px;font-size:13.5px;"><strong>Bab Terkuat:</strong> ${
+        s.strongestBab
+          ? `${escHtml(s.strongestBab.bab)} (${escHtml(s.strongestBab.courseTitle)}, ${s.strongestBab.acc}%)`
+          : "Belum ada data soal"
+      }</p>
+      ${babReadHtml}
+    </div>
+
+    <div class="report-sub-box">
+      <h4>⚠️ Topik Terlemah (Harus Diulang)</h4>
+      ${weakHtml}
+    </div>
+
+    <div class="report-sub-box">
+      <h4>🔁 Daftar Soal Salah untuk Diulang</h4>
+      ${wrongQHtml}
+    </div>
+
+    <div class="report-sub-box">
+      <h4>🎯 Target Besok</h4>
+      <p style="margin:0;font-size:13.5px;">${escHtml(s.tomorrowTarget)}</p>
+    </div>
+
+    <div class="report-sub-box">
+      <h4>💬 Teks Ringkas Siap Tempel ke WhatsApp (Tanpa Data Pribadi)</h4>
+      <textarea id="report-wa-preview" class="report-wa-box" aria-label="Teks ringkas laporan untuk WhatsApp" readonly>${escHtml(rep.whatsappText)}</textarea>
+    </div>`;
+
+  document.getElementById("btn-copy-wa-report")?.addEventListener("click", async () => {
+    const status = document.getElementById("report-action-status");
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(rep.whatsappText);
+      } else {
+        const ta = document.getElementById("report-wa-preview");
+        ta.select();
+        document.execCommand("copy");
+      }
+      if (status) status.textContent = "✓ Teks laporan berhasil disalin — siap ditempel ke WhatsApp!";
+    } catch {
+      const ta = document.getElementById("report-wa-preview");
+      if (ta) { ta.select(); document.execCommand("copy"); }
+      if (status) status.textContent = "✓ Teks laporan disalin ke clipboard.";
+    }
+  });
+
+  document.getElementById("btn-download-report-md")?.addEventListener("click", () => {
+    const filename = `laporan_aktivitas_${rep.type}_${rep.dateKey}.md`;
+    const blob = new Blob([rep.markdownText], { type: "text/markdown;charset=utf-8" });
+    const a = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    const status = document.getElementById("report-action-status");
+    if (status) status.textContent = `✓ File ${filename} berhasil diunduh (tanpa data pribadi).`;
+  });
+
+  document.getElementById("btn-delete-active-report")?.addEventListener("click", () => {
+    const list = getActivityReports();
+    const idx = list.findIndex((item) => item.id === rep.id);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      saveProgress();
+      refreshLaporanCountBadge();
+      state.activeReportId = list[0] ? list[0].id : null;
+      renderLaporanPage();
+      renderReportReadyBanner();
+    }
+  });
+}
+
+function bindLaporanEvents() {
+  document.getElementById("btn-laporan-top")?.addEventListener("click", () => navigateTo("laporan"));
+  document.getElementById("btn-stat-goto-laporan")?.addEventListener("click", () => navigateTo("laporan"));
+  document.getElementById("btn-laporan-goto-settings")?.addEventListener("click", () => navigateTo("pengaturan"));
+  document.getElementById("btn-settings-open-laporan")?.addEventListener("click", () => navigateTo("laporan"));
+
+  document.getElementById("btn-open-ready-report")?.addEventListener("click", () => {
+    const banner = document.getElementById("report-ready-banner");
+    const rid = banner?.dataset.reportId;
+    if (rid) {
+      state.activeReportId = rid;
+      state.progress.__dismissedReportBannerId = rid;
+      saveProgress();
+    }
+    renderReportReadyBanner();
+    navigateTo("laporan");
+  });
+
+  document.getElementById("btn-dismiss-ready-report")?.addEventListener("click", () => {
+    const banner = document.getElementById("report-ready-banner");
+    const rid = banner?.dataset.reportId;
+    if (rid) {
+      state.progress.__dismissedReportBannerId = rid;
+      saveProgress();
+    }
+    renderReportReadyBanner();
+  });
+
+  document.getElementById("btn-rep-preset-midday")?.addEventListener("click", () => {
+    const s = getReportSettings();
+    const d = document.getElementById("rep-custom-date");
+    const st = document.getElementById("rep-custom-start");
+    const en = document.getElementById("rep-custom-end");
+    if (d) d.value = getTodayDateKey();
+    if (st) st.value = s.middayStart;
+    if (en) en.value = s.middayEnd;
+  });
+
+  document.getElementById("btn-rep-preset-today")?.addEventListener("click", () => {
+    const d = document.getElementById("rep-custom-date");
+    const st = document.getElementById("rep-custom-start");
+    const en = document.getElementById("rep-custom-end");
+    if (d) d.value = getTodayDateKey();
+    if (st) st.value = "00:00";
+    if (en) en.value = formatHHMM(getCurrentTime());
+  });
+
+  document.getElementById("btn-create-custom-report")?.addEventListener("click", () => {
+    const dateKey = document.getElementById("rep-custom-date")?.value || getTodayDateKey();
+    const startVal = document.getElementById("rep-custom-start")?.value || "00:00";
+    const endVal = document.getElementById("rep-custom-end")?.value || formatHHMM(getCurrentTime());
+    const status = document.getElementById("report-builder-status");
+    if (parseHHMM(startVal, 0) > parseHHMM(endVal, 1439)) {
+      if (status) status.textContent = "⚠ Jam mulai tidak boleh lebih besar dari jam selesai.";
+      return;
+    }
+    const rep = generateActivityReport({
+      type: "bebas",
+      dateKey,
+      rangeStart: startVal,
+      rangeEnd: endVal,
+    });
+    state.activeReportId = rep.id;
+    renderLaporanPage();
+    if (status) status.textContent = `✓ Laporan rentang ${startVal}–${endVal} (${dateKey}) dibuat dan disimpan ke riwayat.`;
+  });
+
+  document.getElementById("btn-save-report-schedule")?.addEventListener("click", () => {
+    const s = getReportSettings();
+    const dailyTime = document.getElementById("set-daily-report-time")?.value || "21:00";
+    const middayTime = document.getElementById("set-midday-report-time")?.value || "12:00";
+    const middayStart = document.getElementById("set-midday-start")?.value || "09:00";
+    const middayEnd = document.getElementById("set-midday-end")?.value || "12:00";
+    const status = document.getElementById("report-schedule-status");
+    if (parseHHMM(middayStart, 540) > parseHHMM(middayEnd, 720)) {
+      if (status) status.textContent = "⚠ Jam mulai rentang siang tidak boleh melewati jam selesai.";
+      return;
+    }
+    s.dailyTime = dailyTime;
+    s.middayTime = middayTime;
+    s.middayStart = middayStart;
+    s.middayEnd = middayEnd;
+    saveProgress();
+    syncReportSettingsUI();
+    checkScheduledActivityReports();
+    if (status) status.textContent = `✓ Jadwal tersimpan: Siang ${middayTime} (${middayStart}–${middayEnd}), Harian ${dailyTime}.`;
+  });
+
+  document.getElementById("btn-reset-report-schedule")?.addEventListener("click", () => {
+    const s = getReportSettings();
+    s.dailyTime = "21:00";
+    s.middayTime = "12:00";
+    s.middayStart = "09:00";
+    s.middayEnd = "12:00";
+    saveProgress();
+    syncReportSettingsUI();
+    const status = document.getElementById("report-schedule-status");
+    if (status) status.textContent = "✓ Jadwal dikembalikan ke default (Siang 12:00 [09:00–12:00], Harian 21:00).";
+  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {

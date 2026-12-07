@@ -48,6 +48,10 @@
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
           <span>Statistik</span>
         </button>
+        <button class="nav-item" data-nav="laporan">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <span>Laporan</span>
+        </button>
         <button class="nav-item" data-nav="pengaturan">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>Pengaturan</span>
@@ -119,6 +123,11 @@
             <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <span class="hide-xs">Cari</span>
           </button>
+          <button id="btn-laporan-top" class="btn btn-ghost btn-sm" title="Laporan Aktivitas Harian & Siang" aria-label="Halaman Laporan Aktivitas">
+            <span>📋</span>
+            <span class="hide-xs">Laporan</span>
+            <span class="badge-count" id="laporan-count-badge" style="display:none;">0</span>
+          </button>
           <button id="btn-sessions-modal" class="btn btn-ghost btn-sm" title="Riwayat Laporan Sesi MD">
             <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             <span class="hide-xs">Riwayat MD</span>
@@ -144,6 +153,21 @@
           <div class="reminder-actions">
             <button id="btn-reminder-start" class="btn btn-primary btn-sm">▶ Mulai Belajar</button>
             <button id="btn-reminder-dismiss" class="btn btn-ghost btn-sm" aria-label="Tutup pengingat hari ini">Nanti</button>
+          </div>
+        </div>
+
+        <!-- BANNER LAPORAN AKTIVITAS SIAP (AUTO-TRIGGER TANPA SERVER) -->
+        <div id="report-ready-banner" class="report-ready-banner" style="display:none;" role="status">
+          <div class="reminder-left">
+            <span class="reminder-icon" aria-hidden="true">📋</span>
+            <div>
+              <strong id="report-ready-title">Laporan siap!</strong>
+              <div class="muted" id="report-ready-desc" style="font-size:13px;"></div>
+            </div>
+          </div>
+          <div class="reminder-actions">
+            <button id="btn-open-ready-report" class="btn btn-primary btn-sm">📊 Buka Laporan</button>
+            <button id="btn-dismiss-ready-report" class="btn btn-ghost btn-sm" aria-label="Tutup banner laporan siap">Tutup</button>
           </div>
         </div>
 
@@ -474,6 +498,7 @@
               <div class="gamify-pills">
                 <span class="g-pill g-peach">🔥 Streak <strong id="stat-streak">1</strong> hari</span>
                 <span class="g-pill g-lavender">✨ <strong id="stat-xp">0</strong> XP</span>
+                <button id="btn-stat-goto-laporan" class="btn btn-primary btn-sm" type="button">📋 Laporan Aktivitas →</button>
               </div>
             </div>
 
@@ -551,6 +576,77 @@
           </div>
         </section>
 
+        <!-- SECTION 4B: LAPORAN AKTIVITAS -->
+        <section id="sec-laporan" class="page-section">
+          <div class="laporan-hero-card">
+            <div class="row-between" style="gap:12px;">
+              <div>
+                <span class="hero-chip">📋 Laporan Aktivitas Otomatis • 100% Lokal di Browser</span>
+                <h2 style="margin:6px 0 4px;">Laporan Aktivitas Belajar</h2>
+                <p class="muted" id="laporan-schedule-summary" style="margin:0;">Jadwal aktif: Laporan Siang pukul 12:00 (09:00–12:00) &amp; Laporan Harian pukul 21:00 (00:00–21:00).</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btn-laporan-goto-settings" class="btn btn-ghost btn-sm" type="button">⏰ Ubah Jadwal</button>
+              </div>
+            </div>
+            <div class="laporan-today-strip" id="laporan-today-strip"></div>
+          </div>
+
+          <!-- Buat Laporan Rentang Bebas -->
+          <div class="analytics-card report-builder-card" style="margin-bottom:16px;">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <h3 style="margin:0;">⚡ Buat Laporan Sekarang (Rentang Bebas)</h3>
+                <p class="muted" style="margin:2px 0 0;">Pilih tanggal serta jam mulai &amp; selesai untuk merangkum aktivitas belajar secara instan.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btn-rep-preset-midday" class="btn btn-ghost btn-sm" type="button">☀️ Preset Siang</button>
+                <button id="btn-rep-preset-today" class="btn btn-ghost btn-sm" type="button">🌙 Preset Seharian</button>
+              </div>
+            </div>
+            <div class="report-builder-controls">
+              <label class="report-field">
+                <span>Tanggal</span>
+                <input type="date" id="rep-custom-date" />
+              </label>
+              <label class="report-field">
+                <span>Jam Mulai</span>
+                <input type="time" id="rep-custom-start" value="00:00" />
+              </label>
+              <label class="report-field">
+                <span>Jam Selesai</span>
+                <input type="time" id="rep-custom-end" value="23:59" />
+              </label>
+              <button id="btn-create-custom-report" class="btn btn-primary" type="button">📋 Buat Laporan Sekarang</button>
+            </div>
+            <div id="report-builder-status" class="save-status" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="laporan-grid">
+            <!-- Detail Laporan Terpilih -->
+            <div class="analytics-card" id="active-report-panel">
+              <div id="active-report-view">
+                <div class="empty-state" style="padding:26px;">
+                  <h4>Belum ada laporan terpilih</h4>
+                  <p>Klik <strong>Buat Laporan Sekarang</strong> di atas, atau tunggu Laporan Siang / Laporan Harian otomatis saat jadwalnya tiba.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Riwayat Laporan Per Tanggal -->
+            <div class="analytics-card">
+              <div class="row-between" style="margin-bottom:10px;">
+                <div>
+                  <h3 style="margin:0;">🗓️ Riwayat Laporan Per Tanggal</h3>
+                  <p class="muted" style="margin:2px 0 0;">Tersimpan otomatis di browser dan ikut dalam cadangan JSON.</p>
+                </div>
+                <span class="c-badge" id="laporan-history-total">0 laporan</span>
+              </div>
+              <div id="activity-reports-history"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- SECTION 5: PENGATURAN -->
         <section id="sec-pengaturan" class="page-section">
           <div class="settings-grid">
@@ -573,6 +669,35 @@
                 <button class="btn btn-ghost btn-sm" data-font-size="20">Ekstra (20px)</button>
               </div>
               <p class="muted" id="font-size-note" style="margin-top:8px;">Ukuran font saat ini: Normal (16px)</p>
+            </div>
+
+            <div class="settings-card">
+              <h3>⏰ Jadwal Laporan Aktivitas Otomatis</h3>
+              <p class="muted">Atur jam pemicu Laporan Harian dan Laporan Siang beserta rentang waktu aktivitasnya. Tanpa server: laporan dicek otomatis saat aplikasi dibuka, kembali aktif, atau tepat pada jam laporan.</p>
+              <div class="schedule-grid">
+                <label class="report-field">
+                  <span>Jam Laporan Harian (00:00 s.d. jam ini)</span>
+                  <input type="time" id="set-daily-report-time" value="21:00" />
+                </label>
+                <label class="report-field">
+                  <span>Jam Laporan Siang</span>
+                  <input type="time" id="set-midday-report-time" value="12:00" />
+                </label>
+                <label class="report-field">
+                  <span>Mulai Rentang Aktivitas Siang</span>
+                  <input type="time" id="set-midday-start" value="09:00" />
+                </label>
+                <label class="report-field">
+                  <span>Selesai Rentang Aktivitas Siang</span>
+                  <input type="time" id="set-midday-end" value="12:00" />
+                </label>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+                <button id="btn-save-report-schedule" class="btn btn-primary btn-sm" type="button">💾 Simpan Jadwal Laporan</button>
+                <button id="btn-reset-report-schedule" class="btn btn-ghost btn-sm" type="button">↺ Default (21:00 &amp; 12:00)</button>
+                <button id="btn-settings-open-laporan" class="btn btn-ghost btn-sm" type="button">📋 Buka Halaman Laporan</button>
+              </div>
+              <div id="report-schedule-status" class="save-status" style="margin-top:8px;"></div>
             </div>
 
             <div class="settings-card">
@@ -611,8 +736,8 @@
               <p class="muted">Informasi versi situs statis PWA, cakupan materi, dan kapasitas penyimpanan browser.</p>
               <div class="pwa-info-list">
                 <div>Nama Aplikasi: <strong>Portal Belajar Sains Data</strong></div>
-                <div>Versi Aplikasi: <strong id="settings-app-version">v2.5.0 (Pastel Kalem — Visual &amp; Sprint 15m)</strong></div>
-                <div>Cache Service Worker: <strong id="settings-cache-version">portal-v12</strong></div>
+                <div>Versi Aplikasi: <strong id="settings-app-version">v2.6.0 (Pastel Kalem — Laporan Aktivitas)</strong></div>
+                <div>Cache Service Worker: <strong id="settings-cache-version">portal-v13</strong></div>
                 <div>Bank Materi: <strong>13 Mata Kuliah • 2.080 Soal (1.950 + 130 Baru) • 650 Lab</strong></div>
                 <div>Ukuran Data Lokal: <strong id="settings-storage-size">0 KB</strong></div>
               </div>
