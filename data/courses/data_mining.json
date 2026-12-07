@@ -3259,5 +3259,614 @@
       "explanation": "Di tab `Select attributes` WEKA Explorer, `InfoGainAttributeEval` mengevaluasi besar kontribusi Information Gain setiap atribut terhadap kelas target, dan `Ranker` mengurutkannya dari skor terbesar ke terkecil untuk reduksi dimensi.",
       "remedial_section": "Tambahan UAS — Tab Select Attributes di WEKA Explorer"
     }
+  ],
+  "visual_overview": {
+    "headline": "Peta Alur Data Mining: dari CRISP-DM & Preprocessing hingga Prediktif, Deskriptif & WEKA",
+    "visual": {
+      "type": "flow",
+      "caption": "Alur penguasaan Data Mining (STSI4307) beserta jebakan hitungan & evaluasi UAS",
+      "steps": [
+        {
+          "title": "KDD & CRISP-DM",
+          "sub": "Business Understanding, Deployment & skala atribut"
+        },
+        {
+          "title": "Preprocessing & Binning",
+          "sub": "Equal-Width vs Equal-Frequency, normalisasi"
+        },
+        {
+          "title": "Prediktif (Regresi & Klas)",
+          "sub": "Adjusted R², ID3/C4.5, Pruning & Bias-Variance"
+        },
+        {
+          "title": "Deskriptif (Asos & Klaster)",
+          "sub": "Apriori Lift < 1, FP-Growth, K-Means vs K-Medoids"
+        },
+        {
+          "title": "Evaluasi & WEKA",
+          "sub": "Threshold trade-off, Dunn vs DBI, Stratified CV"
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Perbedaan Struktural KDD (Fayyad) vs CRISP-DM",
+      "is_unreviewed_angle": false,
+      "context_summary": "Walaupun KDD (Knowledge Discovery in Databases) dan CRISP-DM sama-sama memetakan alur kerja data mining, keduanya memiliki titik berat berbeda. KDD berakar akademis dengan alur linear teknis dari data mentah menjadi pengetahuan (Selection -> Preprocessing -> Transformation -> Data Mining -> Interpretation/Evaluation). Sebaliknya, CRISP-DM adalah standar industri yang bersifat iteratif-siklis dan secara eksplisit menyertakan fase awal Business Understanding (pemahaman tujuan bisnis) serta fase akhir Deployment (implementasi dan pemeliharaan di lingkungan produksi).",
+      "exact_formula_or_rule": "KDD: Selection -> Preprocessing -> Transformation -> Data Mining -> Evaluation | CRISP-DM: +Business Understanding & +Deployment (siklis)",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan kerangka kerja KDD vs CRISP-DM",
+        "left_title": "KDD (Fayyad dkk.)",
+        "right_title": "CRISP-DM (Standar Industri)",
+        "rows": [
+          {
+            "aspect": "Titik Mulai",
+            "left": "Selection (pemilihan target data)",
+            "right": "Business Understanding (tujuan bisnis)"
+          },
+          {
+            "aspect": "Titik Akhir",
+            "left": "Interpretation / Evaluation pengetahuan",
+            "right": "Deployment & monitoring operasional"
+          },
+          {
+            "aspect": "Sifat Alur",
+            "left": "Cenderung sekuensial berpusat data",
+            "right": "Siklis & iteratif antar fase"
+          },
+          {
+            "aspect": "Fokus Utama",
+            "left": "Transformasi teknis data -> pola",
+            "right": "Nilai bisnis & keberlanjutan proyek"
+          }
+        ]
+      },
+      "question": "Manakah dua fase penting dalam siklus CRISP-DM yang secara eksplisit melengkapi kebutuhan proyek industri tetapi TIDAK tercantum sebagai tahapan terpisah dalam 5 langkah inti KDD klasik (Selection -> Preprocessing -> Transformation -> Data Mining -> Evaluation)?",
+      "options": [
+        "Data Preparation dan Modeling",
+        "Feature Scaling dan Cross-Validation",
+        "Data Understanding dan Evaluation",
+        "Business Understanding dan Deployment"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Data Preparation (Preprocessing + Transformation) dan Modeling (Data Mining) sudah terwakili langsung di dalam 5 langkah inti KDD."
+        },
+        {
+          "status": "salah",
+          "reason": "Feature Scaling dan Cross-Validation adalah teknik teknis di dalam fase Data Preparation dan Evaluation, bukan nama fase makro CRISP-DM."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Data Understanding memang lebih eksplisit di CRISP-DM, tetapi Evaluation sudah menjadi langkah kelima di KDD klasik; pasangan paling khas CRISP-DM adalah Business Understanding dan Deployment."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! CRISP-DM secara eksplisit menambahkan Business Understanding di awal untuk menyelaraskan tujuan organisasi dan Deployment di akhir agar model terpasang ke proses bisnis."
+        }
+      ],
+      "key_takeaway": "CRISP-DM memperluas KDD teknis menjadi siklus industri dengan menambahkan Business Understanding di hulu dan Deployment di hilir."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 2",
+      "title": "Diskretisasi Data: Equal-Width Binning vs Equal-Frequency Binning",
+      "is_unreviewed_angle": true,
+      "context_summary": "Diskretisasi mengubah atribut numerik kontinu menjadi kategori interval (bin), misalnya sebelum menjalankan Apriori atau ID3. Equal-Width Binning membagi rentang [min, max] menjadi k interval dengan lebar sama w = (max - min) / k, sehingga sangat mudah terdistorsi apabila ada satu outlier ekstrem (banyak bin menjadi kosong atau menumpuk di satu bin). Sebaliknya, Equal-Frequency (Equal-Depth) Binning menempatkan jumlah observasi yang sama (n / k) ke setiap bin berdasarkan urutan data, sehingga jauh lebih tahan terhadap outlier dan distribusi menceng.",
+      "exact_formula_or_rule": "Equal-Width: w = (max - min) / k (rentan outlier) | Equal-Frequency: tiap bin berisi n / k data (robust terhadap outlier)",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan hasil binning data `[10, 12, 14, 15, 18, 200]` menjadi k = 3 bin",
+        "left_title": "Equal-Width (w ≈ 63,3)",
+        "right_title": "Equal-Frequency (2 data/bin)",
+        "rows": [
+          {
+            "aspect": "Bin 1",
+            "left": "[10 .. 73,3]: isi 5 data (menumpuk!)",
+            "right": "{10, 12} — 2 data"
+          },
+          {
+            "aspect": "Bin 2",
+            "left": "(73,3 .. 136,7]: 0 data (kosong!)",
+            "right": "{14, 15} — 2 data"
+          },
+          {
+            "aspect": "Bin 3",
+            "left": "(136,7 .. 200]: hanya 1 outlier (200)",
+            "right": "{18, 200} — 2 data"
+          },
+          {
+            "aspect": "Ketahanan Outlier",
+            "left": "Sangat rentan distorsi skala",
+            "right": "Stabil & seimbang jumlah anggotanya"
+          }
+        ]
+      },
+      "question": "Diberikan 6 data pengeluaran (ribu Rp): `[10, 12, 14, 15, 18, 200]` yang hendak didiskretisasi menjadi 3 kategori (Rendah, Sedang, Tinggi). Mengapa metode Equal-Width Binning bermasalah pada data tersebut, dan bagaimana hasil pembagian jika digunakan Equal-Frequency Binning?",
+      "options": [
+        "Equal-Width gagal karena jumlah data genap; Equal-Frequency membagi berdasarkan rata-rata dan standar deviasi",
+        "Pada Equal-Width, outlier `200` menarik lebar bin menjadi ~63,3 sehingga 5 data menumpuk di Bin 1 dan Bin 2 kosong; sedangkan Equal-Frequency membagi seimbang 2 data per bin: `{10,12}`, `{14,15}`, `{18,200}`",
+        "Equal-Width tidak dapat diterapkan pada data numerik positif; Equal-Frequency menghasilkan 3 bin dengan lebar interval masing-masing tepat 63,3",
+        "Equal-Width otomatis membuang nilai `200` sebagai noise; Equal-Frequency menyisakan 1 bin kosong"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Equal-Width tidak bermasalah dengan jumlah data genap, dan Equal-Frequency membagi berdasarkan cacah urutan (kuantil), bukan standar deviasi."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Dengan w = (200 - 10) / 3 ≈ 63,3, Equal-Width membuat Bin 1 menampung 5 data dan Bin 2 kosong; Equal-Frequency membagi 6/3 = 2 data per bin secara merata."
+        },
+        {
+          "status": "salah",
+          "reason": "Lebar interval konstan 63,3 justru merupakan definisi Equal-Width, bukan Equal-Frequency."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Equal-Width memang terganggu oleh outlier `200`, tetapi metode ini tidak otomatis membuang outlier dan justru Equal-Width-lah yang menghasilkan bin kosong, bukan Equal-Frequency."
+        }
+      ],
+      "key_takeaway": "Gunakan Equal-Frequency Binning pada data menceng/ber-outlier agar tidak muncul bin kosong atau penumpukan data ekstrem seperti pada Equal-Width."
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 3",
+      "title": "Membedakan Estimasi vs Peramalan (Forecasting) vs Klasifikasi",
+      "is_unreviewed_angle": false,
+      "context_summary": "Dalam taksonomi teknik Data Mining Prediktif (Supervised Learning), mahasiswa sering menyamakan Estimasi, Peramalan (Forecasting), dan Klasifikasi. Klasifikasi memprediksi label kategorik diskret (misal 'Lancar' vs 'Macet'), sedangkan Estimasi dan Peramalan sama-sama memprediksi nilai numerik kontinu. Pembeda krusialnya: Estimasi memprediksi nilai numerik pada titik waktu sekarang berdasarkan atribut penampang (misal menaksir harga rumah dari luas tanah & lokasi), sedangkan Peramalan (Forecasting) secara khusus memprediksi nilai numerik di masa depan (t + 1, t + 2) dengan memanfaatkan ketergantungan urutan waktu historis.",
+      "exact_formula_or_rule": "Klasifikasi = target kategorik | Estimasi = target numerik cross-sectional | Peramalan = target numerik masa depan berbasis waktu (t+k)",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "Pohon pemilahan tiga tugas utama Supervised (Predictive) Data Mining",
+        "root": "Predictive Data Mining (Berlabel)",
+        "branches": [
+          {
+            "name": "Klasifikasi",
+            "detail": "Target kategori/kelas diskret (Lulus/Tidak, Spam/Ham)"
+          },
+          {
+            "name": "Estimasi",
+            "detail": "Target numerik kontinu lintas-objek saat ini (Harga Rumah)"
+          },
+          {
+            "name": "Peramalan (Forecasting)",
+            "detail": "Target numerik masa depan berurut waktu (Omzet 3 bulan ke depan)"
+          }
+        ]
+      },
+      "question": "Seorang analis menangani tiga proyek terpisah: (1) Menaksir harga jual sebuah mobil bekas saat ini berdasarkan tahun, jarak tempuh, dan kapasitas mesin; (2) Memprediksi total beban listrik harian kota untuk 7 hari ke depan dari deret historis 3 tahun; (3) Menentukan apakah pengajuan klaim asuransi tergolong 'Wajar' atau 'Mencurigakan'. Pasangan teknik Data Mining yang paling tepat secara berurutan adalah...",
+      "options": [
+        "(1) Klasifikasi, (2) Estimasi, (3) Klasterisasi",
+        "(1) Peramalan, (2) Estimasi, (3) Asosiasi",
+        "(1) Estimasi, (2) Peramalan (Forecasting), (3) Klasifikasi",
+        "(1) Estimasi, (2) Klasifikasi, (3) Estimasi"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Harga mobil adalah numerik kontinu (bukan klasifikasi), dan klaim Wajar/Mencurigakan berlabel (klasifikasi, bukan klasterisasi unsupervised)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Tugas (1) dan (2) sama-sama bertarget numerik sehingga tertukar antara Estimasi (penampang saat ini) dan Peramalan (deret waktu masa depan), sedangkan (3) adalah Klasifikasi, bukan Asosiasi."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! (1) Menaksir nilai numerik saat ini dari fitur atribut = Estimasi; (2) Memprediksi nilai numerik masa depan berurutan waktu = Peramalan; (3) Memprediksi kelas diskret = Klasifikasi."
+        },
+        {
+          "status": "salah",
+          "reason": "Beban listrik harian masa depan adalah nilai numerik (Peramalan), sedangkan kategori klaim adalah diskret (Klasifikasi)."
+        }
+      ],
+      "key_takeaway": "Klasifikasi menebak label kategori, Estimasi menaksir angka saat ini dari fitur, dan Peramalan memproyeksikan angka masa depan dari urutan waktu."
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 4",
+      "title": "Jebakan R² Biasa vs Adjusted R² pada Regresi Linear Berganda",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pada Regresi Linear Berganda, nilai koefisien determinasi biasa (R²) secara matematis TIDAK pernah menurun ketika kita menambahkan variabel prediktor baru — bahkan jika variabel yang ditambahkan hanyalah angka acak tanpa hubungan apa pun dengan Y! Oleh sebab itu, evaluasi kecocokan model regresi berganda wajib menggunakan Adjusted R² (R²_adj) yang memberi penalti terhadap jumlah prediktor k relatif terhadap jumlah sampel n. Jika prediktor tambahan tidak signifikan, R²_adj justru akan turun.",
+      "exact_formula_or_rule": "R²_adj = 1 - [(1 - R²)(n - 1) / (n - k - 1)]   (n = jumlah data, k = jumlah prediktor)",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan perilaku R² biasa vs Adjusted R² saat menambah prediktor baru",
+        "left_title": "R² Biasa",
+        "right_title": "Adjusted R² (R²_adj)",
+        "rows": [
+          {
+            "aspect": "Tambah Prediktor Acak",
+            "left": "Selalu naik atau tetap (menipu!)",
+            "right": "Turun karena penalti derajat bebas"
+          },
+          {
+            "aspect": "Bandingkan Model k Berbeda",
+            "left": "Tidak adil (bias ke model banyak fitur)",
+            "right": "Adil & valid untuk seleksi fitur"
+          },
+          {
+            "aspect": "Rentang Nilai",
+            "left": "Selalu di [0, 1]",
+            "right": "Selalu <= R² (bahkan bisa negatif)"
+          }
+        ]
+      },
+      "question": "Sebuah model Regresi Linear Berganda dibangun dari n = 21 observasi menggunakan k = 4 variabel prediktor dan menghasilkan koefisien determinasi R² = 0,84. Berapakah nilai Adjusted R² model tersebut?",
+      "options": [
+        "0,80",
+        "0,84",
+        "0,88",
+        "0,64"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! R²_adj = 1 - [(1 - 0,84)(21 - 1) / (21 - 4 - 1)] = 1 - (0,16 × 20 / 16) = 1 - 0,20 = 0,80."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "0,84 adalah R² biasa sebelum dikenai penalti jumlah prediktor k = 4; Adjusted R² untuk k >= 1 selalu lebih kecil dari R² (selama R² < 1)."
+        },
+        {
+          "status": "salah",
+          "reason": "Nilai Adjusted R² secara matematis tidak mungkin lebih besar daripada R² biasa (0,84)."
+        },
+        {
+          "status": "salah",
+          "reason": "Angka 0,64 muncul jika keliru mengalikan R² dengan 16/21 secara langsung alih-alih menerapkan faktor (n - 1)/(n - k - 1) pada galat (1 - R²)."
+        }
+      ],
+      "key_takeaway": "Selalu gunakan Adjusted R² untuk membandingkan model regresi berganda dengan jumlah prediktor berbeda: R²_adj = 1 - (1 - R²)(n - 1)/(n - k - 1)."
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 5",
+      "title": "Bias–Variance Trade-off & Pre-Pruning vs Post-Pruning Pohon Keputusan",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pohon keputusan yang dibiarkan tumbuh penuh hingga setiap daun murni memiliki Bias sangat rendah namun Varians sangat tinggi (menghafal noise data latih / overfitting). Untuk menjaga generalisasi, diterapkan pemangkasan (pruning): Pre-Pruning menghentikan pemecahan simpul lebih awal (misal membatasi `max_depth` atau `min_samples_split`), yang cepat tetapi rentan horizon effect (berhenti sebelum menemukan kombinasi split bernilai di bawahnya). Sebaliknya, Post-Pruning (seperti pada C4.5 / J48) membiarkan pohon tumbuh penuh dulu lalu memangkas sub-cabang bawah yang tidak meningkatkan performa validasi.",
+      "exact_formula_or_rule": "Pohon terlalu dangkal -> High Bias (Underfit) | Pohon penuh -> High Variance (Overfit) | Pre-Pruning vs Post-Pruning",
+      "visual": {
+        "type": "curve",
+        "caption": "Kurva Bias–Variance Trade-off: error latih terus turun sementara error uji membentuk huruf U",
+        "variant": "overfit",
+        "markers": [
+          "Underfit (High Bias)",
+          "Titik Optimal (Pruned)",
+          "Overfit (High Variance)"
+        ]
+      },
+      "question": "Dalam membangun pohon keputusan klasifikasi pada dataset ber-noise, perbedaan risiko dan mekanisme antara Pre-Pruning dan Post-Pruning yang paling tepat adalah...",
+      "options": [
+        "Pre-Pruning memangkas pohon setelah tumbuh penuh; Post-Pruning membatasi kedalaman sebelum pelatihan dimulai",
+        "Keduanya hanya berlaku pada algoritma Naive Bayes dan tidak relevan untuk Decision Tree",
+        "Pre-Pruning selalu menaikkan Variance dan menurunkan Bias; Post-Pruning menaikkan kompleksitas pohon",
+        "Pre-Pruning menghentikan pertumbuhan cabang lebih awal (cepat, tetapi rawan horizon effect jika split penting baru muncul satu tingkat lebih dalam), sedangkan Post-Pruning menumbuhkan pohon penuh dulu lalu memangkas cabang yang tidak membantu generalisasi"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Memahami bahwa keduanya adalah dua mekanisme pruning berbeda, tetapi definisi Pre-Pruning (awal) dan Post-Pruning (setelah tumbuh penuh) tertukar terbalik."
+        },
+        {
+          "status": "salah",
+          "reason": "Pre-Pruning dan Post-Pruning adalah teknik regulasi khas Pohon Keputusan (ID3/C4.5/CART), bukan Naive Bayes."
+        },
+        {
+          "status": "salah",
+          "reason": "Pruning justru menurunkan kompleksitas dan Variance pohon (sambil sedikit menaikkan Bias) demi menekan overfitting."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Pre-Pruning berhenti dini (hemat komputasi namun berisiko horizon effect), sedangkan Post-Pruning mengevaluasi pohon penuh terlebih dahulu lalu memangkas cabang overfitting dari bawah ke atas."
+        }
+      ],
+      "key_takeaway": "Pre-Pruning cepat namun rawan berhenti terlalu dini (horizon effect); Post-Pruning menumbuhkan pohon penuh dulu lalu memangkas cabang overfitting."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 6",
+      "title": "Jebakan Aturan Asosiasi: Confidence Sangat Tinggi tetapi Lift < 1",
+      "is_unreviewed_angle": true,
+      "context_summary": "Mengandalkan Support dan Confidence saja dalam analisis keranjang belanja (Apriori / FP-Growth) sangat berbahaya ketika item konsekuen Y memang sangat populer dibeli hampir semua pelanggan. Sebuah aturan X -> Y bisa memiliki Confidence tinggi (misal > 80%), namun jika peluang dasar Support(Y) ternyata lebih tinggi lagi (misal 90%), maka nilai Lift(X -> Y) = Support(X, Y) / [Support(X) × Support(Y)] menjadi kurang dari 1. Nilai Lift < 1 menandakan korelasi NEGATIF (substitusi/saling menghambat): membeli X justru menurunkan peluang pelanggan membeli Y!",
+      "exact_formula_or_rule": "Lift(X -> Y) = Confidence(X -> Y) / Support(Y) | Lift > 1 (positif), Lift = 1 (independen), Lift < 1 (negatif/menyesatkan)",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks interpretasi Confidence vs Lift pada aturan asosiasi X -> Y",
+        "row_labels": [
+          "Confidence Tinggi",
+          "Confidence Rendah"
+        ],
+        "col_labels": [
+          "Lift > 1 (Korelasi Positif)",
+          "Lift < 1 (Korelasi Negatif)"
+        ],
+        "cells": [
+          [
+            "Aturan Kuat & Bernilai (Layak Bundling)",
+            "JEBAKAN! Menyesatkan akibat Support(Y) sangat besar"
+          ],
+          [
+            "Peluang bersyarat kecil namun tetap mengangkat Y",
+            "Aturan Lemah & Negatif (Abaikan)"
+          ]
+        ]
+      },
+      "question": "Dari 100 transaksi minimarket, Kopi (K) dibeli pada 60 transaksi, Air Mineral (A) dibeli pada 90 transaksi, dan keduanya `{K, A}` dibeli bersamaan pada 50 transaksi. Berapakah Confidence dan Lift aturan `{Kopi} -> {Air Mineral}`, serta kesimpulan bisnis yang tepat?",
+      "options": [
+        "Confidence = 83,3%, Lift = 0,93 -> Aturan menyesatkan karena korelasi negatif (pembeli Kopi justru lebih jarang membeli Air Mineral dibanding rata-rata pengunjung 90%)",
+        "Confidence = 83,3%, Lift = 1,08 -> Aturan sangat kuat sehingga wajib dibuat paket bundling Kopi + Air Mineral",
+        "Confidence = 55,6%, Lift = 0,93 -> Aturan layak dipakai karena Support(K, A) = 50% tergolong tinggi",
+        "Confidence = 83,3%, Lift = 1,00 -> Pembelian Kopi dan Air Mineral saling independen sempurna"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! Confidence = 50/60 = 83,3%, sedangkan Lift = 0,50 / (0,60 × 0,90) = 0,50 / 0,54 ≈ 0,926 (< 1), menunjukkan efek substitusi negatif meski Confidence tampak tinggi."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Hitungan Confidence 83,3% sudah benar, tetapi rumus Lift terbalik menghitung Support(Y)/Confidence (0,90/0,833 = 1,08) alih-alih Confidence/Support(Y) (0,833/0,90 = 0,926)."
+        },
+        {
+          "status": "salah",
+          "reason": "50/90 = 55,6% adalah Confidence untuk arah kebalikannya `{Air Mineral} -> {Kopi}`, dan Lift < 1 menandakan korelasi negatif, bukan aturan yang layak dipromosikan."
+        },
+        {
+          "status": "salah",
+          "reason": "Lift = 1,00 hanya terjadi jika Support(K, A) = 0,60 × 0,90 = 0,54 (54 transaksi), bukan 50 transaksi."
+        }
+      ],
+      "key_takeaway": "Confidence tinggi bisa menipu jika konsekuen sangat populer; selalu cek Lift = Confidence(X->Y) / Support(Y) dan tolak aturan jika Lift <= 1."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 7",
+      "title": "K-Means (Centroid) vs K-Medoids / PAM (Medoid) terhadap Outlier",
+      "is_unreviewed_angle": false,
+      "context_summary": "Algoritma K-Means memperbarui pusat klaster menggunakan rata-rata aritmetika (centroid) seluruh anggota klaster, yang meminimalkan jumlah kuadrat jarak (SSE). Karena rata-rata dan kuadrat jarak sangat peka terhadap nilai ekstrem, satu saja titik outlier jauh dapat menarik centroid keluar dari pusat massa klaster sebenarnya. K-Medoids (Partitioning Around Medoids / PAM) mengatasi kelemahan ini dengan memaksa pusat klaster berupa titik data aktual (medoid) yang meminimalkan jumlah jarak absolut, sehingga jauh lebih tahan terhadap outlier dan mampu menerima sembarang matriks ketakmiripan.",
+      "exact_formula_or_rule": "K-Means: pusat = Mean (titik buatan, minimalkan SSE, sensitif outlier) | K-Medoids: pusat = objek aktual (minimalkan Σ jarak, robust outlier)",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan teknis K-Means vs K-Medoids (PAM)",
+        "left_title": "K-Means (Centroid)",
+        "right_title": "K-Medoids / PAM (Medoid)",
+        "rows": [
+          {
+            "aspect": "Representasi Pusat",
+            "left": "Rata-rata koordinat (bukan titik asli)",
+            "right": "Objek data aktual di dalam dataset"
+          },
+          {
+            "aspect": "Ketahanan Outlier",
+            "left": "Sensitif (mean mudah tertarik jauh)",
+            "right": "Robust terhadap outlier & noise"
+          },
+          {
+            "aspect": "Kompleksitas Waktu",
+            "left": "Cepat & skalabel: O(n · k · t)",
+            "right": "Lebih mahal: O(k(n - k)²) pd PAM dasar"
+          },
+          {
+            "aspect": "Fleksibilitas Jarak",
+            "left": "Umumnya butuh ruang Euclidean numerik",
+            "right": "Bisa pakai Manhattan, Gower, dll."
+          }
+        ]
+      },
+      "question": "Dalam segmentasi nasabah yang memiliki beberapa nilai transaksi outlier sangat ekstrem dan diinginkan agar pusat setiap segmen benar-benar merepresentasikan profil nasabah nyata (bukan titik koordinat rata-rata fiktif), algoritma partisi klasterisasi manakah yang paling tepat dipilih beserta alasannya?",
+      "options": [
+        "K-Means, karena titik rata-rata centroid dijamin selalu berhimpit dengan salah satu data nasabah asli",
+        "Single Linkage HAC, karena sepenuhnya kebal terhadap efek rantai (chaining) akibat noise",
+        "K-Medoids (PAM), karena pusat klaster dipilih dari objek data aktual (medoid) dan meminimalkan jumlah jarak absolut sehingga lebih tahan outlier",
+        "K-Means dengan jarak kuadrat lebih besar agar titik outlier diberi bobot dominan"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Centroid K-Means adalah hasil rata-rata aritmetika sehingga umumnya berupa titik buatan yang tidak sama dengan anggota data asli mana pun, dan sensitif terhadap outlier."
+        },
+        {
+          "status": "salah",
+          "reason": "Single Linkage justru terkenal paling rentan terhadap efek rantai (chaining effect) akibat titik noise jembatan."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! K-Medoids menjadikan objek aktual sebagai medoid sehingga mudah diinterpretasikan sebagai prototipe nyata sekaligus jauh lebih kebal terhadap tarikan outlier."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Menyesuaikan metrik jarak memang memengaruhi klaster, tetapi memperbesar pangkat jarak justru membuat outlier semakin mendominasi tarikan pusat klaster."
+        }
+      ],
+      "key_takeaway": "Pilih K-Medoids (PAM) menggantikan K-Means ketika data mengandung outlier berat atau saat pusat klaster harus berupa objek data aktual."
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 8",
+      "title": "Dampak Pergeseran Decision Threshold terhadap Precision & Recall",
+      "is_unreviewed_angle": false,
+      "context_summary": "Model klasifikasi probabilistik (seperti Logistic Regression, Naive Bayes, atau Random Forest) menghasilkan skor probabilitas p ∈ [0, 1] yang diubah menjadi prediksi kelas menggunakan ambang batas (decision threshold), default 0,50. Jika threshold DINAIKKAN (misal dari 0,50 menjadi 0,80), model menjadi lebih ketat dalam melabeli Positif: False Positive (FP) menurun sehingga Precision cenderung NAIK, tetapi lebih banyak kasus positif asli terlewat (False Negative / FN naik) sehingga Recall TURUN. Sebaliknya, menurunkan threshold menaikkan Recall dengan mengorbankan Precision.",
+      "exact_formula_or_rule": "Threshold ↑ (lebih ketat): FP ↓ -> Precision ↑, tetapi FN ↑ -> Recall ↓ | Threshold ↓ (lebih longgar): Recall ↑, Precision ↓",
+      "visual": {
+        "type": "matrix",
+        "caption": "Efek menggeser Decision Threshold terhadap kesalahan FP/FN dan metrik klasifikasi",
+        "row_labels": [
+          "Naikkan Threshold (0,5 -> 0,8)",
+          "Turunkan Threshold (0,5 -> 0,2)"
+        ],
+        "col_labels": [
+          "Perubahan FP & FN",
+          "Dampak Precision & Recall"
+        ],
+        "cells": [
+          [
+            "Prediksi Positif menyusut: FP ↓, FN ↑",
+            "Precision cenderung NAIK, Recall TURUN"
+          ],
+          [
+            "Prediksi Positif meluas: FP ↑, FN ↓",
+            "Recall NAIK, Precision cenderung TURUN"
+          ]
+        ]
+      },
+      "question": "Sebuah model klasifikasi deteksi penipuan awalnya memakai threshold probabilitas default 0,50. Manajemen ingin mengurangi jumlah kasus penipuan yang lolos tidak terdeteksi (meminimalkan False Negative), walaupun konsekuensinya tim analis harus memeriksa lebih banyak peringatan palsu. Penyesuaian threshold dan dampak metrik apa yang terjadi?",
+      "options": [
+        "Menaikkan threshold ke 0,80 -> Recall naik dan Precision turun",
+        "Menurunkan threshold (misalnya ke 0,25) -> False Negative turun sehingga Recall naik, dengan konsekuensi False Positive naik dan Precision cenderung turun",
+        "Menurunkan threshold ke 0,25 -> Baik Precision maupun Recall pasti naik bersamaan menjadi 100%",
+        "Menaikkan threshold ke 0,80 -> False Negative turun drastis tanpa memengaruhi False Positive"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Memahami adanya trade-off antara Recall dan Precision, tetapi arah pergeserannya terbalik: menaikkan threshold ke 0,80 justru membuat model makin pelit melabeli positif sehingga Recall TURUN."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Menurunkan threshold membuat lebih banyak transaksi mencurigakan tertangkap sebagai Positif (FN ↓ -> Recall ↑), dengan harga naiknya alarm palsu (FP ↑ -> Precision ↓)."
+        },
+        {
+          "status": "salah",
+          "reason": "Menggeser threshold tidak menciptakan peningkatan simultan bebas biaya; pada umumnya menaikkan Recall menurunkan Precision."
+        },
+        {
+          "status": "salah",
+          "reason": "Menaikkan threshold justru meningkatkan False Negative karena banyak kasus positif berskor 0,50–0,79 kini diklasifikasikan sebagai Negatif."
+        }
+      ],
+      "key_takeaway": "Turunkan threshold bila ingin mengejar Recall tinggi (tekan FN); naikkan threshold bila ingin mengejar Precision tinggi (tekan FP)."
+    },
+    {
+      "id": "md_9",
+      "bab": "Tambahan UAS",
+      "title": "Evaluasi Klaster Intrinsik: Rumus & Arah Optimal Dunn Index vs DBI",
+      "is_unreviewed_angle": true,
+      "context_summary": "Selain Metode Elbow (SSE) dan Silhouette Coefficient, evaluasi intrinsik klasterisasi (tanpa label ground-truth) juga menggunakan Dunn Index (DI) dan Davies-Bouldin Index (DBI). Dunn Index didefinisikan sebagai rasio jarak minimum antar-klaster (inter-cluster separation tersempit) dibagi diameter maksimum intra-klaster (klaster paling renggang). Karena kita menginginkan antar-klaster terpisah jauh dan di dalam klaster rapat, nilai Dunn Index makin BESAR makin baik — berkebalikan dengan DBI yang makin KECIL (mendekati 0) makin baik.",
+      "exact_formula_or_rule": "Dunn Index = min d(C_i, C_j) / max diam(C_k)  (makin BESAR makin baik) | DBI (makin KECIL makin baik)",
+      "visual": {
+        "type": "flow",
+        "caption": "Langkah menghitung dan membandingkan Dunn Index dengan Davies-Bouldin Index",
+        "steps": [
+          {
+            "title": "1. Jarak Antar-Klaster",
+            "sub": "Cari jarak terpendek antar dua klaster berbeda: min d(C_i, C_j)"
+          },
+          {
+            "title": "2. Diameter Intra-Klaster",
+            "sub": "Cari diameter terlebar di antara seluruh klaster: max diam(C_k)"
+          },
+          {
+            "title": "3. Hitung Rasio Dunn",
+            "sub": "DI = Pembilang (separasi) / Penyebut (kompak)"
+          },
+          {
+            "title": "4. Arah Optimal",
+            "sub": "Dunn Index ↑ & Silhouette ↑ lebih baik; DBI ↓ lebih baik"
+          }
+        ]
+      },
+      "question": "Hasil klasterisasi ke dalam 2 klaster menghasilkan jarak minimum antar-klaster d(C₁, C₂) = 6,0, sedangkan diameter internal Klaster 1 adalah 2,0 dan diameter internal Klaster 2 adalah 3,0. Berapakah nilai Dunn Index (DI) dan bagaimana arah nilai optimal Dunn Index dibandingkan Davies-Bouldin Index (DBI)?",
+      "options": [
+        "DI = 3,0; baik DI maupun DBI semakin kecil semakin baik",
+        "DI = 0,5; semakin KECIL nilai DI semakin baik, sedangkan semakin BESAR nilai DBI semakin baik",
+        "DI = 2,4; semakin BESAR nilai DI dan DBI semakin baik",
+        "DI = 2,0; semakin BESAR nilai DI semakin baik, sedangkan semakin KECIL nilai DBI semakin baik"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Penyebut Dunn Index memakai diameter MAKSIMUM (3,0), bukan minimum (2,0), dan arah optimal Dunn Index adalah semakin besar semakin baik."
+        },
+        {
+          "status": "salah",
+          "reason": "Rumus terbalik (penyebut di atas pembilang) dan arah optimal DI serta DBI tertukar."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Sudah tepat bahwa DI makin besar makin baik, tetapi penyebut DI memakai nilai maksimum (3,0 -> DI = 2,0), bukan rata-rata diameter (2,5 -> 2,4), dan DBI justru optimal bila makin kecil."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! DI = 6,0 / max(2,0; 3,0) = 6,0 / 3,0 = 2,0. Nilai Dunn Index makin tinggi menandakan separasi lebar dan klaster rapat, berkebalikan dengan DBI yang optimal mendekati 0."
+        }
+      ],
+      "key_takeaway": "Dunn Index = min(jarak antar-klaster) / max(diameter intra-klaster): optimal makin BESAR (searah Silhouette, berlawanan dengan DBI)."
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "WEKA Explorer: Filter Supervised vs Unsupervised & Stratified Cross-Validation",
+      "is_unreviewed_angle": false,
+      "context_summary": "Pada aplikasi WEKA (Modul 9 BMP), menu Filter di tab Preprocess dibagi menjadi dua cabang besar: `unsupervised` (bekerja tanpa melihat atribut kelas, misalnya `ReplaceMissingValues` atau `unsupervised.attribute.Discretize` dengan equal-width/frequency) dan `supervised` (memanfaatkan label kelas, misalnya `supervised.attribute.Discretize` metode Fayyad & Irani berbasis entropi). Sementara itu, saat menjalankan `Cross-validation (Folds = 10)` untuk tugas klasifikasi di tab Classify, WEKA secara default menerapkan Stratified Cross-Validation agar proporsi setiap kelas pada tiap fold sama persis dengan dataset asal.",
+      "exact_formula_or_rule": "WEKA Filter: unsupervised (tanpa kelas) vs supervised (pakai kelas, mis. MDL Discretize) | Classify CV = Stratified default",
+      "visual": {
+        "type": "scale",
+        "caption": "Alur praktik aman praproses & evaluasi model di WEKA Explorer (Modul 9 BMP)",
+        "levels": [
+          {
+            "name": "1. Tipe Atribut .arff",
+            "rule": "numeric, nominal {...}, string, date",
+            "example": "Pastikan atribut kelas bertipe nominal untuk J48"
+          },
+          {
+            "name": "2. Pilih Cabang Filter",
+            "rule": "unsupervised vs supervised (pakai label)",
+            "example": "`supervised.attribute.Discretize` pakai entropi kelas"
+          },
+          {
+            "name": "3. Bungkus via FilteredClassifier",
+            "rule": "Cegah kebocoran data pada filter supervised",
+            "example": "Filter dipasang di dalam tiap fold CV, bukan global"
+          },
+          {
+            "name": "4. Stratified 10-Fold CV",
+            "rule": "Proporsi kelas dijaga merata di tiap fold",
+            "example": "Mencegah fold tanpa sampel kelas minoritas"
+          }
+        ]
+      },
+      "question": "Dalam WEKA Explorer (Modul 9 BMP), seorang analis memiliki dataset klasifikasi tidak seimbang (90% kelas Normal, 10% kelas Fraud) dan ingin melakukan diskretisasi berbasis entropi kelas sekaligus mengevaluasi `trees.J48` dengan 10-Fold Cross-Validation. Pernyataan manakah yang paling tepat?",
+      "options": [
+        "Diskretisasi berbasis entropi berada di `filters.unsupervised.attribute.Discretize`, dan 10-Fold CV di WEKA membagi fold secara acak murni tanpa menjaga proporsi kelas",
+        "WEKA tidak memiliki filter supervised karena seluruh praproses harus dilakukan manual di Excel sebelum konversi ke `.arff`",
+        "Diskretisasi berbasis entropi berada di `filters.supervised.attribute.Discretize` (sebaiknya dibungkus `FilteredClassifier` agar tidak terjadi data leakage saat CV), dan 10-Fold CV klasifikasi di WEKA otomatis bersifat Stratified sehingga tiap fold mempertahankan rasio ~90:10",
+        "Stratified Cross-Validation di WEKA berarti menggandakan data minoritas menjadi 50:50 di seluruh data uji"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Diskretisasi berbasis entropi kelas membutuhkan label sehingga berada di cabang `supervised`, dan WEKA menerapkan Stratified CV secara default untuk target nominal."
+        },
+        {
+          "status": "salah",
+          "reason": "Tab Preprocess WEKA secara resmi menyediakan cabang `filters.supervised` (attribute & instance) maupun `filters.unsupervised`."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! `supervised.attribute.Discretize` memakai informasi kelas (wajib lewat `FilteredClassifier` agar parameter bin tidak bocor dari data uji), dan Stratified CV WEKA menjaga rasio kelas 90:10 konsisten di setiap fold."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Stratified CV memang bertujuan menangani representasi kelas pada data tidak seimbang, tetapi caranya adalah mempertahankan proporsi asli (90:10) di tiap fold, bukan melakukan oversampling menjadi 50:50."
+        }
+      ],
+      "key_takeaway": "Di WEKA, filter berlabel masuk cabang `supervised` (gunakan via `FilteredClassifier` untuk cegah leakage), dan 10-Fold CV klasifikasi otomatis terstratifikasi."
+    }
   ]
 }

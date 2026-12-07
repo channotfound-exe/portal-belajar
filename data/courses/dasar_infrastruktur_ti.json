@@ -3268,5 +3268,628 @@
       "explanation": "Pada model IaaS, vendor mengelola keamanan fisik gedung/data center, hardware fisik, storage array, dan hypervisor. Organisasi penyewa tetap bertanggung jawab penuh atas pengamanan Guest OS (Host), Aplikasi, Data, kebijakan & kesadaran pengguna (Defense-in-Depth), serta tata kelola keputusan dan monitoring risiko/kinerja internal (ISO/IEC 38500 & COBIT 5).",
       "remedial_section": "Tambahan UAS — Sintesis Cloud IaaS, Tata Kelola, dan Defense-in-Depth"
     }
+  ],
+  "visual_overview": {
+    "headline": "Peta Arsitektur Infrastruktur TI: Dari Lapisan Fisik & Jaringan hingga Virtualisasi, Layanan, Tata Kelola, dan Keamanan",
+    "visual": {
+      "type": "hierarchy",
+      "caption": "4 Pilar Integratif Dasar Infrastruktur TI (STSI4304)",
+      "root": "Infrastruktur TI (STSI4304)",
+      "branches": [
+        {
+          "name": "Fondasi Fisik & Jaringan",
+          "detail": "Piramida Reuse, Hardware, SAN/NAS/RAID, OSI vs TCP/IP, IPv4/CIDR, Arsitektur 3-Lapis & NDLC"
+        },
+        {
+          "name": "OS, Virtualisasi & Server",
+          "detail": "Kernel & System Call, Hypervisor Type 1/2, Mode Jaringan VM, Ubuntu Server (DHCP/DNS/Apache)"
+        },
+        {
+          "name": "Manajemen Layanan & Cloud",
+          "detail": "ITIL (Value = Utility + Warranty), Core/Enabling/Enhancing, IaaS/PaaS/SaaS & Shared Responsibility"
+        },
+        {
+          "name": "Tata Kelola & Keamanan",
+          "detail": "ITGI 5 Fokus, Weill & Ross, COBIT 5, ISO/IEC 38500, CIA Triad, Serangan Pasif/Aktif & Defense-in-Depth"
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Hierarki Tingkat Reuse pada Piramida Infrastruktur TI",
+      "is_unreviewed_angle": true,
+      "context_summary": "Piramida pembagian infrastruktur TI mengelompokkan lapisan dari atas ke bawah: Application (NOT Infrastructure), IT Infrastructure (Software & Hardware), Facility/Data Center & Building (Other Infrastructure), hingga Public/Civil Infrastructure (listrik, jalan, telekomunikasi). Semakin ke bawah suatu lapisan, tingkat penggunaan bersama (Greater Reuse) semakin tinggi karena menopang banyak sistem di atasnya. Konsekuensinya, gangguan di lapisan paling bawah berdampak luas ke seluruh lapisan di atasnya.",
+      "exact_formula_or_rule": "Arah Reuse Meningkat (Atas → Bawah): Application (NOT Infrastructure) < IT Infrastructure < Facility/Building (Other Infrastructure) < Public/Civil Infrastructure.",
+      "visual": {
+        "type": "scale",
+        "caption": "Tingkat Penggunaan Bersama (Greater Reuse) dari Lapisan Atas ke Bawah",
+        "levels": [
+          {
+            "name": "Level 1: Application (NOT Infrastructure)",
+            "rule": "Reuse terendah; spesifik untuk satu fungsi bisnis",
+            "example": "Aplikasi CRM, SIAKAD, atau kasir ritel"
+          },
+          {
+            "name": "Level 2: IT Infrastructure",
+            "rule": "Reuse tinggi lintas aplikasi dalam satu organisasi",
+            "example": "Server Linux, DBMS, switch, router"
+          },
+          {
+            "name": "Level 3: Other Infrastructure (Facility)",
+            "rule": "Reuse sangat tinggi bagi seluruh perangkat TI gedung",
+            "example": "Ruang Data Center, pendingin presisi, UPS, gedung"
+          },
+          {
+            "name": "Level 4: Public / Civil Infrastructure",
+            "rule": "Reuse tertinggi secara luas bagi publik dan organisasi",
+            "example": "Jaringan listrik PLN, jaringan serat optik publik"
+          }
+        ]
+      },
+      "question": "Di sebuah kantor pusat BUMN terjadi dua insiden terpisah: (X) gangguan pasokan listrik PLN tanpa cadangan genset dan (Y) bug pada modul pengajuan cuti di aplikasi HRIS. Berdasarkan prinsip *Greater Reuse* pada Piramida Infrastruktur TI, analisis dampak yang paling tepat adalah...",
+      "options": [
+        "Insiden (X) berada pada lapisan *Public/Civil Infrastructure* dengan tingkat *reuse* tertinggi sehingga melumpuhkan seluruh *Other Infrastructure*, *IT Infrastructure*, dan *Application* di atasnya, sedangkan insiden (Y) hanya berdampak lokal pada lapisan *NOT Infrastructure*.",
+        "Insiden (X) berada pada lapisan *IT Infrastructure* sehingga melumpuhkan server utama, sedangkan insiden (Y) berada pada lapisan *Application* yang termasuk bagian atas *IT Infrastructure*.",
+        "Insiden (Y) memiliki dampak *reuse* lebih tinggi daripada insiden (X) karena aplikasi HRIS digunakan langsung oleh seluruh karyawan di setiap departemen.",
+        "Baik insiden (X) maupun insiden (Y) sama-sama diklasifikasikan sebagai gangguan *IT Infrastructure* karena keduanya menghentikan proses bisnis berbasis komputer."
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! Listrik PLN masuk lapisan Public/Civil Infrastructure (paling bawah dengan reuse tertinggi) sehingga kegagalannya menjalar ke semua lapisan di atasnya, sedangkan aplikasi HRIS tergolong Application (NOT Infrastructure) yang dampaknya terisolasi pada fungsi aplikasi tersebut."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Arah dampaknya hampir benar, tetapi keliru mengklasifikasikan listrik PLN sebagai IT Infrastructure (seharusnya Public/Civil Infrastructure) dan keliru memasukkan Application sebagai bagian dari IT Infrastructure."
+        },
+        {
+          "status": "salah",
+          "reason": "Banyaknya pengguna akhir pada suatu aplikasi tidak menaikkan posisi lapisan reuse-nya; dalam piramida, Application selalu berada di puncak dengan reuse paling rendah dibanding fondasi infrastruktur di bawahnya."
+        },
+        {
+          "status": "salah",
+          "reason": "Piramida infrastruktur secara tegas memisahkan Public/Civil Infrastructure, Other Infrastructure, IT Infrastructure, dan Application (NOT Infrastructure) meskipun semuanya memengaruhi kelancaran bisnis."
+        }
+      ],
+      "key_takeaway": "Makin ke bawah di Piramida Infrastruktur TI, makin tinggi tingkat reuse dan makin luas radius dampak jika lapisan itu gagal."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 2",
+      "title": "Perbandingan Level RAID pada Virtualisasi Storage",
+      "is_unreviewed_angle": true,
+      "context_summary": "Virtualisasi storage menggabungkan beberapa disk fisik melalui RAID Controller agar terlihat sebagai satu ruang penyimpanan logis yang lebih cepat atau lebih andal. RAID 0 (striping) memberi kapasitas 100% tanpa redundansi; RAID 1 (mirroring) menggandakan data (kapasitas 50%, tahan 1 disk rusak); RAID 5 (striping + distributed parity) butuh minimal 3 disk dengan kapasitas bersih (N-1)/N dan tahan 1 disk rusak; sedangkan RAID 10 menggabungkan mirroring + striping (minimal 4 disk, kapasitas 50%).",
+      "exact_formula_or_rule": "Kapasitas Efektif (N disk identik kapasitas C): RAID 0 = N·C (toleransi 0); RAID 1 = 0,5·N·C; RAID 5 = (N - 1)·C (min. 3 disk, toleransi 1 disk); RAID 10 = 0,5·N·C (min. 4 disk).",
+      "visual": {
+        "type": "scale",
+        "caption": "Spektrum Konfigurasi RAID untuk Kinerja vs Redundansi",
+        "levels": [
+          {
+            "name": "RAID 0 (Striping)",
+            "rule": "Usable 100% (N·C), toleransi 0 disk gagal",
+            "example": "Scratch disk sementara/cache berkecepatan tinggi"
+          },
+          {
+            "name": "RAID 1 (Mirroring)",
+            "rule": "Usable 50%, tahan 1 disk gagal per pasangan",
+            "example": "Disk boot sistem operasi server kritikal"
+          },
+          {
+            "name": "RAID 5 (Distributed Parity)",
+            "rule": "Min. 3 disk, usable (N-1)·C, tahan 1 disk gagal",
+            "example": "File server & basis data baca-dominan hemat kapasitas"
+          },
+          {
+            "name": "RAID 10 (Mirror + Stripe)",
+            "rule": "Min. 4 disk, usable 50%, tulis cepat & redundan tinggi",
+            "example": "Database transaksi (OLTP) berintensitas I/O tinggi"
+          }
+        ]
+      },
+      "question": "Sebuah server basis data riset dilengkapi 4 buah SSD identik masing-masing berkapasitas 2 TB yang dikonfigurasi sebagai **RAID 5**. Berapakah kapasitas bersih (*usable capacity*) yang tersedia dan berapa batas maksimum kegagalan disk simultan yang masih dapat ditoleransi tanpa kehilangan data?",
+      "options": [
+        "4 TB dengan toleransi maksimum 1 disk gagal.",
+        "6 TB dengan toleransi maksimum 1 disk gagal.",
+        "6 TB dengan toleransi maksimum 2 disk gagal sekaligus.",
+        "8 TB dengan toleransi maksimum 1 disk gagal."
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Toleransi 1 disk gagal benar, tetapi kapasitas bersih 4 TB adalah hasil perhitungan RAID 10/RAID 1 (50% dari 8 TB), bukan RAID 5 yang hanya mengorbankan kapasitas setara 1 disk untuk paritas."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Pada RAID 5 dengan N = 4 disk berkapasitas 2 TB, kapasitas bersih adalah (4 - 1) × 2 TB = 6 TB (2 TB dialokasikan sebagai distributed parity) dengan toleransi maksimum 1 disk rusak."
+        },
+        {
+          "status": "salah",
+          "reason": "Kapasitas bersih 6 TB benar, tetapi RAID 5 hanya menyimpan satu blok paritas terdistribusi sehingga hanya tahan 1 disk gagal; jika 2 disk rusak bersamaan data akan hilang (toleransi 2 disk adalah ciri RAID 6 dengan kapasitas 4 TB)."
+        },
+        {
+          "status": "salah",
+          "reason": "Kapasitas penuh 8 TB (100%) adalah ciri RAID 0 yang tidak menyimpan paritas sama sekali sehingga tidak memiliki toleransi kegagalan disk (0 disk)."
+        }
+      ],
+      "key_takeaway": "Ingat rumus cepat RAID 5: kapasitas bersih selalu (N - 1) × kapasitas per disk dan hanya tahan 1 disk rusak!"
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 3",
+      "title": "Pemetaan Model OSI 7 Lapis vs TCP/IP 4 Lapis & Enkapsulasi PDU",
+      "is_unreviewed_angle": true,
+      "context_summary": "Model referensi OSI membagi komunikasi jaringan ke dalam 7 lapisan terperinci, sedangkan model TCP/IP memadatkannya menjadi 4 lapisan praktis (Application, Transport, Internet, Network Access). Saat data turun dari aplikasi menuju media kabel (enkapsulasi), setiap lapisan menambahkan header dan mengubah sebutan Protocol Data Unit (PDU): Segment (Layer 4/Port TCP-UDP), Packet (Layer 3/Alamat IP), Frame (Layer 2/Alamat MAC), lalu Bits (Layer 1/Sinyal Fisik).",
+      "exact_formula_or_rule": "Enkapsulasi Atas → Bawah: Data (L5–L7) → Segment (L4 Transport: Port) → Packet (L3 Network: IP) → Frame (L2 Data Link: MAC) → Bits (L1 Physical).",
+      "visual": {
+        "type": "compare",
+        "caption": "Pemetaan Lapisan Model OSI vs Model TCP/IP & Unit Data (PDU)",
+        "left_title": "Model OSI (7 Lapis)",
+        "right_title": "Model TCP/IP (4 Lapis) & PDU",
+        "rows": [
+          {
+            "aspect": "Aplikasi & Format",
+            "left": "L7 Application, L6 Presentation, L5 Session",
+            "right": "Application Layer (HTTP, DNS, DHCP) — Data"
+          },
+          {
+            "aspect": "End-to-End & Port",
+            "left": "L4 Transport",
+            "right": "Transport Layer (TCP, UDP) — Segment / Datagram"
+          },
+          {
+            "aspect": "Pengalamatan Logis",
+            "left": "L3 Network (Router)",
+            "right": "Internet Layer (IPv4, IPv6, ICMP) — Packet"
+          },
+          {
+            "aspect": "Akses Media & Fisik",
+            "left": "L2 Data Link (Switch) & L1 Physical",
+            "right": "Network Access / Link (Ethernet, Wi-Fi) — Frame & Bits"
+          }
+        ]
+      },
+      "question": "Ketika server analitik mengirim respons HTTPS ke klien, protokol secara berurutan menyematkan nomor port tujuan `443`, menambahkan alamat IP tujuan `192.168.10.25`, lalu membungkusnya dengan alamat MAC router gateway sebelum dikirim ke kabel UTP. Urutan nama PDU dan lapisan OSI yang sesuai dengan ketiga proses enkapsulasi tersebut adalah...",
+      "options": [
+        "Packet (Layer 3) → Segment (Layer 4) → Frame (Layer 2)",
+        "Frame (Layer 2) → Packet (Layer 3) → Segment (Layer 4)",
+        "Segment (Layer 4 Transport) → Packet (Layer 3 Network) → Frame (Layer 2 Data Link)",
+        "Data (Layer 7 Application) → Frame (Layer 3 Network) → Packet (Layer 2 Data Link)"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Ketiga nama PDU-nya benar, tetapi urutan enkapsulasinya terbalik antara Layer 4 dan Layer 3; port (Segment) selalu dibungkus terlebih dahulu sebelum alamat IP (Packet)."
+        },
+        {
+          "status": "salah",
+          "reason": "Urutan Frame → Packet → Segment adalah proses dekapsulasi di sisi penerima (dari bawah ke atas), bukan enkapsulasi saat server mengirim data."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Penambahan nomor port terjadi di Layer 4 Transport (Segment), penambahan IP di Layer 3 Network (Packet), dan pembungkusan alamat MAC di Layer 2 Data Link (Frame)."
+        },
+        {
+          "status": "salah",
+          "reason": "Pemasangan pasangan PDU dan lapisannya tertukar: Frame milik Layer 2 Data Link (alamat MAC), sedangkan Packet milik Layer 3 Network (alamat IP)."
+        }
+      ],
+      "key_takeaway": "Hafalkan urutan enkapsulasi PDU turun dari atas: Data → Segment (Port/L4) → Packet (IP/L3) → Frame (MAC/L2) → Bits (L1)."
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 4",
+      "title": "Isolasi User Mode vs Kernel Mode melalui System Call",
+      "is_unreviewed_angle": false,
+      "context_summary": "Sistem operasi bertindak sebagai penjaga gerbang perangkat keras dengan memisahkan eksekusi menjadi User Mode (tempat aplikasi berjalan dengan hak terbatas) dan Kernel Mode (tempat inti OS serta device driver berinteraksi langsung dengan CPU, memori, dan I/O). Setiap kali program aplikasi ingin membuka berkas atau mengirim paket jaringan, aplikasi wajib memicu permintaan terkontrol yang disebut System Call agar Kernel memverifikasi izin terlebih dahulu.",
+      "exact_formula_or_rule": "Alur Proteksi OS: Aplikasi (User Mode) → System Call → Kernel OS (Kernel Mode) → Device Driver → Perangkat Keras.",
+      "visual": {
+        "type": "flow",
+        "caption": "Alur Eksekusi Terproteksi dari Aplikasi ke Perangkat Keras",
+        "steps": [
+          {
+            "title": "1. Aplikasi (User Mode)",
+            "sub": "Hak akses dibatasi; tidak boleh menyentuh hardware langsung"
+          },
+          {
+            "title": "2. System Call",
+            "sub": "Gerbang permintaan resmi untuk membaca disk, RAM, atau NIC"
+          },
+          {
+            "title": "3. Kernel (Kernel Mode)",
+            "sub": "Validasi keamanan, penjadwalan CPU & alokasi memori"
+          },
+          {
+            "title": "4. Device Driver & Hardware",
+            "sub": "Penerjemahan instruksi ke sinyal spesifik perangkat fisik"
+          }
+        ]
+      },
+      "question": "Mengapa arsitektur sistem operasi modern melarang program aplikasi (seperti skrip Python atau peramban web) mengakses sektor disk dan register kartu jaringan secara langsung, serta mewajibkannya melalui *System Call* ke Kernel?",
+      "options": [
+        "Agar bahasa pemrograman tingkat tinggi tidak perlu dikompilasi ulang saat berpindah merek perangkat keras saja.",
+        "Karena perangkat keras modern tidak dapat membaca instruksi biner yang berasal dari aplikasi di ruang pengguna.",
+        "Untuk mencegah satu aplikasi yang bermasalah atau berbahaya merusak memori aplikasi lain maupun mengambil alih perangkat keras secara tidak sah.",
+        "Supaya seluruh aplikasi dapat berjalan secara paralel tanpa memerlukan *device driver* khusus."
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Portabilitas memang salah satu manfaat abstraksi OS, tetapi alasan keamanan dan stabilitas fundamental dari pemisahan User Mode vs Kernel Mode adalah proteksi isolasi memori serta kendali sumber daya."
+        },
+        {
+          "status": "salah",
+          "reason": "CPU tetap mengeksekusi instruksi mesin dari aplikasi; larangan akses langsung berasal dari mekanisme cincin proteksi (privilege level) CPU dan OS, bukan ketidakmampuan membaca biner."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Pemisahan User Mode dan Kernel Mode melalui System Call menjamin keamanan, isolasi memori antarproses, dan stabilitas sistem bila satu aplikasi mengalami crash atau serangan."
+        },
+        {
+          "status": "salah",
+          "reason": "Device driver tetap mutlak diperlukan di sisi Kernel untuk menerjemahkan perintah standar OS ke perangkat keras spesifik masing-masing vendor."
+        }
+      ],
+      "key_takeaway": "Pemisahan User Mode dan Kernel Mode via System Call adalah tembok pelindung agar bug satu aplikasi tidak meruntuhkan seluruh OS dan hardware."
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 5",
+      "title": "Klasifikasi Manfaat Layanan TI: Core, Enabling, dan Enhancing",
+      "is_unreviewed_angle": false,
+      "context_summary": "Dalam manajemen layanan TI (ITIL/Inisiasi 5), layanan dikelompokkan berdasarkan manfaatnya menjadi tiga jenis: Core Service (memberikan hasil bisnis utama yang diinginkan pelanggan), Enabling Service (layanan pendukung wajib agar core service dapat beroperasi — sering tidak disadari pelanggan), dan Enhancing Service (fitur tambahan untuk meningkatkan daya tarik dan pembeda dari pesaing, meski core service tetap bisa berjalan tanpanya).",
+      "exact_formula_or_rule": "Manfaat Layanan TI: Core (hasil utama) + Enabling (syarat wajib berjalannya Core) + Enhancing (penambah daya tarik / nilai lebih).",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks Klasifikasi Layanan TI Berdasarkan Manfaat & Visibilitas Pengguna",
+        "row_labels": [
+          "Wajib Ada untuk Operasi Inti",
+          "Opsional / Nilai Tambah Pembeda"
+        ],
+        "col_labels": [
+          "Terlihat Langsung (Customer-Facing)",
+          "Di Balik Layar (Supporting)"
+        ],
+        "cells": [
+          [
+            "Core Service (mis. transfer dana mobile banking)",
+            "Enabling Service (mis. gateway OTP, server autentikasi)"
+          ],
+          [
+            "Enhancing Service (mis. grafik analisis pengeluaran bulanan)",
+            "Optimasi Internal (mis. auto-scaling cadangan analitik)"
+          ]
+        ]
+      },
+      "question": "Sebuah aplikasi *mobile banking* menyediakan fitur transfer dana antarbank sebagai fungsi utama, layanan pengiriman kode OTP guna mengesahkan transaksi agar transfer dapat diproses, serta fitur dasbor grafik pengeluaran bulanan untuk menarik minat nasabah muda. Klasifikasi ketiga layanan tersebut berdasarkan **manfaat layanan TI** secara berurutan adalah...",
+      "options": [
+        "Core Service – Enhancing Service – Enabling Service",
+        "Enabling Service – Core Service – Enhancing Service",
+        "Core Service – Supporting Service – External Service",
+        "Core Service – Enabling Service – Enhancing Service"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Core Service sudah tepat untuk transfer dana, tetapi posisi Enhancing dan Enabling tertukar: OTP adalah syarat wajib agar transfer berjalan (Enabling), bukan sekadar pemanis (Enhancing)."
+        },
+        {
+          "status": "salah",
+          "reason": "Transfer dana adalah hasil utama yang dicari nasabah (Core Service), sedangkan OTP merupakan prasyarat pendukung (Enabling Service)."
+        },
+        {
+          "status": "salah",
+          "reason": "Supporting Service termasuk klasifikasi berdasarkan interaksi, dan External Service berdasarkan hubungan — bukan ketiganya berasal dari klasifikasi manfaat layanan TI."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Transfer dana adalah Core Service (nilai utama), OTP adalah Enabling Service (wajib agar Core dapat dieksekusi), dan grafik pengeluaran adalah Enhancing Service (pembeda/penambah daya tarik)."
+        }
+      ],
+      "key_takeaway": "Bedakan tegas: Core = tujuan utama, Enabling = syarat wajib agar Core jalan, Enhancing = fitur pemanis penambah daya tarik."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 6",
+      "title": "Strategi Pemilihan Mode Jaringan VM: NAT vs Host-Only vs Bridged",
+      "is_unreviewed_angle": false,
+      "context_summary": "Pada VMware Workstation Pro, tiga mode Virtual Switch memiliki batas isolasi berbeda: Bridged (VMnet0) menyambungkan VM langsung ke jaringan fisik sehingga mendapat IP sejajar dari router LAN; NAT membagikan koneksi internet host ke VM melalui translasi alamat sehingga VM bisa keluar ke internet tetapi terlindung dari koneksi masuk LAN fisik; Host-Only mengisolasi VM hanya dengan host dan sesama VM tanpa akses internet.",
+      "exact_formula_or_rule": "Bridged = Akses LAN + Internet (terekspos di LAN) | NAT = Akses Internet keluar (tersembunyi dari LAN) | Host-Only = Terisolasi penuh (tanpa Internet).",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan Mode Jaringan NAT vs Host-Only pada VMware",
+        "left_title": "NAT Mode",
+        "right_title": "Host-Only Mode",
+        "rows": [
+          {
+            "aspect": "Akses ke Internet",
+            "left": "Ya, berbagi IP host via translasi NAT",
+            "right": "Tidak, terputus dari jaringan luar"
+          },
+          {
+            "aspect": "Koneksi Masuk dari LAN Fisik",
+            "left": "Terblokir default (aman dari perangkat LAN lain)",
+            "right": "Terblokir total (hanya host & VM internal)"
+          },
+          {
+            "aspect": "Kebutuhan IP Router LAN",
+            "left": "Tidak butuh (memakai DHCP internal VMware)",
+            "right": "Tidak butuh (jaringan privat lokal)"
+          },
+          {
+            "aspect": "Skenario Praktikum Tepat",
+            "left": "Update paket Ubuntu (`apt-get`) tanpa mengekspos server ke Wi-Fi publik",
+            "right": "Uji coba malware atau lab DHCP/DNS terisolasi penuh"
+          }
+        ]
+      },
+      "question": "Seorang mahasiswa memasang Ubuntu Server di VMware pada laptopnya yang terhubung ke Wi-Fi kampus. Ia perlu mengunduh paket `apache2` dan `bind9` dari repositori internet, tetapi tidak ingin server uji cobanya memperoleh alamat IP publik Wi-Fi kampus ataupun dapat diakses oleh laptop mahasiswa lain di jaringan Wi-Fi tersebut. Mode jaringan VM yang paling tepat dipilih adalah...",
+      "options": [
+        "NAT, karena VM dapat mengakses internet melalui translasi IP host tanpa mengambil jatah IP router Wi-Fi kampus maupun terekspos ke perangkat LAN lain.",
+        "Host-Only, karena mode ini mengisolasi VM secara penuh dari laptop lain di jaringan Wi-Fi kampus.",
+        "Bridged, karena VM langsung terhubung ke adapter fisik sehingga kecepatan unduhan paket repositori paling stabil.",
+        "Bridged dengan IP statik dari segmen berbeda agar tersembunyi sekaligus tetap tersambung ke repositori internet."
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! Mode NAT memenuhi kedua syarat sekaligus: VM dapat mengakses internet keluar untuk mengunduh paket Ubuntu, namun tetap tersembunyi di balik IP host dari perangkat lain di Wi-Fi kampus."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Host-Only memang sukses mengisolasi VM dari perangkat Wi-Fi kampus, tetapi gagal memenuhi syarat pertama karena VM tidak memiliki rute akses ke internet untuk mengunduh paket."
+        },
+        {
+          "status": "salah",
+          "reason": "Mode Bridged justru menempatkan VM sejajar dengan perangkat lain di Wi-Fi kampus dan meminta IP langsung dari router kampus, bertentangan dengan kebutuhan isolasi."
+        },
+        {
+          "status": "salah",
+          "reason": "Memberi IP statik dari segmen berbeda pada mode Bridged justru membuat VM tidak dapat menghubungi gateway router Wi-Fi kampus sehingga gagal mengakses internet."
+        }
+      ],
+      "key_takeaway": "Butuh internet tapi tidak mau terekspos di LAN? Pilih NAT; butuh isolasi total tanpa internet? Pilih Host-Only; butuh jadi server di LAN? Pilih Bridged."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 7",
+      "title": "Pemetaan Pola Dasar Keputusan TI Weill & Ross pada Organisasi",
+      "is_unreviewed_angle": false,
+      "context_summary": "Kerangka tata kelola TI Weill & Ross mendefinisikan 6 pola dasar (archetypes) pemegang hak keputusan TI: Business Monarchy (eksekutif puncak bisnis), IT Monarchy (profesional/eksekutif TI saja), Feudal (tiap unit bisnis memutuskan sendiri-sendiri), Federal (kombinasi pusat/eksekutif dan perwakilan unit bisnis, dengan atau tanpa TI), IT Duopoly (eksekutif TI berpasangan dengan satu kelompok bisnis), dan Anarchy (setiap individu/kelompok kecil bertindak sendiri).",
+      "exact_formula_or_rule": "IT Monarchy = Hanya kelompok TI | IT Duopoly = Eksekutif TI + 1 kelompok bisnis | Federal = Pimpinan pusat + berbagai unit bisnis | Feudal = Unit bisnis terpisah.",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "Ringkasan 6 Pola Dasar (Archetypes) Hak Keputusan Weill & Ross",
+        "root": "Hak Keputusan TI (Weill & Ross)",
+        "branches": [
+          {
+            "name": "Monarchy (Terpusat Tunggal)",
+            "detail": "Business Monarchy (C-level bisnis) atau IT Monarchy (khusus pimpinan TI)"
+          },
+          {
+            "name": "IT Duopoly (Koalisi Dua Pihak)",
+            "detail": "Eksekutif TI berkolaborasi dengan tepat satu kelompok bisnis (pusat atau divisi)"
+          },
+          {
+            "name": "Federal (Konsensus Luas)",
+            "detail": "Eksekutif pusat bersama perwakilan lintas unit bisnis (opsional dengan TI)"
+          },
+          {
+            "name": "Feudal & Anarchy (Tersebar)",
+            "detail": "Feudal (otonomi per unit bisnis) vs Anarchy (keputusan bebas tiap individu/tim kecil)"
+          }
+        ]
+      },
+      "question": "Di sebuah perusahaan fintech, standar arsitektur keamanan cloud ditetapkan secara eksklusif oleh CIO beserta tim arsitek TI tanpa melibatkan direksi bisnis. Sementara itu, keputusan persetujuan anggaran aplikasi baru diambil secara bilateral oleh CIO bersama Direktur Keuangan saja. Pasangan pola dasar tata kelola Weill & Ross yang paling akurat menggambarkan kedua keputusan tersebut adalah...",
+      "options": [
+        "Business Monarchy dan Federal",
+        "IT Monarchy dan IT Duopoly",
+        "IT Monarchy dan Federal",
+        "Feudal dan IT Duopoly"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Standar arsitektur diputuskan oleh pihak TI (bukan eksekutif bisnis saja), dan persetujuan anggaran hanya melibatkan dua pihak (CIO + Direktur Keuangan), bukan konsensus lintas seluruh unit bisnis."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Keputusan eksklusif oleh kelompok TI adalah IT Monarchy, sedangkan keputusan bilateral antara eksekutif TI dan satu kelompok bisnis (Direktur Keuangan) adalah IT Duopoly."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "IT Monarchy untuk keputusan pertama sudah tepat, tetapi keputusan kedua bukan Federal karena hanya melibatkan eksekutif TI dan satu pihak bisnis (bukan representasi berbagai unit bisnis bersama pusat)."
+        },
+        {
+          "status": "salah",
+          "reason": "Feudal menggambarkan tiap unit bisnis berjalan sendiri-sendiri tanpa standar terpusat, padahal keputusan pertama justru terpusat penuh di tangan kelompok TI (IT Monarchy)."
+        }
+      ],
+      "key_takeaway": "TI sendiri = IT Monarchy; TI + 1 kelompok bisnis = IT Duopoly; pusat + banyak unit bisnis = Federal; unit jalan sendiri = Feudal."
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 8",
+      "title": "Taksonomi Serangan Pasif vs Serangan Aktif & Strategi Mitigasinya",
+      "is_unreviewed_angle": true,
+      "context_summary": "Empat pola ancaman keamanan informasi (Interruption, Interception, Modification, Fabrication) dikelompokkan menjadi dua sifat utama: Serangan Pasif (Interception/Sniffing) yang hanya menguping lalu lintas tanpa mengubah sistem sehingga sangat sulit dideteksi dan harus dicegah sejak awal lewat enkripsi; serta Serangan Aktif (Modification, Fabrication, Interruption) yang mengubah aliran data atau melumpuhkan layanan sehingga fokus utamanya adalah deteksi cepat dan pemulihan.",
+      "exact_formula_or_rule": "Pasif (Interception → serang Confidentiality, cegah via Enkripsi) vs Aktif (Modification/Fabrication/Interruption → serang Integrity/Authenticity/Availability, fokus Deteksi & Pemulihan).",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks Perbandingan Serangan Pasif vs Serangan Aktif",
+        "row_labels": [
+          "Serangan Pasif (Interception)",
+          "Serangan Aktif (Modification, Fabrication, Interruption)"
+        ],
+        "col_labels": [
+          "Karakteristik & Kemudahan Deteksi",
+          "Fokus Strategi Pertahanan Utama"
+        ],
+        "cells": [
+          [
+            "Menyadap data tanpa mengubah isi/kinerja; sangat sulit dideteksi korban",
+            "Pencegahan (Prevention) dengan enkripsi kanal (TLS/HTTPS, VPN)"
+          ],
+          [
+            "Mengubah/memalsukan data atau memutus layanan; lebih mudah meninggalkan jejak",
+            "Deteksi (IDS/IPS, audit log, hash) dan Pemulihan (Backup, failover)"
+          ]
+        ]
+      },
+      "question": "Hasil investigasi insiden mengungkap bahwa penyusup menyadap lalu lintas kredensial dan kueri basis data tidak terenkripsi di jaringan internal selama dua bulan tanpa memperlambat server ataupun mengubah satu pun rekaman data. Mengapa serangan ini digolongkan sebagai **serangan pasif (*interception*)** dan kontrol preventif paling efektif untuk menggagalkannya adalah...",
+      "options": [
+        "Karena tidak merusak ketersediaan server; kontrol paling efektif adalah menambah cadangan backup harian.",
+        "Karena penyusup hanya menyalin data tanpa izin; kontrol paling efektif adalah memakai sistem deteksi anomali trafik saja.",
+        "Karena penyusup tidak memodifikasi isi maupun aliran layanan sehingga sulit terdeteksi; kontrol preventif utamanya adalah enkripsi komunikasi *end-to-end* (mis. TLS/SSH/VPN).",
+        "Karena serangan terjadi dari dalam jaringan internal; kontrol paling efektif adalah memasang firewall perimeter ke internet saja."
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Backup hanya memulihkan data setelah kerusakan/penghapusan (Availability/Integrity), tidak mencegah penyadap membaca data yang dikirim dalam teks polos (Confidentiality)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Identifikasi sifat penyadapan sudah mendekati, tetapi serangan pasif justru sangat sulit dideteksi anomali trafiknya karena tidak mengubah perilaku sistem, sehingga pencegahannya wajib lewat enkripsi."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Interception bersifat pasif karena tidak menimbulkan perubahan sinyal atau data, sehingga pertahanan terbaiknya adalah pencegahan melalui enkripsi agar paket yang disadap tidak dapat dibaca."
+        },
+        {
+          "status": "salah",
+          "reason": "Serangan pasif tidak ditentukan oleh lokasi internal/eksternal, dan firewall perimeter ke internet tidak melindungi lalu lintas internal yang disadap di dalam LAN."
+        }
+      ],
+      "key_takeaway": "Serangan pasif (Interception) nyaris tak terdeteksi—jangan tunggu deteksi, cegah sejak awal dengan enkripsi!"
+    },
+    {
+      "id": "md_9",
+      "bab": "Tambahan UAS",
+      "title": "Efisiensi Subnetting CIDR Point-to-Point (/30) & Perhitungan Block Size",
+      "is_unreviewed_angle": true,
+      "context_summary": "Dalam perancangan jaringan IPv4 berbasiskan CIDR, pemilihan prefix `/p` harus mencocokkan kebutuhan jumlah host valid menggunakan rumus 2^(32-p) - 2 agar alamat IP tidak terbuang percuma. Untuk tautan point-to-point antar dua router yang hanya membutuhkan tepat 2 alamat IP host valid, prefix `/30` menyisakan 2 bit host (block size = 4: 1 Network, 2 Host Valid, 1 Broadcast) dengan subnet mask `255.255.255.252`.",
+      "exact_formula_or_rule": "Host Valid = 2^h - 2 (h = 32 - p) | Block Size = 2^h | Oktet Mask = 256 - Block Size. Untuk 2 host: h = 2 → /30, Block Size = 4, Mask = 255.255.255.252.",
+      "visual": {
+        "type": "flow",
+        "caption": "4 Langkah Cepat Menentukan Prefix CIDR Optimal",
+        "steps": [
+          {
+            "title": "1. Cari Bit Host (h)",
+            "sub": "Pilih h terkecil agar 2^h - 2 >= kebutuhan host"
+          },
+          {
+            "title": "2. Hitung Prefix CIDR",
+            "sub": "p = 32 - h (contoh: h = 2 → /30)"
+          },
+          {
+            "title": "3. Hitung Block & Mask",
+            "sub": "Block = 2^h = 4; Oktet akhir = 256 - 4 = 252"
+          },
+          {
+            "title": "4. Tetapkan Alamat",
+            "sub": "Kelipatan 4 = Network; +1 & +2 = Host; +3 = Broadcast"
+          }
+        ]
+      },
+      "question": "Seorang insinyur jaringan menghubungkan Router Pusat dan Router Cabang melalui tautan *point-to-point* yang hanya membutuhkan tepat 2 alamat IP host valid dengan tingkat pemborosan IP seminimal mungkin sesuai rumus baku CIDR. Prefix, subnet mask, dan ukuran blok (*block size*) yang paling tepat adalah...",
+      "options": [
+        "`/29`, subnet mask `255.255.255.248`, dan *block size* `8`",
+        "`/28`, subnet mask `255.255.255.240`, dan *block size* `16`",
+        "`/32`, subnet mask `255.255.255.255`, dan *block size* `1`",
+        "`/30`, subnet mask `255.255.255.252`, dan *block size* `4`"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Subnet /29 memang dapat menampung 2 router, tetapi menghasilkan 2^3 - 2 = 6 host valid sehingga memboroskan 4 alamat IP (tidak paling efisien)."
+        },
+        {
+          "status": "salah",
+          "reason": "Subnet /28 menyediakan 14 alamat host valid (2^4 - 2), jauh berlebihan untuk tautan point-to-point antar dua router."
+        },
+        {
+          "status": "salah",
+          "reason": "Prefix /32 hanya merepresentasikan satu alamat host tunggal (host route), bukan sebuah subnet yang dapat mengalokasikan dua interface router."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Dengan h = 2 bit host, prefix /30 memiliki block size 4, subnet mask 255.255.255.252, dan menyediakan tepat 2^2 - 2 = 2 host valid tanpa sisa."
+        }
+      ],
+      "key_takeaway": "Tautan point-to-point 2 router selalu berpasangan dengan /30 (255.255.255.252, block size 4, tepat 2 host valid)."
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "Batas Tetap Tanggung Jawab Pelanggan pada Model SaaS (Shared Responsibility)",
+      "is_unreviewed_angle": false,
+      "context_summary": "Model Shared Responsibility memetakan pergeseran beban kelola dari pelanggan ke penyedia cloud seiring kenaikan abstraksi (On-Premises → IaaS → PaaS → SaaS). Pada SaaS, penyedia mengelola penuh hardware, jaringan, virtualisasi, OS, runtime, hingga kode aplikasi. Namun, pada seluruh model cloud tanpa terkecuali, pelanggan TETAP bertanggung jawab atas data, klasifikasi informasi, serta manajemen identitas dan hak akses pengguna (IAM).",
+      "exact_formula_or_rule": "Aturan Emas Shared Responsibility: Data + Klasifikasi Informasi + Identitas & Hak Akses Pengguna (IAM) SELALU menjadi tanggung jawab Pelanggan (bahkan di SaaS).",
+      "visual": {
+        "type": "scale",
+        "caption": "Pergeseran Tanggung Jawab Kelola dari On-Premises hingga SaaS",
+        "levels": [
+          {
+            "name": "On-Premises",
+            "rule": "Pelanggan kelola 100% (fisik hingga data)",
+            "example": "Server fisik di ruang data center kampus"
+          },
+          {
+            "name": "IaaS (Infrastructure as a Service)",
+            "rule": "Vendor kelola fisik–hypervisor; Pelanggan kelola OS, aplikasi & data",
+            "example": "AWS EC2, Google Compute Engine"
+          },
+          {
+            "name": "PaaS (Platform as a Service)",
+            "rule": "Vendor kelola fisik–runtime; Pelanggan kelola kode aplikasi & data",
+            "example": "Google App Engine, Heroku"
+          },
+          {
+            "name": "SaaS (Software as a Service)",
+            "rule": "Vendor kelola fisik–aplikasi; Pelanggan TETAP kelola data & akses akun",
+            "example": "Google Workspace, Microsoft 365"
+          }
+        ]
+      },
+      "question": "Sebuah universitas beralih penuh dari server *on-premises* ke layanan **SaaS** untuk mengelola email dan penyimpanan dokumen akademik seluruh sivitas. Meskipun vendor menangani server fisik, jaringan, OS, dan pembaruan aplikasi, aspek keamanan manakah yang **tetap menjadi tanggung jawab universitas** dalam model *Shared Responsibility*?",
+      "options": [
+        "Klasifikasi kerahasiaan data akademik, pengaturan hak akses berbagi dokumen, serta pengelolaan akun dan MFA pengguna.",
+        "Pembaruan *patch* sistem operasi host dan pemeliharaan hypervisor pusat data.",
+        "Keamanan fisik gedung pusat data dan penggantian hard disk yang rusak pada *storage array*.",
+        "Perbaikan celah keamanan (*vulnerability patching*) pada kode sumber aplikasi web milik penyedia SaaS."
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! Bahkan pada level SaaS, data, izin berbagi, dan kontrol akun pengguna (termasuk MFA dan penonaktifan akun staf yang keluar) tetap sepenuhnya menjadi tanggung jawab pelanggan."
+        },
+        {
+          "status": "salah",
+          "reason": "Patching OS dan hypervisor sepenuhnya dikelola penyedia cloud pada layanan PaaS maupun SaaS (patching OS tamu hanya tanggung jawab pelanggan di IaaS/On-Premises)."
+        },
+        {
+          "status": "salah",
+          "reason": "Keamanan fisik data center dan pemeliharaan perangkat keras adalah tanggung jawab penyedia cloud pada seluruh model layanan cloud (IaaS, PaaS, dan SaaS)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Aplikasi memang berada di lapisan atas dekat data, tetapi pada SaaS kode sumber aplikasi dimiliki dan di-patch oleh vendor; pelanggan hanya mengelola aplikasi miliknya sendiri pada PaaS/IaaS."
+        }
+      ],
+      "key_takeaway": "Migrasi ke SaaS memindahkan beban server dan OS ke vendor, tetapi tanggung jawab atas DATA dan HAK AKSES PENGGUNA tidak pernah berpindah!"
+    }
   ]
 }

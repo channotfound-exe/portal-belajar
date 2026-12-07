@@ -3216,5 +3216,624 @@
       "explanation": "Di Redis, `ZRANGE` mengurutkan skor menaik (*ascending*), sehingga 3 skor tertinggi berada pada indeks `-3` hingga `-1` (`ZRANGE key -3 -1`). Di Cassandra, `WHERE` wajib menyertakan partition key `lokasi = 'Lab_A'` sebelum syarat rentang clustering column `ts > T1`.",
       "remedial_section": "Tambahan UAS — Integrasi Redis ZRANGE & Cassandra CQL"
     }
+  ],
+  "visual_overview": {
+    "headline": "Peta Arsitektur Basis Data NoSQL: dari Distribusi & Kuorum hingga 4 Engine Utama",
+    "visual": {
+      "type": "flow",
+      "caption": "Alur penguasaan Basis Data NoSQL (STDA4201) lintas arsitektur dan bahasa kueri",
+      "steps": [
+        {
+          "title": "Paradigma NoSQL",
+          "sub": "Impedance mismatch, Polyglot Persistence, 4 model"
+        },
+        {
+          "title": "Sistem Terdistribusi",
+          "sub": "HDFS Rack Awareness, Spark, Sharding & Replikasi"
+        },
+        {
+          "title": "Konsistensi & CAP",
+          "sub": "Monotonic Reads, Kuorum, PACELC & Tunable CL"
+        },
+        {
+          "title": "Document & Key-Value",
+          "sub": "MongoDB Embed/Ref 16MB, Dynamo Vnodes, Redis RDB/AOF"
+        },
+        {
+          "title": "Column & Graph",
+          "sub": "Cassandra LSM-Tree & CQL, Neo4j Index-Free & Cypher"
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Object-Relational Impedance Mismatch & Polyglot Persistence",
+      "is_unreviewed_angle": false,
+      "context_summary": "Salah satu pendorong lahirnya basis data NoSQL modern adalah Object-Relational Impedance Mismatch: struktur data aplikasi berorientasi objek umumnya berbentuk hierarki bersarang (seperti pesanan beserta daftar item dan alamat pengiriman), sedangkan RDBMS memaksanya dipecah ke banyak tabel 2D ternormalisasi yang harus dirakit ulang lewat operasi JOIN mahal. Untuk menangani kebutuhan aplikasi yang beragam, arsitektur modern menganut Polyglot Persistence, yakni menggunakan lebih dari satu jenis teknologi penyimpanan secara bersamaan sesuai karakter beban kerja masing-masing layanan.",
+      "exact_formula_or_rule": "Impedance Mismatch = friksi objek bersarang vs tabel 2D ternormalisasi | Polyglot Persistence = kombinasi RDBMS + NoSQL per domain",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "Penerapan Polyglot Persistence pada satu platform e-commerce modern",
+        "root": "Arsitektur Polyglot Persistence",
+        "branches": [
+          {
+            "name": "RDBMS (PostgreSQL)",
+            "detail": "Transaksi pembayaran & buku besar ACID ketat"
+          },
+          {
+            "name": "Document (MongoDB)",
+            "detail": "Katalog produk & detail pesanan bersarang (bebas mismatch)"
+          },
+          {
+            "name": "Key-Value (Redis)",
+            "detail": "Keranjang belanja sementara & session cache sub-ms"
+          },
+          {
+            "name": "Graph (Neo4j)",
+            "detail": "Rekomendasi sosial & pelacakan relasi multi-hop"
+          }
+        ]
+      },
+      "question": "Sebuah tim pengembang mengalami kelambatan kueri parah karena setiap kali memuat satu objek `Pesanan` berstruktur bersarang (berisi profil, daftar barang, kupon, dan riwayat pengiriman), RDBMS mereka harus melakukan 7 kali JOIN antar tabel. Konsep apakah yang menggambarkan ketidakselarasan struktur tersebut, dan pendekatan arsitektur apa yang tepat jika mereka memakai MongoDB untuk katalog/pesanan sambil tetap mempertahankan PostgreSQL untuk pembukuan keuangan?",
+      "options": [
+        "Object-Relational Impedance Mismatch; pendekatan arsitektur Polyglot Persistence",
+        "Network Partition; pendekatan arsitektur Single-Engine Monolith",
+        "Schema-on-Read; pendekatan arsitektur Vertical Sharding",
+        "Eventual Consistency; pendekatan arsitektur Master-Slave Replication"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! Ketidakcocokan objek bersarang vs tabel relasional disebut Object-Relational Impedance Mismatch, dan memadukan beberapa engine database sesuai keunggulan masing-masing adalah Polyglot Persistence."
+        },
+        {
+          "status": "salah",
+          "reason": "Network Partition adalah putusnya komunikasi jaringan antar node terdistribusi, bukan friksi pemetaan objek ke tabel relasional."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Schema-on-Read memang terkait fleksibilitas skema di Data Lake/NoSQL, tetapi istilah baku bagi friksi objek OOP vs tabel RDBMS adalah Impedance Mismatch dan perpaduan banyak engine disebut Polyglot Persistence."
+        },
+        {
+          "status": "salah",
+          "reason": "Eventual Consistency adalah model konsistensi replika, bukan penyebab friksi pemetaan model objek-relasional."
+        }
+      ],
+      "key_takeaway": "NoSQL mengatasi Impedance Mismatch pada objek bersarang, dan Polyglot Persistence memadukan beberapa jenis database sesuai tugas terbaiknya."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 2",
+      "title": "Strategi Penempatan 3 Replika HDFS (Rack Awareness)",
+      "is_unreviewed_angle": false,
+      "context_summary": "Pada Hadoop Distributed File System (HDFS), NameNode menerapkan kebijakan Rack Awareness ketika menempatkan 3 salinan blok data (replication factor = 3) agar menyeimbangkan keandalan dan biaya bandwidth jaringan. Replika ke-1 ditempatkan pada DataNode lokal (di Rack 1); replika ke-2 ditempatkan pada sebuah DataNode di rak yang BERBEDA (Rack 2) untuk menahan kegagalan seluruh rak; dan replika ke-3 ditempatkan pada DataNode lain di rak yang SAMA dengan replika ke-2 (Rack 2) guna menghemat lalu lintas lintas-rak saat penulisan.",
+      "exact_formula_or_rule": "RF = 3 di HDFS: Replika 1 (Rack A, Node 1) -> Replika 2 (Rack B, Node 2) -> Replika 3 (Rack B, Node 3)",
+      "visual": {
+        "type": "flow",
+        "caption": "Alur penulisan pipeline 3 replika blok HDFS berdasarkan kebijakan Rack Awareness",
+        "steps": [
+          {
+            "title": "Replika 1 (Rack A)",
+            "sub": "Ditulis ke node lokal klien (latensi paling rendah)"
+          },
+          {
+            "title": "Replika 2 (Rack B)",
+            "sub": "Lintas-rak ke Rack B (tahan jika Rack A mati total)"
+          },
+          {
+            "title": "Replika 3 (Rack B)",
+            "sub": "Node berbeda di Rack B (hemat bandwidth lintas-rak)"
+          },
+          {
+            "title": "Hasil Keseimbangan",
+            "sub": "Tahan 1 rack mati atau 2 node mati, hanya 1 lompatan antar-rak"
+          }
+        ]
+      },
+      "question": "Dengan faktor replikasi default HDFS = 3, mengapa NameNode menempatkan replika ke-3 pada node berbeda di rak yang SAMA dengan replika ke-2, alih-alih meletakkannya di rak ketiga yang terpisah?",
+      "options": [
+        "Karena HDFS secara teknis hanya mampu mengenali maksimal dua rak fisik di dalam satu klaster",
+        "Agar seluruh salinan data berada pada satu switch jaringan sehingga NameNode tidak perlu menyimpan metadata lokasi blok",
+        "Untuk menghemat bandwidth jaringan lintas-rak saat penulisan blok, sambil tetap mempertahankan ketahanan terhadap kegagalan satu rak penuh",
+        "Karena replika ke-3 hanya menyimpan checksum dan tidak berisi data blok yang sebenarnya"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Klaster HDFS skala produksi dapat memiliki puluhan hingga ratusan rak; penempatan di 2 rak adalah optimasi sadar jaringan, bukan keterbatasan jumlah rak."
+        },
+        {
+          "status": "salah",
+          "reason": "Replika tetap berada di dua rak/switch berbeda dan NameNode tetap mencatat alamat lengkap setiap replika blok."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Menyebar di 2 rak sudah cukup menjamin ketersediaan bila 1 rak padam, dan menaruh replika ke-3 di rak yang sama dengan replika ke-2 memangkas transfer lintas-rak dari 2 kali menjadi cukup 1 kali."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Benar bahwa kebijakan ini menghemat sumber daya jaringan, tetapi replika ke-3 adalah salinan penuh blok data (mis. 128 MB), bukan sekadar file checksum."
+        }
+      ],
+      "key_takeaway": "Kebijakan Rack Awareness HDFS (1 di Rack A, 2 di Rack B) tahan kegagalan satu rak penuh dengan hanya satu kali transfer lintas-rak."
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 3",
+      "title": "Anomali Replikasi Asinkron: Jaminan Monotonic Reads",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pada sistem terdistribusi dengan replikasi asinkron multi-replika, pengguna dapat mengalami anomali 'bergerak mundur dalam waktu' (moving backward in time): permintaan baca pertama diarahkan ke Replika A yang sudah mutakhir sehingga pengguna melihat komentar baru, tetapi saat refresh halaman permintaan baca kedua diarahkan ke Replika B yang masih tertinggal sehingga komentar tadi mendadak lenyap. Jaminan Monotonic Reads mencegah anomali ini dengan memastikan sekali pengguna membaca data pada versi waktu t, pembacaan berikutnya tidak akan pernah melihat data yang lebih tua dari t — lazim diterapkan lewat sticky routing agar setiap pengguna selalu membaca dari replika yang sama.",
+      "exact_formula_or_rule": "Monotonic Reads: baca ke-2 tidak boleh lebih usang dari baca ke-1 -> solusi: pin/route tiap user ke replika konsisten",
+      "visual": {
+        "type": "matrix",
+        "caption": "Perbandingan dua jaminan konsistensi sesi pada replikasi asinkron",
+        "row_labels": [
+          "Read-Your-Own-Writes",
+          "Monotonic Reads"
+        ],
+        "col_labels": [
+          "Anomali yang Dicegah",
+          "Strategi Implementasi Umum"
+        ],
+        "cells": [
+          [
+            "User menulis update lalu refresh tak melihat ubahannya sendiri",
+            "Arahkan baca data milik sendiri ke leader atau tunggu lag"
+          ],
+          [
+            "User melihat data baru di baca ke-1, lalu hilang di baca ke-2",
+            "Sticky routing (hash user_id ke replika baca yang tetap)"
+          ]
+        ]
+      },
+      "question": "Seorang pembaca forum membuka halaman diskusi dan melihat komentar terbaru dari pengguna lain (dilayani oleh Replika 1 yang mutakhir). Dua detik kemudian ia me-refresh halaman dan komentar tersebut tiba-tiba menghilang karena load balancer mengarahkan permintaannya ke Replika 2 yang mengalami replication lag. Jaminan konsistensi apa yang dilanggar dan bagaimana cara paling praktis mencegahnya?",
+      "options": [
+        "Atomicity; solusinya menjalankan Two-Phase Commit untuk setiap kueri SELECT",
+        "Monotonic Reads; solusinya mengarahkan seluruh permintaan baca dari satu pengguna ke replika yang sama (misal via hash user_id)",
+        "Read-Your-Own-Writes; solusinya memaksa seluruh pengguna membaca dari satu-satunya node Master saja",
+        "Durability; solusinya menaikkan ukuran RAM pada Replika 2"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Atomicity mengatur transaksi all-or-nothing dan 2PC adalah protokol commit tulis, bukan pencegah anomali baca antar-replika."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Melihat data mundur ke versi lebih lama melanggar Monotonic Reads; mengikat setiap pengguna ke replika yang sama memastikan tampilan data hanya maju seiring waktu."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Read-Your-Own-Writes mirip namun khusus untuk tulisan milik pengguna itu sendiri; di sini pengguna membaca komentar orang lain yang lalu menghilang (Monotonic Reads), dan memaksa semua baca ke Master merusak skalabilitas baca."
+        },
+        {
+          "status": "salah",
+          "reason": "Data komentar tidak hilang secara permanen (Durability tetap terjaga), melainkan baru dalam antrean replikasi asinkron menuju Replika 2."
+        }
+      ],
+      "key_takeaway": "Monotonic Reads mencegah pengguna melihat data 'mundur ke masa lalu' akibat pindah ke replika yang tertinggal; atasi dengan sticky routing per pengguna."
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 4",
+      "title": "Pola Pemodelan MongoDB: Embedding vs Referencing & Batas BSON 16 MB",
+      "is_unreviewed_angle": true,
+      "context_summary": "Dalam basis data dokumen MongoDB, relasi antar entitas dapat dimodelkan dengan Embedding (menyisipkan sub-dokumen langsung di dalam dokumen induk agar cukup 1 kali baca dan mendukung atomisitas tingkat dokumen) atau Referencing (menyimpan `_id` referensi ke koleksi lain dan menggabungkannya via `$lookup` atau kueri aplikasi). Aturan krusial desain MongoDB: setiap dokumen BSON memiliki batas ukuran keras 16 MB, sehingga relasi One-to-Squillions (misalnya jutaan log sensor atau komentar tak terbatas dalam satu array) TIDAK boleh di-embed karena memicu pertumbuhan array tak terbatas (unbounded array growth).",
+      "exact_formula_or_rule": "Batas dokumen BSON MongoDB = 16 MB | One-to-Few -> Embed | One-to-Many/Squillions (unbounded) -> Referencing",
+      "visual": {
+        "type": "compare",
+        "caption": "Keputusan desain skema MongoDB: Embedding vs Referencing",
+        "left_title": "Embedding (Denormalisasi)",
+        "right_title": "Referencing (Normalisasi)",
+        "rows": [
+          {
+            "aspect": "Kardinalitas Ideal",
+            "left": "One-to-One atau One-to-Few terbatas",
+            "right": "One-to-Squillions / Many-to-Many besar"
+          },
+          {
+            "aspect": "Performa Baca",
+            "left": "1 kali pembacaan dokumen (tanpa JOIN)",
+            "right": "Butuh beberapa kueri atau `$lookup`"
+          },
+          {
+            "aspect": "Risiko Utama",
+            "left": "Array membengkak menabrak batas 16 MB",
+            "right": "Latensi baca lebih tinggi akibat join"
+          },
+          {
+            "aspect": "Contoh Tepat",
+            "left": "Alamat pengiriman dalam 1 dokumen Order",
+            "right": "Jutaan log kejadian merujuk ke `device_id`"
+          }
+        ]
+      },
+      "question": "Sebuah aplikasi IoT awalnya menyimpan seluruh riwayat bacaan sensor per detik sebagai array `readings: [...]` di dalam satu dokumen per perangkat pada MongoDB. Setelah beberapa bulan, operasi `$push` mulai gagal total untuk perangkat yang paling aktif. Apa akar penyebab teknis dan perbaikan pemodelan yang paling tepat?",
+      "options": [
+        "MongoDB tidak mendukung operator `$push` pada array yang berisi sub-dokumen; ubah menjadi string CSV",
+        "MongoDB hanya mengizinkan maksimal 1.000 elemen per array; pindahkan ke mode Strict JSON agar batas hilang",
+        "Kinerja indeks hash pada MongoDB turun di atas 100 elemen; cukup jalankan `$unwind` untuk memperkecil dokumen di disk",
+        "Array `readings` mengalami pertumbuhan tak terbatas hingga melampaui batas maksimum ukuran dokumen BSON sebesar 16 MB; ubah ke pola Referencing (atau Bucket Pattern) dengan dokumen terpisah per bacaan/jendela waktu"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Operator `$push` sepenuhnya mendukung sub-dokumen di dalam array, dan menggabungkan semuanya jadi string CSV tetap melanggar batas ukuran dokumen."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Benar bahwa akar masalahnya ada pada batas pertumbuhan array dalam satu dokumen, tetapi batas resmi MongoDB adalah ukuran dokumen BSON 16 MB (bukan batas 1.000 elemen) dan Strict JSON tidak menghilangkan batas BSON."
+        },
+        {
+          "status": "salah",
+          "reason": "`$unwind` adalah stage agregasi untuk membaca/memproyeksi data sementara, bukan perintah untuk mengecilkan ukuran dokumen tersimpan di disk."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Batas keras satu dokumen BSON MongoDB adalah 16 MB; data deret waktu yang terus tumbuh harus dipisah menggunakan Referencing (`device_id`) atau Bucket Pattern per jam/hari."
+        }
+      ],
+      "key_takeaway": "Gunakan Embedding untuk relasi One-to-Few yang selalu dibaca bersama, tetapi wajib gunakan Referencing/Bucketing bila array berpotensi tumbuh menembus batas BSON 16 MB."
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 5",
+      "title": "Consistent Hashing & Virtual Nodes (Vnodes) pada Arsitektur Dynamo",
+      "is_unreviewed_angle": true,
+      "context_summary": "Consistent Hashing memetakan kunci dan node ke cincin hash yang sama agar penambahan atau penghapusan 1 node hanya memindahkan sekitar K/N kunci, jauh lebih hemat dibanding modulo `hash(key) % N`. Namun, bila jumlah node fisik sedikit, posisi node di cincin sering tidak merata sehingga satu node menanggung beban jauh lebih berat (hot-spot/skew). Solusi arsitektur Amazon Dynamo adalah Virtual Nodes (vnodes): setiap mesin fisik diberi banyak titik token acak tersebar di sepanjang cincin, sehingga beban kunci terdistribusi merata dan node berkapasitas besar dapat diberi jumlah vnodes lebih banyak.",
+      "exact_formula_or_rule": "Consistent Hashing -> pindah ~K/N kunci saat node berubah | Vnodes -> 1 node fisik = banyak token cincin (seimbang & heterogen)",
+      "visual": {
+        "type": "flow",
+        "caption": "Bagaimana Virtual Nodes (Vnodes) menyempurnakan cincin Consistent Hashing",
+        "steps": [
+          {
+            "title": "Masalah Dasar",
+            "sub": "Sedikit node fisik -> jarak busur cincin timpang (skew)"
+          },
+          {
+            "title": "Alokasi Vnodes",
+            "sub": "Tiap server fisik ditempatkan di banyak titik token cincin"
+          },
+          {
+            "title": "Beban Merata",
+            "sub": "Rentang kunci tersebar halus & dukung server heterogen"
+          },
+          {
+            "title": "Pemulihan Paralel",
+            "sub": "Saat 1 node mati, bebannya terbagi ke banyak node sehat"
+          }
+        ]
+      },
+      "question": "Dalam klaster Key-Value bergaya Amazon Dynamo yang terdiri dari 4 server fisik (Server A memiliki kapasitas 2x lipat dari Server B, C, dan D), manfaat ganda apakah yang diperoleh dengan menerapkan Virtual Nodes (vnodes) pada cincin Consistent Hashing?",
+      "options": [
+        "Meratakan distribusi kunci di cincin (mencegah data skew), memungkinkan Server A diberi jumlah vnodes 2x lebih banyak sesuai kapasitasnya, serta menyebar beban pemulihan ke banyak node saat satu server mati",
+        "Menghilangkan seluruh kebutuhan replikasi data karena satu vnode otomatis menjadi cadangan bagi dirinya sendiri",
+        "Mengubah kompleksitas pencarian kunci menjadi konstan tanpa perlu menghitung fungsi hash",
+        "Menjamin konsistensi ACID kuat lintas seluruh shard tanpa perlu Vector Clock"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! Vnodes memecah rentang cincin menjadi banyak segmen kecil yang merata, mudah diskalakan untuk perangkat heterogen (2x vnodes untuk Server A), dan mempercepat pemulihan paralel."
+        },
+        {
+          "status": "salah",
+          "reason": "Vnodes tidak menggantikan replikasi; replika tetap ditempatkan pada node fisik yang berbeda agar tahan kegagalan perangkat keras."
+        },
+        {
+          "status": "salah",
+          "reason": "Consistent Hashing tetap membutuhkan perhitungan fungsi hash terhadap kunci untuk menemukan posisi pada cincin token."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Vnodes memang meningkatkan keandalan distribusi data Dynamo, tetapi tidak ada kaitannya dengan pemberian transaksi ACID kuat atau penghapusan Vector Clock."
+        }
+      ],
+      "key_takeaway": "Virtual Nodes (vnodes) memecah setiap server fisik ke banyak titik cincin Consistent Hashing untuk menghilangkan skew dan mendukung klaster heterogen."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 6",
+      "title": "Persistensi Redis: RDB Snapshot vs AOF (Append-Only File)",
+      "is_unreviewed_angle": false,
+      "context_summary": "Walaupun Redis beroperasi di dalam memori (in-memory) demi latensi sub-milidetik, Redis menyediakan dua mekanisme persistensi ke disk agar data selamat saat restart. RDB (Redis Database) menyimpan snapshot biner titik-waktu secara periodik (file ringkas, restart sangat cepat, tetapi berisiko kehilangan data sejak snapshot terakhir jika server crash). Sebaliknya, AOF (Append-Only File) mencatat setiap perintah tulis secara berurutan (durabilitas jauh lebih tinggi dengan kebijakan `appendfsync everysec` atau `always`, namun ukuran file lebih besar dan pemulihan sedikit lebih lambat).",
+      "exact_formula_or_rule": "RDB = snapshot biner periodik (cepat pulih, risiko hilang menit) | AOF = log perintah tulis (hilang <= 1 detik, file lebih besar)",
+      "visual": {
+        "type": "compare",
+        "caption": "Trade-off dua mekanisme persistensi disk pada Redis",
+        "left_title": "RDB (Snapshot Biner)",
+        "right_title": "AOF (Append-Only File)",
+        "rows": [
+          {
+            "aspect": "Format Simpan",
+            "left": "Dump biner titik-waktu padat",
+            "right": "Log teks berurutan setiap perintah tulis"
+          },
+          {
+            "aspect": "Durabilitas Crash",
+            "left": "Kehilangan data sejak snapshot terakhir",
+            "right": "Sangat tinggi (maks ~1 detik pd everysec)"
+          },
+          {
+            "aspect": "Kecepatan Restart",
+            "left": "Sangat cepat untuk dataset besar",
+            "right": "Lebih lambat (harus memutar ulang log)"
+          },
+          {
+            "aspect": "Penggunaan Ideal",
+            "left": "Backup periodik & pemulihan bencana",
+            "right": "Data yang tak boleh hilang banyak"
+          }
+        ]
+      },
+      "question": "Sebuah layanan pembayaran menggunakan Redis untuk menyimpan status antrean sementara yang tidak boleh kehilangan data lebih dari 1 detik jika listrik padam mendadak, meskipun ukuran file di disk sedikit lebih besar. Konfigurasi persistensi Redis manakah yang paling tepat dipilih?",
+      "options": [
+        "Hanya mengaktifkan RDB dengan jadwal snapshot setiap 15 menit",
+        "Menonaktifkan persistensi disk seluruhnya agar performa RAM mencapai puncak",
+        "Mengaktifkan AOF (Append-Only File) dengan kebijakan `appendfsync everysec` (atau dipadukan RDB+AOF)",
+        "Menggunakan perintah `EXPIRE` pada setiap kunci agar Redis otomatis mencadangkannya ke disk"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "RDB memang hemat ruang dan cepat saat restart, tetapi jadwal 15 menit berarti crash mendadak dapat menghilangkan hingga 15 menit data transaksi (melanggar batas maksimal 1 detik)."
+        },
+        {
+          "status": "salah",
+          "reason": "Tanpa persistensi, seluruh isi RAM akan lenyap total ketika listrik padam."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! AOF dengan `appendfsync everysec` menulis log perintah ke disk tiap detik sehingga kerugian maksimal saat crash hanya ~1 detik (dan dapat digabung RDB untuk backup cepat)."
+        },
+        {
+          "status": "salah",
+          "reason": "`EXPIRE` justru menetapkan waktu kedaluwarsa (TTL) untuk menghapus kunci, bukan mencadangkannya ke disk."
+        }
+      ],
+      "key_takeaway": "Pilih RDB untuk backup ringkas & restart cepat; pilih AOF (`everysec`) bila durabilitas ketat (hilang maks 1 detik) menjadi prioritas."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 7",
+      "title": "Jalur Tulis (Write Path) Apache Cassandra Berbasis LSM-Tree",
+      "is_unreviewed_angle": true,
+      "context_summary": "Apache Cassandra terkenal sangat unggul pada beban kerja write-heavy (ratusan ribu penulisan per detik) karena arsitektur penyimpanannya memakai LSM-Tree (Log-Structured Merge-Tree) tanpa random disk seek. Setiap operasi tulis langsung ditambahkan secara sekuensial ke CommitLog di disk (demi durabilitas) dan ditulis ke MemTable di RAM, lalu langsung mengembalikan sukses ke klien. Saat MemTable penuh, isinya di-flush menjadi berkas SSTable (Sorted String Table) yang bersifat immutable di disk, yang kelak digabung dan dibersihkan dari data lama/tombstone melalui proses Compaction di latar belakang.",
+      "exact_formula_or_rule": "Write Path Cassandra: Write -> CommitLog (disk sekuensial) + MemTable (RAM) -> Flush -> Immutable SSTable -> Compaction",
+      "visual": {
+        "type": "flow",
+        "caption": "Alur Write Path Cassandra yang membuat operasi tulis super cepat",
+        "steps": [
+          {
+            "title": "1. CommitLog (Disk)",
+            "sub": "Append-only sekuensial menjamin durabilitas saat crash"
+          },
+          {
+            "title": "2. MemTable (RAM)",
+            "sub": "Struktur terurut di memori (tulis langsung konfirmasi OK)"
+          },
+          {
+            "title": "3. Flush ke SSTable",
+            "sub": "Saat penuh, ditulis berurutan menjadi berkas immutable"
+          },
+          {
+            "title": "4. Compaction",
+            "sub": "Gabung SSTable & hapus versi usang/tombstone di latar"
+          }
+        ]
+      },
+      "question": "Mengapa operasi `INSERT` dan `UPDATE` di Apache Cassandra dapat mencapai throughput penulisan yang jauh lebih tinggi dibandingkan RDBMS berbasis B-Tree pada disk konvensional?",
+      "options": [
+        "Karena Cassandra tidak pernah menulis data ke disk dan hanya menyimpan seluruh tabel di RAM",
+        "Karena Cassandra langsung menimpa baris lama di tempat (in-place update) pada berkas SSTable",
+        "Karena Cassandra menonaktifkan replikasi otomatis selama operasi tulis berlangsung",
+        "Karena jalur tulis Cassandra hanya melakukan append sekuensial ke CommitLog dan menulis ke MemTable di RAM tanpa random disk seek, lalu mem-flush berkas SSTable immutable secara asinkron"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Cassandra tetap menulis ke disk melalui CommitLog (untuk durabilitas) dan SSTable, bukan murni in-memory seperti Redis."
+        },
+        {
+          "status": "salah",
+          "reason": "Berkas SSTable di Cassandra bersifat immutable (tidak pernah diubah di tempat); pembaruan hanya menulis entri baru dengan timestamp lebih baru."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Replikasi tetap berjalan sesuai Consistency Level yang dipilih; kecepatan tulis tiap node berasal dari arsitektur LSM-Tree (CommitLog + MemTable + SSTable immutable)."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Menghindari pembacaan-sebelum-menulis dan random seek (B-Tree) dengan memakai append-only CommitLog + MemTable + flush SSTable membuat tulis Cassandra sangat cepat."
+        }
+      ],
+      "key_takeaway": "Write Path Cassandra (CommitLog sekuensial + MemTable RAM -> SSTable immutable -> Compaction) meniadakan random seek sehingga optimal untuk write-heavy."
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 8",
+      "title": "Index-Free Adjacency di Neo4j & Klausa OPTIONAL MATCH di Cypher",
+      "is_unreviewed_angle": false,
+      "context_summary": "Keunggulan inti Native Graph Database seperti Neo4j dibandingkan RDBMS pada kueri multi-hop adalah sifat Index-Free Adjacency: setiap node menyimpan pointer fisik langsung ke seluruh relasi dan node tetangganya, sehingga biaya menelusuri setiap lompatan hanya bergantung pada jumlah tetangga lokal node tersebut, bukan pada total ukuran jutaan baris di database. Di bahasa Cypher, apabila kita ingin tetap menampilkan node utama meskipun pola relasi tambahannya belum tentu ada, digunakan `OPTIONAL MATCH` (padanan `LEFT OUTER JOIN` di SQL) yang mengisi variabel tak cocok dengan `null`.",
+      "exact_formula_or_rule": "Index-Free Adjacency -> traversal O(derajat lokal), independen dari total N | OPTIONAL MATCH ≈ LEFT OUTER JOIN (hasil null jika tak cocok)",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan `MATCH` vs `OPTIONAL MATCH` di Cypher serta traversal Native Graph vs RDBMS",
+        "left_title": "MATCH / Join RDBMS",
+        "right_title": "OPTIONAL MATCH / Native Graph",
+        "rows": [
+          {
+            "aspect": "Node Tanpa Relasi",
+            "left": "`MATCH` membuang seluruh baris tsb",
+            "right": "`OPTIONAL MATCH` tetap tampil (relasi = `null`)"
+          },
+          {
+            "aspect": "Padanan SQL",
+            "left": "INNER JOIN",
+            "right": "LEFT OUTER JOIN"
+          },
+          {
+            "aspect": "Biaya Hop Traversal",
+            "left": "RDBMS: lookup B-Tree O(log N) tiap hop",
+            "right": "Neo4j: pointer langsung O(k) derajat lokal"
+          }
+        ]
+      },
+      "question": "Di Neo4j, seorang analis ingin menampilkan SEMUA node `:Mahasiswa` beserta nama `:Organisasi` yang mereka ikuti, dan tetap menampilkan mahasiswa yang belum mengikuti organisasi apa pun dengan nilai `null`. Manakah kueri Cypher yang benar, serta prinsip penyimpanan apa yang membuat traversal relasi Neo4j tidak melambat seiring membesarnya total data tak terkait?",
+      "options": [
+        "`MATCH (m:Mahasiswa)-[:IKUT]->(o:Organisasi) RETURN m.nama, o.nama`; prinsip B-Tree Indexing",
+        "`MATCH (m:Mahasiswa) OPTIONAL MATCH (m)-[:IKUT]->(o:Organisasi) RETURN m.nama, o.nama`; prinsip Index-Free Adjacency",
+        "`OPTIONAL MATCH (m:Mahasiswa)-[:IKUT]->(o:Organisasi) RETURN m.nama, o.nama` tanpa `MATCH` awal; prinsip Sharding",
+        "`MATCH (m:Mahasiswa) DETACH (o:Organisasi) RETURN m.nama, o.nama`; prinsip Consistent Hashing"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "`MATCH` biasa berperan seperti INNER JOIN sehingga mahasiswa tanpa organisasi akan tereliminasi dari hasil."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! `MATCH (m:Mahasiswa)` mengambil seluruh mahasiswa lalu `OPTIONAL MATCH` memasangkan organisasi (atau `null` bila tak ada), sementara Index-Free Adjacency menjaga biaya traversal hanya bergantung pada tetangga lokal."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Penggunaan `OPTIONAL MATCH` sudah tepat untuk menyertakan `null`, tetapi menulis satu pola tunggal `OPTIONAL MATCH (m)-[:IKUT]->(o)` hanya mengembalikan satu baris null jika seluruh graf tidak punya relasi `:IKUT`, bukan daftar semua mahasiswa; serta prinsip traversal Neo4j adalah Index-Free Adjacency, bukan Sharding."
+        },
+        {
+          "status": "salah",
+          "reason": "`DETACH` adalah kata kunci penghapusan (`DETACH DELETE`), bukan klausa pencarian opsional."
+        }
+      ],
+      "key_takeaway": "Gunakan `MATCH ... OPTIONAL MATCH` untuk mempertahankan node tanpa relasi (seperti LEFT JOIN), dan ingat Index-Free Adjacency membuat hop graf tetap cepat."
+    },
+    {
+      "id": "md_9",
+      "bab": "Tambahan UAS",
+      "title": "Tunable Consistency Levels Cassandra & Jebakan CL.ANY",
+      "is_unreviewed_angle": true,
+      "context_summary": "Apache Cassandra memungkinkan pengaturan tingkat konsistensi per kueri (Tunable Consistency) seperti `ONE`, `QUORUM`, `LOCAL_QUORUM` (kuorum cukup di datacenter lokal agar latensi rendah), `ALL`, dan khusus untuk tulis: `ANY`. Pada level tulis `ANY`, kueri tetap dianggap sukses meskipun SELURUH node replika asli sedang mati, karena koordinator menyimpan data sementara sebagai Hinted Handoff — jebakannya, data yang baru ditulis dengan `ANY` TIDAK dapat dibaca (bahkan dengan baca `ONE`) sampai minimal satu node replika aslinya hidup kembali dan menerima kiriman hint.",
+      "exact_formula_or_rule": "CL.ANY (tulis): terima via Hinted Handoff -> tak terbaca sampai replika pulih | Strong Consistency: R + W > RF (mis. QUORUM + QUORUM)",
+      "visual": {
+        "type": "scale",
+        "caption": "Spektrum Tunable Consistency Level pada Apache Cassandra (dari ketersediaan tertinggi ke konsistensi terketat)",
+        "levels": [
+          {
+            "name": "ANY (Khusus Tulis)",
+            "rule": "Sukses walau semua replika mati via Hinted Handoff",
+            "example": "Ketersediaan maks, data belum terbaca sebelum replika hidup"
+          },
+          {
+            "name": "ONE",
+            "rule": "Cukup 1 replika merespons",
+            "example": "Latensi terendah, berisiko stale read"
+          },
+          {
+            "name": "LOCAL_QUORUM / QUORUM",
+            "rule": "Mayoritas replika (⌊RF/2⌋ + 1) merespons",
+            "example": "Keseimbangan konsistensi kuat & toleransi gagal node"
+          },
+          {
+            "name": "ALL",
+            "rule": "Seluruh RF replika wajib merespons",
+            "example": "Konsistensi tertinggi, tetapi 1 node mati = kueri gagal"
+          }
+        ]
+      },
+      "question": "Dalam klaster Cassandra dengan `RF = 3`, seluruh 3 node replika untuk suatu partition key sedang mati sementara, tetapi node koordinator masih hidup. Jika klien menulis data baru dengan Consistency Level `ANY`, lalu segera mencoba membacanya dengan Consistency Level `ONE`, apa yang terjadi?",
+      "options": [
+        "Tulis gagal dengan UnavailableException, sehingga pembacaan tidak dapat dilakukan",
+        "Tulis berhasil dan pembacaan dengan `ONE` langsung mengembalikan data baru tersebut dari cache Hinted Handoff koordinator",
+        "Tulis berhasil disimpan sementara sebagai Hinted Handoff di koordinator, tetapi pembacaan dengan `ONE` gagal (UnavailableException) sampai minimal satu node replika asli pulih",
+        "Cassandra otomatis menaikkan level menjadi `ALL` agar data tetap dapat dibaca"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Level `ANY` dirancang khusus agar penulisan tetap sukses melalui Hinted Handoff meskipun tidak ada satu pun replika asli yang aktif."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Benar bahwa penulisan dengan `ANY` berhasil diterima koordinator, tetapi file Hinted Handoff tidak pernah dilayani sebagai sumber pembacaan oleh kueri `SELECT`."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Hint yang disimpan di koordinator bukanlah replika yang bisa dikueri baca; akibatnya `CL.ANY` sukses menulis, namun `READ ONE` tetap gagal sampai minimal 1 replika asli hidup dan menerima hint."
+        },
+        {
+          "status": "salah",
+          "reason": "Cassandra tidak pernah otomatis menaikkan consistency level, dan level `ALL` justru pasti gagal bila ada satu saja replika yang mati."
+        }
+      ],
+      "key_takeaway": "Cassandra `CL.ANY` memaksimalkan ketersediaan tulis via Hinted Handoff, tetapi data tersebut tidak dapat dibaca sampai replika asli pulih."
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "Query-Driven Modeling & CLUSTERING ORDER BY di Cassandra CQL",
+      "is_unreviewed_angle": false,
+      "context_summary": "Berbeda dengan RDBMS yang merancang tabel dari normalisasi entitas dulu baru memikirkan kueri, pemodelan data Cassandra menganut Query-Driven Modeling: satu tabel dirancang khusus untuk melayani satu pola kueri agar tidak pernah memerlukan JOIN maupun `ALLOW FILTERING`. Jika aplikasi sering mengambil N data terbaru per partisi (`ORDER BY waktu DESC LIMIT 10`), penentuan `PRIMARY KEY ((partition_key), clustering_col)` yang diikuti klausa `WITH CLUSTERING ORDER BY (waktu DESC)` membuat data sudah tersimpan terurut menurun secara fisik di disk sehingga pembacaan berjalan instan tanpa sorting di memori.",
+      "exact_formula_or_rule": "PRIMARY KEY ((pk1, pk2), ck1, ck2) WITH CLUSTERING ORDER BY (ck1 DESC) -> baca terurut langsung dari disk O(1) partisi",
+      "visual": {
+        "type": "matrix",
+        "caption": "Peran komponen PRIMARY KEY dalam desain tabel Cassandra Query-Driven",
+        "row_labels": [
+          "Partition Key ((...))",
+          "Clustering Column (...)"
+        ],
+        "col_labels": [
+          "Fungsi Utama di Klaster",
+          "Aturan Kueri WHERE / ORDER BY"
+        ],
+        "cells": [
+          [
+            "Menentukan node fisik lokasi penyimpanan data (via hash)",
+            "WAJIB difilter dengan `=` (atau `IN`) di klausa WHERE"
+          ],
+          [
+            "Menentukan urutan penyimpanan baris di dalam partisi",
+            "Mendukung filter rentang (`>`, `<`) dan `ORDER BY` langsung"
+          ]
+        ]
+      },
+      "question": "Sebuah aplikasi ritel membutuhkan kueri cepat: \"Ambil 10 transaksi TERBARU untuk `toko_id` tertentu pada `bulan` tertentu tanpa `ALLOW FILTERING` dan tanpa sorting ulang di memori.\" Definisi kunci dan urutan tabel Cassandra CQL manakah yang paling optimal?",
+      "options": [
+        "`PRIMARY KEY ((toko_id, bulan), waktu, tx_id) WITH CLUSTERING ORDER BY (waktu DESC, tx_id ASC)`",
+        "`PRIMARY KEY (tx_id)` lalu tambahkan `ORDER BY waktu DESC LIMIT 10` saat kueri",
+        "`PRIMARY KEY ((waktu), toko_id, bulan)` agar semua transaksi diurutkan secara global",
+        "`PRIMARY KEY (toko_id, bulan, waktu)` tanpa mendefinisikan clustering order dan memfilter `WHERE bulan = '2026-01'` saja"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! Composite Partition Key `(toko_id, bulan)` membatasi ukuran partisi per toko per bulan sekaligus menjawab filter `=`, sementara clustering column `waktu DESC` menyimpan data terbaru di urutan paling depan pada disk (dan `tx_id` menjamin keunikan jika ada timestamp kembar)."
+        },
+        {
+          "status": "salah",
+          "reason": "Jika partition key hanya `tx_id`, kueri filter berdasarkan `toko_id` dan `bulan` akan memindai seluruh klaster dan gagal tanpa `ALLOW FILTERING`."
+        },
+        {
+          "status": "salah",
+          "reason": "Menjadikan `waktu` sebagai Partition Key akan meng-hash setiap timestamp secara acak ke node berbeda sehingga mustahil mengurutkan rentang waktu."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Sudah memakai kolom yang relevan di `PRIMARY KEY`, tetapi tanpa kurung ganda `((toko_id, bulan), ...)` hanya `toko_id` yang menjadi partition key (sehingga memfilter `bulan` saja tidak valid) dan tanpa `CLUSTERING ORDER BY (waktu DESC)` urutan fisiknya menaik."
+        }
+      ],
+      "key_takeaway": "Di Cassandra, kelompokkan kolom filter wajib (`=`) ke dalam Partition Key `((...))` dan letakkan kolom urutan/rentang di Clustering Column dengan `WITH CLUSTERING ORDER BY`."
+    }
   ]
 }

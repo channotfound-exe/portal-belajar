@@ -268,8 +268,8 @@ function getCourseTheme(cid) {
   return COURSE_THEMES[cid] || { color: "#B7D3C0", emoji: "📘" };
 }
 
-const APP_VERSION = "v2.4.0 (Pastel Kalem PWA)";
-const CACHE_LABEL = "portal-v8";
+const APP_VERSION = "v2.5.0 (Pastel Kalem — Visual & Sprint 15m)";
+const CACHE_LABEL = "portal-v12";
 
 /* Theme & Font Size System (saved in localStorage) */
 function getThemePref() {
@@ -526,7 +526,9 @@ function renderMd(mdText) {
   if (!mdText) return "";
   const { text, mathBlocks } = protectCodeAndMath(mdText);
   const html = window.marked ? window.marked.parse(text) : text.replace(/\n/g, "<br>");
-  return restoreMath(html, mathBlocks);
+  return restoreMath(html, mathBlocks)
+    .replace(/<table>/g, '<div class="table-scroll"><table>')
+    .replace(/<\/table>/g, "</table></div>");
 }
 
 function renderInlineMd(mdText) {
@@ -775,8 +777,9 @@ async function init() {
 /* Navigation between 5 main sections */
 function navigateTo(sectionName, opts = {}) {
   state.activeSection = sectionName;
-  if (sectionName !== "latihan" && document.body.classList.contains("focus-mode")) {
-    setFocusMode(false);
+  if (sectionName !== "latihan") {
+    if (document.body.classList.contains("focus-mode")) setFocusMode(false);
+    pauseSprintTimersOnly();
   }
   document.querySelectorAll(".page-section").forEach((s) => {
     s.classList.toggle("active", s.id === `sec-${sectionName}`);
@@ -865,16 +868,31 @@ function bindGlobalEvents() {
     btn.addEventListener("click", () => applyTheme(btn.dataset.themePref));
   });
 
-  document.querySelectorAll(".filter-pills .pill").forEach((btn) => {
+  document.querySelectorAll(".filter-pills .pill[data-sem]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".filter-pills .pill").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".filter-pills .pill[data-sem]").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.activeSemFilter = btn.dataset.sem;
       renderCourseGrid();
+      renderDatabaseVisualExplorer();
     });
   });
 
-  document.getElementById("course-search").addEventListener("input", renderCourseGrid);
+  const dbVisBtn = document.getElementById("btn-toggle-db-visual");
+  if (dbVisBtn) {
+    dbVisBtn.addEventListener("click", () => {
+      const panel = document.getElementById("db-visual-explorer");
+      const open = panel.style.display === "none";
+      panel.style.display = open ? "block" : "none";
+      dbVisBtn.classList.toggle("active", open);
+      if (open) renderDatabaseVisualExplorer();
+    });
+  }
+
+  document.getElementById("course-search").addEventListener("input", () => {
+    renderCourseGrid();
+    renderDatabaseVisualExplorer();
+  });
 
   // Subtabs inside Belajar and Latihan
   document.querySelectorAll("#sec-belajar .subtab-btn").forEach((btn) => {
@@ -1248,6 +1266,20 @@ function bindGlobalEvents() {
       runGlobalSearch();
     });
   });
+
+  // Sprint 15-Minute Baca-Tes & Rollover controls
+  document.getElementById("btn-sprint-start")?.addEventListener("click", toggleSprintSessionTimer);
+  document.getElementById("btn-sprint-reset")?.addEventListener("click", () => initSprintForCourse(true));
+  document.getElementById("btn-sprint-finish")?.addEventListener("click", finishSprintSession);
+  document.getElementById("btn-sprint-mode-cycle")?.addEventListener("click", () => setSprintMode("cycle"));
+  document.getElementById("btn-sprint-mode-rollover")?.addEventListener("click", () => setSprintMode("rollover"));
+  document.getElementById("btn-sprint-back-cycle")?.addEventListener("click", () => setSprintMode("cycle"));
+  document.getElementById("sprint-rollover-sec")?.addEventListener("change", (e) => {
+    sprintState.rolloverPerQ = Number(e.target.value) || 20;
+    if (sprintState.mode === "rollover" && sprintState.running && !sprintState.answeredCurrent) {
+      startRolloverQuestionTimer();
+    }
+  });
 }
 
 function switchBelajarTab(subtabId, skipSave = false) {
@@ -1262,6 +1294,11 @@ function switchLatihanTab(subtabId, skipSave = false) {
   state.activeLatihanTab = subtabId;
   document.querySelectorAll("#sec-latihan .subtab-btn").forEach((b) => b.classList.toggle("active", b.dataset.subtab === subtabId));
   document.querySelectorAll("#sec-latihan .subtab-panel").forEach((p) => p.classList.toggle("active", p.id === `subtab-${subtabId}`));
+  if (subtabId === "sprint") {
+    renderSprintUI();
+  } else {
+    pauseSprintTimersOnly();
+  }
   if (!skipSave) saveLastPosition({ latihanTab: subtabId });
 }
 
@@ -1275,10 +1312,12 @@ function renderDashboard() {
     const c = state.coursesCache[item.id];
     if (!c) return;
     const qs = getStageQuestions(c, "all");
-    totalQ += qs.length;
+    const microCount = (c.micro_drills || []).length;
+    totalQ += qs.length + microCount;
     totalLabs += (c.practice_labs || []).length;
     const prog = getCourseProg(item.id);
     totalAnswered += qs.filter((q) => getAnswer(prog, q) !== undefined).length;
+    totalAnswered += (c.micro_drills || []).filter((m) => prog.microAnswers && prog.microAnswers[m.id] !== undefined).length;
   });
 
   document.getElementById("stat-total-courses").textContent = state.index.length;
@@ -1297,6 +1336,7 @@ function renderDashboard() {
     if (lastPos && lastPos.courseId === lastId) {
       if (lastPos.section === "latihan") {
         if (lastPos.latihanTab === "practice") detail = ` — Lab #${(lastPos.labIdx || 0) + 1}`;
+        else if (lastPos.latihanTab === "sprint") detail = " — Sprint 15m";
         else if (lastPos.qKey) detail = ` — Soal ${String(lastPos.qKey).replace(/^s(\d+)_/, "T$1 #")}`;
         else detail = " — Latihan Soal";
       } else {
@@ -1312,6 +1352,7 @@ function renderDashboard() {
 
   refreshGamifyUI();
   renderCourseGrid();
+  renderDatabaseVisualExplorer();
 }
 
 function renderCourseGrid() {
@@ -1335,8 +1376,9 @@ function renderCourseGrid() {
     document.getElementById("btn-clear-course-search").addEventListener("click", () => {
       document.getElementById("course-search").value = "";
       state.activeSemFilter = "all";
-      document.querySelectorAll(".filter-pills .pill").forEach((b) => b.classList.toggle("active", b.dataset.sem === "all"));
+      document.querySelectorAll(".filter-pills .pill[data-sem]").forEach((b) => b.classList.toggle("active", b.dataset.sem === "all"));
       renderCourseGrid();
+      renderDatabaseVisualExplorer();
     });
     return;
   }
@@ -1347,6 +1389,7 @@ function renderCourseGrid() {
       const prog = getCourseProg(item.id);
       const theme = getCourseTheme(item.id);
       const qs = c ? getStageQuestions(c, "all") : [];
+      const microLen = c ? (c.micro_drills || []).length : 0;
       const qCount = qs.length;
       const chapList = c ? (c.chapters || []) : [];
       const chapCount = chapList.length;
@@ -1364,6 +1407,7 @@ function renderCourseGrid() {
             <div class="course-badges">
               <span class="c-badge pastel">Sem ${item.semester}</span>
               <span class="c-badge">${escHtml(item.code)}</span>
+              ${microLen ? `<span class="c-badge" title="Soal Micro-Drill baru">+${microLen} Baru</span>` : ""}
             </div>
           </div>
           <h3>${escHtml(item.title)}</h3>
@@ -1379,12 +1423,29 @@ function renderCourseGrid() {
             <div class="progress-track"><div class="progress-fill quiz" style="width:${correctPct}%"></div></div>
           </div>
         </div>
+        <div class="course-card-actions">
+          <button class="btn btn-ghost btn-sm card-act-read" data-cid="${item.id}" type="button">📖 Modul</button>
+          <button class="btn btn-primary btn-sm card-act-sprint" data-cid="${item.id}" type="button">⚡ Sprint 15m</button>
+          <button class="btn btn-ghost btn-sm card-act-quiz" data-cid="${item.id}" type="button">📝 Soal</button>
+        </div>
       </div>`;
     })
     .join("");
 
   grid.querySelectorAll(".course-card").forEach((card) => {
-    card.addEventListener("click", () => openCourse(card.dataset.courseId, "belajar"));
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".course-card-actions")) return;
+      openCourse(card.dataset.courseId, "belajar");
+    });
+  });
+  grid.querySelectorAll(".card-act-read").forEach((btn) => {
+    btn.addEventListener("click", (e) => { e.stopPropagation(); openCourse(btn.dataset.cid, "belajar", { belajarTab: "modul" }); });
+  });
+  grid.querySelectorAll(".card-act-sprint").forEach((btn) => {
+    btn.addEventListener("click", (e) => { e.stopPropagation(); openCourse(btn.dataset.cid, "latihan", { latihanTab: "sprint" }); });
+  });
+  grid.querySelectorAll(".card-act-quiz").forEach((btn) => {
+    btn.addEventListener("click", (e) => { e.stopPropagation(); openCourse(btn.dataset.cid, "latihan", { latihanTab: "quiz" }); });
   });
 }
 
@@ -1422,11 +1483,13 @@ function syncActiveCourseViews(quizRestoreOpts = {}) {
   if (!state.activeCourse) return;
   updateCourseTopbar();
   renderCourseSwitchers();
+  renderCourseVisualOverview();
   renderChapterSidebar();
   renderChapterDetail();
   renderUasGaps();
   renderCheatSheet();
   initQuizFilters(quizRestoreOpts);
+  initSprintForCourse(false);
   initFlashcardFilters();
   renderPracticeSidebar();
   renderPracticeStage();
@@ -1468,6 +1531,8 @@ function updateCourseTopbar() {
   document.getElementById("tab-badge-gaps").textContent = (c.uas_gaps || []).length;
   document.getElementById("tab-badge-labs").textContent = (c.practice_labs || []).length;
   document.getElementById("tab-badge-quiz").textContent = getStageQuestions(c, "all").length;
+  const spBadge = document.getElementById("tab-badge-sprint");
+  if (spBadge) spBadge.textContent = (c.micro_drills || []).length || 10;
 
   const qs = getStageQuestions(c, "all");
   const ansCount = qs.filter((q) => getAnswer(prog, q) !== undefined).length;
@@ -1490,9 +1555,10 @@ function renderCourseSwitchers() {
       <select id="course-select-${prefix}" name="course_select_${prefix}" class="course-select-dd" aria-label="Pilih Mata Kuliah">${options}</select>
     </div>
     <div class="course-switcher-actions">
-      ${prefix === "belajar" ? `<button class="btn btn-primary btn-sm quick-goto-latihan">📝 Langsung Latihan Soal</button>` : ""}
-      ${prefix === "latihan" ? `<button class="btn btn-ghost btn-sm quick-goto-belajar">📖 Kembali ke Modul</button>` : ""}
-      <button class="btn btn-ghost btn-sm quick-goto-stat">📊 Analitik &amp; Ekspor MD</button>
+      <button class="btn btn-primary btn-sm quick-goto-sprint">⚡ Baca–Tes 15m</button>
+      ${prefix === "belajar" ? `<button class="btn btn-ghost btn-sm quick-goto-latihan">📝 Bank Soal</button>` : ""}
+      ${prefix === "latihan" ? `<button class="btn btn-ghost btn-sm quick-goto-belajar">📖 Modul</button>` : ""}
+      <button class="btn btn-ghost btn-sm quick-goto-stat">📊 Analitik</button>
     </div>`;
 
   [
@@ -1506,8 +1572,10 @@ function renderCourseSwitchers() {
     el.querySelector(".course-select-dd").addEventListener("change", (e) => {
       openCourse(e.target.value, state.activeSection);
     });
+    const bSp = el.querySelector(".quick-goto-sprint");
+    if (bSp) bSp.addEventListener("click", () => { switchLatihanTab("sprint"); navigateTo("latihan"); });
     const bLat = el.querySelector(".quick-goto-latihan");
-    if (bLat) bLat.addEventListener("click", () => navigateTo("latihan"));
+    if (bLat) bLat.addEventListener("click", () => { switchLatihanTab("quiz"); navigateTo("latihan"); });
     const bBel = el.querySelector(".quick-goto-belajar");
     if (bBel) bBel.addEventListener("click", () => navigateTo("belajar"));
     const bStat = el.querySelector(".quick-goto-stat");
@@ -1573,6 +1641,11 @@ function renderChapterDetail() {
   const formulaHtml = (ch.formulas_or_syntax || []).map((f) => `<li>${renderInlineMd(f)}</li>`).join("");
   const trapsHtml = (ch.common_traps || []).map((t) => `<li>${renderInlineMd(t)}</li>`).join("");
 
+  const babDrills = (c.micro_drills || []).filter((d) => d.bab === ch.bab);
+  const babVisualHtml = babDrills.length
+    ? `<div class="bab-visuals-wrap">${babDrills.map((d) => renderExactVisualSvg(d.visual)).join("")}</div>`
+    : "";
+
   card.innerHTML = `
     <div class="chapter-head-actions">
       <div>
@@ -1583,9 +1656,12 @@ function renderChapterDetail() {
         <button id="btn-toggle-mastered" class="btn ${isMastered ? "btn-primary" : "btn-ghost"}">
           ${isMastered ? "✅ Sudah Dipahami" : "☐ Tandai Paham (+20 XP)"}
         </button>
+        ${babDrills.length ? `<button id="btn-sprint-this-bab" class="btn btn-primary">⚡ Baca–Tes Bab Ini</button>` : ""}
         <button id="btn-practice-this-bab" class="btn btn-accent">📝 Latihan Bab Ini</button>
       </div>
     </div>
+
+    ${babVisualHtml}
 
     <div class="callout-grid">
       <div class="callout-box">
@@ -1621,6 +1697,13 @@ function renderChapterDetail() {
     refreshGamifyUI();
     renderChapterSidebar();
     renderChapterDetail();
+  });
+
+  document.getElementById("btn-sprint-this-bab")?.addEventListener("click", () => {
+    const idx = (c.micro_drills || []).findIndex((d) => d.bab === ch.bab);
+    initSprintForCourse(true, idx >= 0 ? idx : 0);
+    switchLatihanTab("sprint");
+    navigateTo("latihan");
   });
 
   document.getElementById("btn-practice-this-bab").addEventListener("click", () => {
@@ -3723,6 +3806,991 @@ function renderQuickFormulaBody() {
     )
     .join("")}</div>`;
   applyMath(body);
+}
+
+/* =====================================================================
+   EXACT VISUAL SVG ENGINE + DATABASE EXPLORER + 15-MINUTE SPRINT/ROLLOVER
+   ===================================================================== */
+
+function renderExactVisualSvg(spec) {
+  if (!spec || !spec.type) return "";
+  const captionHtml = spec.caption
+    ? `<div class="visual-caption"><span>🎨 Visualisasi Eksak: ${escHtml(spec.caption)}</span><span class="c-badge">${escHtml(spec.type.toUpperCase())}</span></div>`
+    : "";
+
+  if (spec.type === "compare" && Array.isArray(spec.rows)) {
+    const rowsHtml = spec.rows
+      .map(
+        (r) => `
+      <div class="visual-compare-row">
+        <div class="vc-cell aspect">${escHtml(r.aspect)}</div>
+        <div class="vc-cell">${renderInlineMd(r.left)}</div>
+        <div class="vc-cell">${renderInlineMd(r.right)}</div>
+      </div>`
+      )
+      .join("");
+    return `
+      <div class="visual-box">
+        ${captionHtml}
+        <div class="visual-compare-grid">
+          <div class="visual-compare-row">
+            <div class="vc-cell head">Aspek</div>
+            <div class="vc-cell head left">${escHtml(spec.left_title || "A")}</div>
+            <div class="vc-cell head right">${escHtml(spec.right_title || "B")}</div>
+          </div>
+          ${rowsHtml}
+        </div>
+      </div>`;
+  }
+
+  if (spec.type === "matrix" && Array.isArray(spec.cells)) {
+    const rLbl = spec.row_labels || ["Baris 1", "Baris 2"];
+    const cLbl = spec.col_labels || ["Kolom 1", "Kolom 2"];
+    const c = spec.cells;
+    return `
+      <div class="visual-box">
+        ${captionHtml}
+        <div class="visual-matrix">
+          <div></div>
+          <div class="vm-head">${escHtml(cLbl[0] || "")}</div>
+          <div class="vm-head">${escHtml(cLbl[1] || "")}</div>
+          <div class="vm-row-lbl">${escHtml(rLbl[0] || "")}</div>
+          <div class="vm-cell c0">${renderInlineMd((c[0] && c[0][0]) || "")}</div>
+          <div class="vm-cell c1">${renderInlineMd((c[0] && c[0][1]) || "")}</div>
+          <div class="vm-row-lbl">${escHtml(rLbl[1] || "")}</div>
+          <div class="vm-cell c2">${renderInlineMd((c[1] && c[1][0]) || "")}</div>
+          <div class="vm-cell c3">${renderInlineMd((c[1] && c[1][1]) || "")}</div>
+        </div>
+      </div>`;
+  }
+
+  if (spec.type === "scale" && Array.isArray(spec.levels)) {
+    return `
+      <div class="visual-box">
+        ${captionHtml}
+        <div class="visual-scale-list">
+          ${spec.levels
+            .map(
+              (lv, idx) => `
+            <div class="vs-step">
+              <span class="vs-num">${idx + 1}</span>
+              <div style="min-width:0;">
+                <strong>${escHtml(lv.name)}</strong> — <span>${renderInlineMd(lv.rule || "")}</span>
+                ${lv.example ? `<div class="muted" style="font-size:12px;">Contoh: ${renderInlineMd(lv.example)}</div>` : ""}
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>`;
+  }
+
+  if (spec.type === "flow" && Array.isArray(spec.steps) && spec.steps.length) {
+    const steps = spec.steps.slice(0, 5);
+    const fills = ["#B7D3C0", "#CFE3F5", "#D5C8F0", "#FFD9C7", "#E5CEF2"];
+    const nodesHtml = steps
+      .map((st, i) => {
+        const tint = fills[i % fills.length];
+        const arrow = i < steps.length - 1 ? `<div class="vf-arrow" aria-hidden="true">→</div>` : "";
+        return `
+          <div class="vf-step" style="--step-tint:${tint}">
+            <span class="vf-num">${i + 1}</span>
+            <div class="vf-title">${renderInlineMd(st.title || "")}</div>
+            ${st.sub ? `<div class="vf-sub">${renderInlineMd(st.sub)}</div>` : ""}
+          </div>${arrow}`;
+      })
+      .join("");
+    return `
+      <div class="visual-box">
+        ${captionHtml}
+        <div class="visual-flow-wrap">${nodesHtml}</div>
+      </div>`;
+  }
+
+  if (spec.type === "hierarchy" && Array.isArray(spec.branches) && spec.branches.length) {
+    const branches = spec.branches.slice(0, 5);
+    const fills = ["#B7D3C0", "#CFE3F5", "#D5C8F0", "#FFD9C7", "#F5C6D6"];
+    const branchHtml = branches
+      .map(
+        (br, i) => `
+        <div class="vh-branch" style="--step-tint:${fills[i % fills.length]}">
+          <div class="vf-title">${renderInlineMd(br.name || "")}</div>
+          ${br.detail ? `<div class="vf-sub">${renderInlineMd(br.detail)}</div>` : ""}
+        </div>`
+      )
+      .join("");
+    return `
+      <div class="visual-box">
+        ${captionHtml}
+        <div class="visual-hier-wrap">
+          <div class="vh-root">${renderInlineMd(spec.root || "Konsep Utama")}</div>
+          <div class="vh-branches">${branchHtml}</div>
+        </div>
+      </div>`;
+  }
+
+  if (spec.type === "curve") {
+    const m = spec.markers || [];
+    const variant = spec.variant || "normal";
+    let body = "";
+    if (variant === "normal") {
+      body = `
+        <path d="M50,126 C130,126 165,24 260,24 C355,24 390,126 470,126 Z" fill="#CFE3F5" fill-opacity="0.45" />
+        <path d="M185,126 C205,68 225,24 260,24 C295,24 315,68 335,126 Z" fill="#B7D3C0" fill-opacity="0.65" />
+        <path d="M50,126 C130,126 165,24 260,24 C355,24 390,126 470,126" fill="none" stroke="#4D6E8F" stroke-width="2.5" />
+        <line x1="260" y1="20" x2="260" y2="128" stroke="#33324A" stroke-dasharray="4,3" stroke-width="1.5" />
+        <text x="185" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">-1σ</text>
+        <text x="260" y="144" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor">μ</text>
+        <text x="335" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">+1σ</text>`;
+    } else if (variant === "skew_right") {
+      body = `
+        <path d="M50,126 C85,126 110,22 155,26 C210,32 275,108 470,126 Z" fill="#FFD9C7" fill-opacity="0.52" />
+        <path d="M50,126 C85,126 110,22 155,26 C210,32 275,108 470,126" fill="none" stroke="#A64B2A" stroke-width="2.5" />
+        <line x1="150" y1="24" x2="150" y2="128" stroke="#2D6A4F" stroke-width="1.6" stroke-dasharray="3,2" />
+        <line x1="205" y1="54" x2="205" y2="128" stroke="#5B4B8A" stroke-width="1.6" stroke-dasharray="3,2" />
+        <line x1="265" y1="88" x2="265" y2="128" stroke="#9B2226" stroke-width="1.6" stroke-dasharray="3,2" />
+        <text x="145" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">Modus</text>
+        <text x="205" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">Median</text>
+        <text x="275" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">Mean →</text>`;
+    } else if (variant === "skew_left") {
+      body = `
+        <path d="M50,126 C245,108 310,32 365,26 C410,22 435,126 470,126 Z" fill="#D5C8F0" fill-opacity="0.52" />
+        <path d="M50,126 C245,108 310,32 365,26 C410,22 435,126 470,126" fill="none" stroke="#5B4B8A" stroke-width="2.5" />
+        <line x1="255" y1="88" x2="255" y2="128" stroke="#9B2226" stroke-width="1.6" stroke-dasharray="3,2" />
+        <line x1="315" y1="54" x2="315" y2="128" stroke="#5B4B8A" stroke-width="1.6" stroke-dasharray="3,2" />
+        <line x1="370" y1="24" x2="370" y2="128" stroke="#2D6A4F" stroke-width="1.6" stroke-dasharray="3,2" />
+        <text x="245" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">← Mean</text>
+        <text x="315" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">Median</text>
+        <text x="378" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">Modus</text>`;
+    } else if (variant === "chisquare") {
+      body = `
+        <path d="M55,126 C75,126 95,28 150,32 C225,38 290,111 470,126 Z" fill="#CFE3F5" fill-opacity="0.4" />
+        <path d="M340,104 C385,116 425,123 470,126 L340,126 Z" fill="#F29F97" fill-opacity="0.72" />
+        <path d="M55,126 C75,126 95,28 150,32 C225,38 290,111 470,126" fill="none" stroke="#3B5B7D" stroke-width="2.5" />
+        <line x1="340" y1="68" x2="340" y2="128" stroke="#9B2226" stroke-width="1.8" stroke-dasharray="4,2" />
+        <text x="165" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Terima H₀</text>
+        <text x="340" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">χ² kritis</text>
+        <text x="425" y="98" text-anchor="middle" font-size="11" font-weight="800" fill="#7A1E1E">Tolak H₀ (α)</text>`;
+    } else if (variant === "tangent") {
+      body = `
+        <path d="M60,118 Q240,116 440,22" fill="none" stroke="#4D6E8F" stroke-width="2.8" />
+        <line x1="165" y1="122" x2="395" y2="34" stroke="#B84A39" stroke-width="2.2" stroke-dasharray="5,3" />
+        <circle cx="280" cy="78" r="5.5" fill="#7A1E1E" />
+        <text x="292" y="96" font-size="11" font-weight="800" fill="currentColor">(x₀, f(x₀))</text>
+        <text x="395" y="24" font-size="11" font-weight="700" fill="currentColor">y = f(x)</text>
+        <text x="165" y="110" font-size="11" font-weight="700" fill="currentColor">m = f'(x₀)</text>`;
+    } else if (variant === "overfit") {
+      body = `
+        <path d="M60,30 Q210,111 460,118" fill="none" stroke="#2D6A4F" stroke-width="2.5" />
+        <path d="M60,34 Q220,118 310,92 T460,34" fill="none" stroke="#B84A39" stroke-width="2.5" />
+        <line x1="255" y1="18" x2="255" y2="128" stroke="#5B4B8A" stroke-dasharray="4,3" stroke-width="1.7" />
+        <text x="135" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Underfit</text>
+        <text x="255" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">Optimal</text>
+        <text x="395" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Overfit (Val ↑)</text>`;
+    } else {
+      body = `
+        <line x1="60" y1="126" x2="450" y2="22" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="5,4" stroke-width="1.8" />
+        <path d="M60,126 C85,35 190,24 450,22" fill="none" stroke="#2D6A4F" stroke-width="2.8" />
+        <path d="M60,126 C85,35 190,24 450,22 L450,126 Z" fill="#B7D3C0" fill-opacity="0.35" />
+        <text x="200" y="62" font-size="11.5" font-weight="800" fill="currentColor">Kurva ROC</text>
+        <text x="315" y="98" font-size="10.5" fill="currentColor">AUC = 0.5</text>
+        <text x="255" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">FPR vs TPR</text>`;
+    }
+    const legendHtml = m.length
+      ? `<div class="curve-legend-pills">${m.map((item, idx) => `<span class="c-badge ${idx === 1 ? "pastel" : ""}">${idx + 1}. ${renderInlineMd(item)}</span>`).join("")}</div>`
+      : "";
+    return `
+      <div class="visual-box">
+        ${captionHtml}
+        <svg class="visual-svg" viewBox="0 0 520 156" role="img" aria-label="${escHtml(spec.caption || "Kurva visual")}">
+          <line x1="45" y1="126" x2="480" y2="126" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" />
+          <line x1="45" y1="16" x2="45" y2="126" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" />
+          ${body}
+        </svg>
+        ${legendHtml}
+      </div>`;
+  }
+
+  return "";
+}
+
+function renderCourseVisualOverview() {
+  const host = document.getElementById("course-visual-overview");
+  const c = state.activeCourse;
+  if (!host || !c) return;
+  if (!c.visual_overview || !c.visual_overview.visual) {
+    host.innerHTML = "";
+    return;
+  }
+  const drillCount = (c.micro_drills || []).length;
+  host.innerHTML = `
+    <details class="visual-details" open>
+      <summary>
+        <span>🗺️ Peta Konsep Visual: ${escHtml(c.visual_overview.headline || c.title)}</span>
+        <span class="c-badge pastel">${drillCount} Konteks Baca–Tes Baru ▾</span>
+      </summary>
+      <div style="padding:12px 16px 14px;">
+        ${renderExactVisualSvg(c.visual_overview.visual)}
+      </div>
+    </details>`;
+  applyMath(host);
+}
+
+function renderDatabaseVisualExplorer() {
+  const host = document.getElementById("db-visual-explorer");
+  if (!host || host.style.display === "none") return;
+
+  const query = (document.getElementById("course-search")?.value || "").trim().toLowerCase();
+  const items = state.index.filter((item) => {
+    if (state.activeSemFilter !== "all" && String(item.semester) !== state.activeSemFilter) return false;
+    if (query && !`${item.title} ${item.code}`.toLowerCase().includes(query)) return false;
+    return true;
+  });
+
+  let sumCh = 0, sumQ = 0, sumMicro = 0, sumUnrev = 0, sumLabs = 0;
+  const rowsHtml = items
+    .map((item) => {
+      const c = state.coursesCache[item.id];
+      if (!c) return "";
+      const theme = getCourseTheme(item.id);
+      const ch = (c.chapters || []).length;
+      const qBank = getStageQuestions(c, "all").length;
+      const micro = (c.micro_drills || []).length;
+      const unrev = (c.micro_drills || []).filter((m) => m.is_unreviewed_angle).length;
+      const labs = (c.practice_labs || []).length;
+      const highPrio = (c.chapters || []).filter((x) => x.uas_priority === "Sangat Tinggi").length;
+      sumCh += ch; sumQ += qBank; sumMicro += micro; sumUnrev += unrev; sumLabs += labs;
+
+      return `
+      <div class="db-course-row" style="--card-pastel:${theme.color}">
+        <div style="min-width:0;flex:1 1 260px;">
+          <div style="font-weight:800;font-size:14.5px;">${theme.emoji} ${escHtml(item.title)} <span class="muted" style="font-weight:600;">(${escHtml(item.code)})</span></div>
+          <div class="db-row-meta">
+            <span class="c-badge pastel">Sem ${item.semester}</span>
+            <span class="c-badge">📖 ${ch} Bab (${highPrio} UAS Sangat Tinggi)</span>
+            <span class="c-badge">📝 ${qBank} Bank + ${micro} Baru</span>
+            <span class="c-badge" style="background:var(--peach);color:var(--peach-ink);">✨ ${unrev} Sudut Belum Terulas</span>
+            <span class="c-badge">💻 ${labs} Lab</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm db-act-sprint" data-cid="${item.id}" type="button">⚡ Sprint 15m</button>
+          <button class="btn btn-ghost btn-sm db-act-modul" data-cid="${item.id}" type="button">📖 Peta &amp; Modul</button>
+        </div>
+      </div>`;
+    })
+    .join("");
+
+  host.innerHTML = `
+    <div class="row-between">
+      <div>
+        <h3 style="margin:0;">🗂️ Database Visual &amp; Cakupan Materi Eksak</h3>
+        <p class="muted" style="margin:2px 0 0;">Ringkasan struktur database lintas mata kuliah (bab, bank soal, soal baru micro-drill, sudut UAS belum terulas, dan lab).</p>
+      </div>
+      <button id="btn-close-db-visual" class="btn btn-ghost btn-sm" type="button">✕ Tutup</button>
+    </div>
+    <div class="db-summary-pills">
+      <span class="g-pill g-sage">📚 ${items.length} Matkul</span>
+      <span class="g-pill g-lavender">📖 ${sumCh} Bab</span>
+      <span class="g-pill g-peach">📝 ${sumQ + sumMicro} Total Soal (${sumQ} Bank + ${sumMicro} Baru)</span>
+      <span class="c-badge" style="background:var(--baby-blue);color:var(--baby-blue-ink);padding:6px 12px;font-size:13px;">✨ ${sumUnrev} Sudut UAS Belum Terulas</span>
+      <span class="c-badge" style="padding:6px 12px;font-size:13px;">💻 ${sumLabs} Lab</span>
+    </div>
+    <div class="db-course-rows">${rowsHtml || `<div class="empty-state"><p>Tidak ada mata kuliah cocok dengan filter.</p></div>`}</div>`;
+
+  document.getElementById("btn-close-db-visual")?.addEventListener("click", () => {
+    host.style.display = "none";
+    document.getElementById("btn-toggle-db-visual")?.classList.remove("active");
+  });
+  host.querySelectorAll(".db-act-sprint").forEach((b) => {
+    b.addEventListener("click", () => openCourse(b.dataset.cid, "latihan", { latihanTab: "sprint" }));
+  });
+  host.querySelectorAll(".db-act-modul").forEach((b) => {
+    b.addEventListener("click", () => openCourse(b.dataset.cid, "belajar", { belajarTab: "modul" }));
+  });
+}
+
+/* =====================================================================
+   MODE BACA 1 KONTEKS -> TES CEPAT & ROLLOVER 15 MENIT (ISI ISTIRAHAT)
+   ===================================================================== */
+const sprintState = {
+  courseId: null,
+  mode: "cycle", // cycle | rollover
+  phase: "read", // read | test_new | test_prev | rollover_q | summary
+  running: false,
+  sessionTotalSec: 15 * 60,
+  sessionSecLeft: 15 * 60,
+  sessionHandle: null,
+  autoSwitchedRollover: false,
+
+  drillIdx: 0,
+  drills: [],
+  prevPool: [],
+  usedPrevKeys: new Set(),
+  currentPrevQ: null,
+
+  // Rollover queue & per-question countdown
+  rolloverPerQ: 20,
+  rolloverQueue: [],
+  rolloverIdx: 0,
+  rolloverMsLeft: 20000,
+  rolloverHandle: null,
+  autoAdvanceHandle: null,
+  autoAdvancePaused: false,
+  questionStartedAt: 0,
+
+  answeredCurrent: false,
+  chosenOpt: null,
+
+  // Session metrics
+  contextsRead: 0,
+  totalAnswered: 0,
+  totalCorrect: 0,
+  newAnswered: 0,
+  prevAnswered: 0,
+  skippedTimeout: 0,
+  totalResponseMs: 0,
+  missedLog: [],
+};
+
+function pauseSprintTimersOnly() {
+  if (sprintState.sessionHandle) { clearInterval(sprintState.sessionHandle); sprintState.sessionHandle = null; }
+  if (sprintState.rolloverHandle) { clearInterval(sprintState.rolloverHandle); sprintState.rolloverHandle = null; }
+  if (sprintState.autoAdvanceHandle) { clearInterval(sprintState.autoAdvanceHandle); sprintState.autoAdvanceHandle = null; }
+  sprintState.running = false;
+  updateSprintHeaderUI();
+}
+
+function buildRolloverQueueForCourse(course) {
+  const prog = getCourseProg(course.id);
+  const newItems = (course.micro_drills || []).map((d) => ({ kind: "new", data: d }));
+  const allPrev = getStageQuestions(course, "all");
+  const wrongPrev = allPrev.filter((q) => {
+    const ch = getAnswer(prog, q);
+    return ch !== undefined && ch !== q.answer_index;
+  });
+  const unseenPrev = shuffleArray(allPrev.filter((q) => getAnswer(prog, q) === undefined));
+  const otherPrev = shuffleArray(allPrev.filter((q) => getAnswer(prog, q) === q.answer_index));
+  const prevOrdered = [...shuffleArray(wrongPrev), ...unseenPrev, ...otherPrev].slice(0, 30).map((q) => ({ kind: "prev", data: q }));
+
+  // Interleave: 1 new -> 1 prev -> 1 new -> 1 prev
+  const mixed = [];
+  const maxLen = Math.max(newItems.length, prevOrdered.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (newItems[i]) mixed.push(newItems[i]);
+    if (prevOrdered[i]) mixed.push(prevOrdered[i]);
+  }
+  return mixed;
+}
+
+function pickNextPrevQuestion(course, preferredBab = null) {
+  const prog = getCourseProg(course.id);
+  const allPrev = getStageQuestions(course, "all");
+  const unused = allPrev.filter((q) => !sprintState.usedPrevKeys.has(q._key));
+  const pool = unused.length ? unused : allPrev;
+
+  const wrong = pool.filter((q) => {
+    const ch = getAnswer(prog, q);
+    return ch !== undefined && ch !== q.answer_index;
+  });
+  if (wrong.length) {
+    const picked = wrong[Math.floor(Math.random() * wrong.length)];
+    sprintState.usedPrevKeys.add(picked._key);
+    return picked;
+  }
+  if (preferredBab) {
+    const sameBab = pool.filter((q) => q.bab === preferredBab);
+    if (sameBab.length) {
+      const picked = sameBab[Math.floor(Math.random() * sameBab.length)];
+      sprintState.usedPrevKeys.add(picked._key);
+      return picked;
+    }
+  }
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  if (picked) sprintState.usedPrevKeys.add(picked._key);
+  return picked || null;
+}
+
+function initSprintForCourse(forceReset = false, startDrillIdx = 0) {
+  const c = state.activeCourse;
+  if (!c) return;
+  if (!forceReset && sprintState.courseId === c.id && sprintState.drills.length) {
+    renderSprintUI();
+    return;
+  }
+  pauseSprintTimersOnly();
+  sprintState.courseId = c.id;
+  sprintState.mode = "cycle";
+  sprintState.phase = "read";
+  sprintState.sessionTotalSec = 15 * 60;
+  sprintState.sessionSecLeft = 15 * 60;
+  sprintState.autoSwitchedRollover = false;
+
+  const rawDrills = c.micro_drills || [];
+  sprintState.drills = rawDrills.length ? rawDrills : [];
+  sprintState.drillIdx = Math.min(Math.max(0, startDrillIdx), Math.max(0, sprintState.drills.length - 1));
+  sprintState.usedPrevKeys = new Set();
+  sprintState.currentPrevQ = null;
+
+  sprintState.rolloverPerQ = Number(document.getElementById("sprint-rollover-sec")?.value) || 20;
+  sprintState.rolloverQueue = buildRolloverQueueForCourse(c);
+  sprintState.rolloverIdx = 0;
+  sprintState.answeredCurrent = false;
+  sprintState.chosenOpt = null;
+  sprintState.autoAdvancePaused = false;
+
+  sprintState.contextsRead = 0;
+  sprintState.totalAnswered = 0;
+  sprintState.totalCorrect = 0;
+  sprintState.newAnswered = 0;
+  sprintState.prevAnswered = 0;
+  sprintState.skippedTimeout = 0;
+  sprintState.totalResponseMs = 0;
+  sprintState.missedLog = [];
+
+  const banner = document.getElementById("sprint-auto-banner");
+  if (banner) banner.style.display = "none";
+  renderSprintUI();
+}
+
+function updateSprintHeaderUI() {
+  const clockEl = document.getElementById("sprint-session-clock");
+  if (clockEl) {
+    clockEl.textContent = `⏱️ ${formatMMSS(sprintState.sessionSecLeft)}`;
+    clockEl.classList.toggle("warn", sprintState.sessionSecLeft <= 240);
+  }
+  const fill = document.getElementById("sprint-session-fill");
+  if (fill) {
+    const pct = Math.round(((sprintState.sessionTotalSec - sprintState.sessionSecLeft) / sprintState.sessionTotalSec) * 100);
+    fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  }
+  const startBtn = document.getElementById("btn-sprint-start");
+  if (startBtn) startBtn.textContent = sprintState.running ? "⏸ Jeda" : "▶ Mulai 15m";
+
+  document.getElementById("btn-sprint-mode-cycle")?.classList.toggle("active", sprintState.mode === "cycle");
+  document.getElementById("btn-sprint-mode-rollover")?.classList.toggle("active", sprintState.mode === "rollover");
+
+  const ctxEl = document.getElementById("sprint-stat-ctx");
+  if (ctxEl) ctxEl.textContent = `Konteks: ${sprintState.contextsRead}`;
+  const scEl = document.getElementById("sprint-stat-score");
+  if (scEl) {
+    const acc = sprintState.totalAnswered ? Math.round((sprintState.totalCorrect / sprintState.totalAnswered) * 100) : 0;
+    scEl.textContent = `Skor: ${sprintState.totalCorrect}/${sprintState.totalAnswered}${sprintState.totalAnswered ? ` (${acc}%)` : ""}`;
+  }
+  const spEl = document.getElementById("sprint-stat-speed");
+  if (spEl) {
+    const avg = sprintState.totalAnswered ? (sprintState.totalResponseMs / sprintState.totalAnswered / 1000).toFixed(1) : "-";
+    spEl.textContent = `Kecepatan: ${avg === "-" ? "-" : `${avg} dtk/soal`}`;
+  }
+}
+
+function ensureSprintSessionRunning() {
+  if (sprintState.running || sprintState.phase === "summary") return;
+  sprintState.running = true;
+  sprintState.sessionHandle = setInterval(() => {
+    sprintState.sessionSecLeft--;
+    if (sprintState.sessionSecLeft <= 0) {
+      sprintState.sessionSecLeft = 0;
+      finishSprintSession();
+      return;
+    }
+    // Auto-switch to Rollover Cepat when <= 4 minutes left during Baca-Tes cycle
+    if (sprintState.mode === "cycle" && !sprintState.autoSwitchedRollover && sprintState.sessionSecLeft <= 240) {
+      sprintState.autoSwitchedRollover = true;
+      const banner = document.getElementById("sprint-auto-banner");
+      if (banner) banner.style.display = "flex";
+      setSprintMode("rollover", true);
+      return;
+    }
+    updateSprintHeaderUI();
+  }, 1000);
+  updateSprintHeaderUI();
+}
+
+function toggleSprintSessionTimer() {
+  if (sprintState.phase === "summary") {
+    initSprintForCourse(true);
+    ensureSprintSessionRunning();
+    return;
+  }
+  if (sprintState.running) {
+    pauseSprintTimersOnly();
+  } else {
+    ensureSprintSessionRunning();
+    if (sprintState.mode === "rollover" && !sprintState.answeredCurrent) {
+      startRolloverQuestionTimer();
+    }
+  }
+}
+
+function setSprintMode(nextMode, keepBanner = false) {
+  if (sprintState.rolloverHandle) { clearInterval(sprintState.rolloverHandle); sprintState.rolloverHandle = null; }
+  if (sprintState.autoAdvanceHandle) { clearInterval(sprintState.autoAdvanceHandle); sprintState.autoAdvanceHandle = null; }
+  sprintState.mode = nextMode;
+  sprintState.answeredCurrent = false;
+  sprintState.chosenOpt = null;
+  sprintState.autoAdvancePaused = false;
+  if (!keepBanner) {
+    const banner = document.getElementById("sprint-auto-banner");
+    if (banner) banner.style.display = "none";
+  }
+  if (nextMode === "rollover") {
+    sprintState.phase = "rollover_q";
+    if (!sprintState.rolloverQueue.length && state.activeCourse) {
+      sprintState.rolloverQueue = buildRolloverQueueForCourse(state.activeCourse);
+      sprintState.rolloverIdx = 0;
+    }
+    ensureSprintSessionRunning();
+    renderSprintUI();
+    startRolloverQuestionTimer();
+  } else {
+    sprintState.phase = "read";
+    renderSprintUI();
+  }
+}
+
+function startRolloverQuestionTimer() {
+  if (sprintState.rolloverHandle) clearInterval(sprintState.rolloverHandle);
+  if (sprintState.autoAdvanceHandle) { clearInterval(sprintState.autoAdvanceHandle); sprintState.autoAdvanceHandle = null; }
+  const totalMs = (sprintState.rolloverPerQ || 20) * 1000;
+  sprintState.rolloverMsLeft = totalMs;
+  sprintState.questionStartedAt = Date.now();
+
+  const updateBar = () => {
+    const secEl = document.getElementById("rollover-sec-text");
+    const fillEl = document.getElementById("rollover-bar-fill");
+    const secLeft = Math.max(0, Math.ceil(sprintState.rolloverMsLeft / 1000));
+    if (secEl) secEl.textContent = `${secLeft} detik`;
+    if (fillEl) {
+      const pct = Math.max(0, Math.min(100, (sprintState.rolloverMsLeft / totalMs) * 100));
+      fillEl.style.width = `${pct}%`;
+      fillEl.classList.toggle("urgent", secLeft <= 5);
+    }
+  };
+  updateBar();
+
+  sprintState.rolloverHandle = setInterval(() => {
+    if (!sprintState.running || sprintState.answeredCurrent || sprintState.mode !== "rollover") return;
+    sprintState.rolloverMsLeft -= 250;
+    updateBar();
+    if (sprintState.rolloverMsLeft <= 0) {
+      clearInterval(sprintState.rolloverHandle);
+      sprintState.rolloverHandle = null;
+      handleRolloverTimeout();
+    }
+  }, 250);
+}
+
+function handleRolloverTimeout() {
+  const item = sprintState.rolloverQueue[sprintState.rolloverIdx];
+  sprintState.skippedTimeout++;
+  if (item) {
+    const qText = item.kind === "new" ? item.data.question : item.data.question;
+    sprintState.missedLog.push({ bab: item.data.bab, title: qText.slice(0, 90), reason: "Waktu rollover habis" });
+    // Re-insert 3 steps ahead for repeat recall
+    const insertAt = Math.min(sprintState.rolloverQueue.length, sprintState.rolloverIdx + 3);
+    sprintState.rolloverQueue.splice(insertAt, 0, item);
+  }
+  const msgEl = document.getElementById("rollover-status-msg");
+  if (msgEl) msgEl.textContent = "⏱️ Waktu habis — rollover otomatis ke soal berikutnya (disimpan untuk diulang)...";
+  setTimeout(() => {
+    if (sprintState.mode === "rollover" && sprintState.phase === "rollover_q") {
+      advanceRolloverQuestion();
+    }
+  }, 1100);
+}
+
+function advanceRolloverQuestion() {
+  if (sprintState.autoAdvanceHandle) { clearInterval(sprintState.autoAdvanceHandle); sprintState.autoAdvanceHandle = null; }
+  sprintState.answeredCurrent = false;
+  sprintState.chosenOpt = null;
+  sprintState.autoAdvancePaused = false;
+  sprintState.rolloverIdx++;
+  if (sprintState.rolloverIdx >= sprintState.rolloverQueue.length) {
+    sprintState.rolloverQueue = buildRolloverQueueForCourse(state.activeCourse);
+    sprintState.rolloverIdx = 0;
+  }
+  renderSprintUI();
+  if (sprintState.running) startRolloverQuestionTimer();
+}
+
+function buildPerOptionFeedbackHtml(drill, chosenIdx) {
+  const letters = ["A", "B", "C", "D"];
+  const fbs = drill.option_feedback || [];
+  const rows = (drill.options || [])
+    .map((opt, i) => {
+      const fb = fbs[i] || {
+        status: i === drill.answer_index ? "benar" : "salah",
+        reason: i === drill.answer_index ? "Ini adalah jawaban tepat." : "Kurang tepat dibanding kunci jawaban.",
+      };
+      const st = fb.status || (i === drill.answer_index ? "benar" : "salah");
+      const tag = st === "benar" ? "✅ BENAR" : st === "kurang_benar" ? "⚠️ KURANG BENAR" : "❌ SALAH";
+      const chosenTag = chosenIdx === i ? " <em>(Pilihan Anda)</em>" : "";
+      return `
+        <div class="opt-fb-row ${st}">
+          <span class="opt-fb-tag">${letters[i]} • ${tag}</span>${chosenTag}
+          <div style="margin-top:4px;">${renderInlineMd(fb.reason)}</div>
+        </div>`;
+    })
+    .join("");
+  return `
+    <div class="opt-feedback-list">${rows}</div>
+    ${drill.key_takeaway ? `<div class="takeaway-pill">💡 Inti Kunci: ${renderInlineMd(drill.key_takeaway)}</div>` : ""}`;
+}
+
+function handleSprintAnswer(optIdx, itemKind, itemData) {
+  if (sprintState.answeredCurrent) return;
+  ensureSprintSessionRunning();
+  if (sprintState.rolloverHandle) { clearInterval(sprintState.rolloverHandle); sprintState.rolloverHandle = null; }
+
+  const elapsedMs = sprintState.questionStartedAt ? Math.max(500, Date.now() - sprintState.questionStartedAt) : 4000;
+  sprintState.totalResponseMs += elapsedMs;
+  sprintState.answeredCurrent = true;
+  sprintState.chosenOpt = optIdx;
+  sprintState.totalAnswered++;
+
+  const c = state.activeCourse;
+  const prog = getCourseProg(c.id);
+  const isCorrect = optIdx === itemData.answer_index;
+  if (isCorrect) sprintState.totalCorrect++;
+
+  if (itemKind === "new") {
+    sprintState.newAnswered++;
+    if (!prog.microAnswers) prog.microAnswers = {};
+    const first = prog.microAnswers[itemData.id] === undefined;
+    prog.microAnswers[itemData.id] = optIdx;
+    if (first && isCorrect) awardXp(`micro_${c.id}_${itemData.id}`, 10);
+    if (!isCorrect) {
+      const fb = (itemData.option_feedback || [])[optIdx];
+      sprintState.missedLog.push({
+        bab: itemData.bab,
+        title: itemData.title || itemData.question.slice(0, 80),
+        reason: fb && fb.status === "kurang_benar" ? "Kurang Benar (Hampir Tepat)" : "Salah",
+      });
+    }
+  } else {
+    sprintState.prevAnswered++;
+    const first = getAnswer(prog, itemData) === undefined;
+    setAnswer(prog, itemData, optIdx);
+    if (first && isCorrect) awardXp(`q_${c.id}_${itemData._key}`, 10);
+    if (!isCorrect) {
+      sprintState.missedLog.push({
+        bab: itemData.bab,
+        title: `Soal #${itemData.id}: ${itemData.question.slice(0, 75)}`,
+        reason: "Salah (Soal Terdahulu)",
+      });
+    }
+  }
+
+  recordDailyActivity("questions", c, `Sprint 15m ${itemData.bab}`);
+  saveProgress();
+  refreshGamifyUI();
+  updateCourseTopbar();
+  renderSprintUI();
+
+  // In Rollover Cepat mode, start crisp 3-second auto-rollover (pausable)
+  if (sprintState.mode === "rollover" && sprintState.phase === "rollover_q") {
+    let sec = 3;
+    const updAuto = () => {
+      const el = document.getElementById("rollover-auto-text");
+      if (el) el.textContent = sprintState.autoAdvancePaused ? "⏸ Rollover dijeda untuk membaca alasan" : `⏭ Lanjut otomatis dalam ${sec} detik...`;
+    };
+    updAuto();
+    sprintState.autoAdvanceHandle = setInterval(() => {
+      if (sprintState.autoAdvancePaused) { updAuto(); return; }
+      sec--;
+      if (sec <= 0) {
+        advanceRolloverQuestion();
+        return;
+      }
+      updAuto();
+    }, 1000);
+  }
+}
+
+function finishSprintSession() {
+  pauseSprintTimersOnly();
+  sprintState.phase = "summary";
+  const c = state.activeCourse;
+  if (c && (sprintState.totalAnswered > 0 || sprintState.contextsRead > 0)) {
+    const acc = sprintState.totalAnswered ? Math.round((sprintState.totalCorrect / sprintState.totalAnswered) * 100) : 0;
+    recordStudySession({
+      courseId: c.id,
+      courseTitle: c.title.split("(")[0].trim(),
+      mode: "Sprint 15m Baca–Tes",
+      score: `${sprintState.totalCorrect}/${sprintState.totalAnswered} (${acc}%)`,
+      detail: `${sprintState.contextsRead} konteks • ${sprintState.newAnswered} baru + ${sprintState.prevAnswered} terdahulu`,
+    });
+    if (sprintState.totalCorrect >= 3) launchSubtleConfetti();
+  }
+  renderSprintUI();
+}
+
+function renderSprintUI() {
+  updateSprintHeaderUI();
+  const stage = document.getElementById("sprint-stage");
+  const c = state.activeCourse;
+  if (!stage || !c) return;
+
+  if (sprintState.phase === "summary") {
+    const acc = sprintState.totalAnswered ? Math.round((sprintState.totalCorrect / sprintState.totalAnswered) * 100) : 0;
+    const avgSec = sprintState.totalAnswered ? (sprintState.totalResponseMs / sprintState.totalAnswered / 1000).toFixed(1) : "-";
+    const missedHtml = sprintState.missedLog.length
+      ? `<div style="margin-top:14px;"><h4 style="margin:0 0 8px;">📌 Perlu Diulang Cepat (${sprintState.missedLog.length})</h4><div class="rec-list">${sprintState.missedLog
+          .map((m) => `<div class="rec-item prio-2"><strong>${escHtml(m.bab)}</strong> — ${renderInlineMd(m.title)} <span class="c-badge">${escHtml(m.reason)}</span></div>`)
+          .join("")}</div></div>`
+      : `<div class="takeaway-pill">🎉 Sempurna! Tidak ada soal salah atau terlewat di sesi ini.</div>`;
+
+    stage.innerHTML = `
+      <span class="sprint-step-chip rollover">🏁 Ringkasan Sprint 15 Menit — ${escHtml(c.title)}</span>
+      <h3 style="margin:10px 0 4px;">Sesi Belajar Cepat Selesai!</h3>
+      <p class="muted" style="margin:0;">Hasil sesi telah dicatat ke Riwayat Sesi &amp; Target Harian browser Anda.</p>
+      <div class="sprint-summary-grid">
+        <div class="stat-tile s-sage"><div class="stat-num">${sprintState.contextsRead}</div><div class="stat-lbl">Konteks Dibaca</div></div>
+        <div class="stat-tile s-lav"><div class="stat-num">${sprintState.totalCorrect}/${sprintState.totalAnswered}</div><div class="stat-lbl">Skor (${acc}%)</div></div>
+        <div class="stat-tile s-blue"><div class="stat-num">${sprintState.newAnswered} + ${sprintState.prevAnswered}</div><div class="stat-lbl">Baru + Terdahulu</div></div>
+        <div class="stat-tile s-peach"><div class="stat-num">${avgSec === "-" ? "-" : `${avgSec}d`}</div><div class="stat-lbl">Rata-rata / Soal</div></div>
+      </div>
+      ${missedHtml}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+        <button id="btn-sprint-restart-summary" class="btn btn-primary">↺ Mulai Sprint 15m Baru</button>
+        <button id="btn-sprint-goto-rollover" class="btn btn-ghost">⚡ Lanjut Rollover Cepat</button>
+        <button id="btn-sprint-goto-stat" class="btn btn-ghost">📊 Lihat Statistik</button>
+      </div>`;
+    applyMath(stage);
+    document.getElementById("btn-sprint-restart-summary")?.addEventListener("click", () => { initSprintForCourse(true); ensureSprintSessionRunning(); });
+    document.getElementById("btn-sprint-goto-rollover")?.addEventListener("click", () => { initSprintForCourse(true); setSprintMode("rollover"); });
+    document.getElementById("btn-sprint-goto-stat")?.addEventListener("click", () => navigateTo("statistik"));
+    return;
+  }
+
+  if (!sprintState.drills.length) {
+    stage.innerHTML = `<div class="empty-state"><h4>Konteks Micro-Drill belum tersedia</h4><p>Gunakan tab Simulasi Soal atau pilih mata kuliah lain.</p></div>`;
+    return;
+  }
+
+  const letters = ["A", "B", "C", "D"];
+
+  // CYCLE PHASE 1: READ 1 CONTEXT
+  if (sprintState.mode === "cycle" && sprintState.phase === "read") {
+    const drill = sprintState.drills[sprintState.drillIdx];
+    stage.innerHTML = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <span class="sprint-step-chip">📖 LANGKAH 1/3 • BACA 1 KONTEKS (${sprintState.drillIdx + 1}/${sprintState.drills.length})</span>
+        <span class="c-badge">${escHtml(drill.bab)}</span>
+        ${drill.is_unreviewed_angle ? `<span class="sprint-step-chip new-angle">✨ Sudut Potensial UAS / Belum Terulas</span>` : ""}
+      </div>
+      <h3 style="margin:6px 0 8px;">${escHtml(drill.title)}</h3>
+      <div class="sprint-context-box markdown-body">${renderMd(drill.context_summary)}</div>
+      ${drill.exact_formula_or_rule ? `<div class="sprint-rule-box">📐 Rumus / Aturan Eksak: ${renderInlineMd(drill.exact_formula_or_rule)}</div>` : ""}
+      ${renderExactVisualSvg(drill.visual)}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;">
+        <button id="btn-sprint-skip-ctx" class="btn btn-ghost">Lewati ke Konteks Berikutnya →</button>
+        <button id="btn-sprint-go-test" class="btn btn-primary btn-lg">🧪 Langsung Tes Cepat Konteks Ini →</button>
+      </div>`;
+    applyMath(stage);
+    document.getElementById("btn-sprint-go-test")?.addEventListener("click", () => {
+      ensureSprintSessionRunning();
+      sprintState.contextsRead++;
+      sprintState.phase = "test_new";
+      sprintState.answeredCurrent = false;
+      sprintState.chosenOpt = null;
+      sprintState.questionStartedAt = Date.now();
+      renderSprintUI();
+    });
+    document.getElementById("btn-sprint-skip-ctx")?.addEventListener("click", () => {
+      sprintState.drillIdx = (sprintState.drillIdx + 1) % sprintState.drills.length;
+      renderSprintUI();
+    });
+    return;
+  }
+
+  // CYCLE PHASE 2: TEST NEW QUESTION FOR CONTEXT
+  if (sprintState.mode === "cycle" && sprintState.phase === "test_new") {
+    const drill = sprintState.drills[sprintState.drillIdx];
+    const answered = sprintState.answeredCurrent;
+    const chosen = sprintState.chosenOpt;
+    const optsHtml = drill.options
+      .map((opt, i) => {
+        let cls = "option-btn";
+        if (chosen === i) cls += " selected";
+        if (answered) {
+          const st = (drill.option_feedback && drill.option_feedback[i]?.status) || (i === drill.answer_index ? "benar" : "salah");
+          if (i === drill.answer_index) cls += " correct";
+          else if (chosen === i) cls += st === "kurang_benar" ? " selected" : " wrong";
+        }
+        return `<button class="${cls}" data-sopt="${i}"><span class="opt-letter">${letters[i]}</span><span>${renderInlineMd(opt)}</span></button>`;
+      })
+      .join("");
+
+    let verdictHtml = "";
+    if (answered) {
+      const fbChosen = (drill.option_feedback || [])[chosen] || {};
+      const vText =
+        chosen === drill.answer_index
+          ? "✅ TEPAT! (+10 XP) — Berikut rincian alasan seluruh opsi:"
+          : fbChosen.status === "kurang_benar"
+            ? `⚠️ KURANG BENAR (Hampir Tepat) — Kunci: ${letters[drill.answer_index]}. Perhatikan bedanya:`
+            : `❌ SALAH — Kunci Benar: ${letters[drill.answer_index]}. Berikut penjelasan tiap opsi:`;
+      verdictHtml = `
+        <div style="margin-top:14px;font-weight:800;font-size:15px;">${vText}</div>
+        ${buildPerOptionFeedbackHtml(drill, chosen)}
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;">
+          <button id="btn-sprint-next-ctx-direct" class="btn btn-ghost">📖 Langsung Baca Konteks Berikutnya</button>
+          <button id="btn-sprint-go-prev" class="btn btn-primary btn-lg">🔁 Ulas 1 Soal Terdahulu →</button>
+        </div>`;
+    }
+
+    stage.innerHTML = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <span class="sprint-step-chip new-angle">🧪 LANGKAH 2/3 • TES SOAL BARU (${escHtml(drill.bab)})</span>
+        ${drill.is_unreviewed_angle ? `<span class="c-badge" style="background:var(--peach);color:var(--peach-ink);">✨ Belum Terulas</span>` : ""}
+      </div>
+      <div class="q-text markdown-body">${renderMd(drill.question)}</div>
+      <div class="options-list">${optsHtml}</div>
+      ${verdictHtml}`;
+    applyMath(stage);
+    stage.querySelectorAll(".option-btn").forEach((b) => {
+      b.addEventListener("click", () => handleSprintAnswer(Number(b.dataset.sopt), "new", drill));
+    });
+    document.getElementById("btn-sprint-go-prev")?.addEventListener("click", () => {
+      sprintState.currentPrevQ = pickNextPrevQuestion(c, drill.bab);
+      sprintState.phase = "test_prev";
+      sprintState.answeredCurrent = false;
+      sprintState.chosenOpt = null;
+      sprintState.questionStartedAt = Date.now();
+      renderSprintUI();
+    });
+    document.getElementById("btn-sprint-next-ctx-direct")?.addEventListener("click", () => {
+      sprintState.drillIdx = (sprintState.drillIdx + 1) % sprintState.drills.length;
+      sprintState.phase = "read";
+      sprintState.answeredCurrent = false;
+      sprintState.chosenOpt = null;
+      renderSprintUI();
+    });
+    return;
+  }
+
+  // CYCLE PHASE 3: INTERLEAVED PREVIOUS QUESTION REVIEW
+  if (sprintState.mode === "cycle" && sprintState.phase === "test_prev") {
+    const pq = sprintState.currentPrevQ || pickNextPrevQuestion(c);
+    if (!pq) {
+      sprintState.drillIdx = (sprintState.drillIdx + 1) % sprintState.drills.length;
+      sprintState.phase = "read";
+      renderSprintUI();
+      return;
+    }
+    const answered = sprintState.answeredCurrent;
+    const chosen = sprintState.chosenOpt;
+    const optsHtml = pq.options
+      .map((opt, i) => {
+        let cls = "option-btn";
+        if (chosen === i) cls += " selected";
+        if (answered) {
+          if (i === pq.answer_index) cls += " correct";
+          else if (chosen === i && i !== pq.answer_index) cls += " wrong";
+        }
+        return `<button class="${cls}" data-sopt="${i}"><span class="opt-letter">${letters[i]}</span><span>${renderInlineMd(opt)}</span></button>`;
+      })
+      .join("");
+
+    const explHtml = answered
+      ? `<details class="explanation-details ${chosen === pq.answer_index ? "ok" : "bad"}" open>
+          <summary><span>${chosen === pq.answer_index ? "✅ Benar! Ingatan terjaga (+10 XP)" : `❌ Kurang Tepat — Kunci: ${letters[pq.answer_index]}`}</span><span>Pembahasan ▾</span></summary>
+          <div class="explanation-body"><div class="markdown-body">${renderMd(pq.explanation)}</div></div>
+        </details>
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <button id="btn-sprint-next-cycle" class="btn btn-primary btn-lg">📖 Baca Konteks Berikutnya →</button>
+        </div>`
+      : "";
+
+    stage.innerHTML = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <span class="sprint-step-chip prev-q">🔁 LANGKAH 3/3 • ULAS SOAL TERDAHULU (Tahap ${pq._stage} #${pq.id})</span>
+        <span class="c-badge">${escHtml(pq.bab)}</span>
+        <span class="prio-badge ${prioClass(pq.uas_priority)}">UAS: ${escHtml(pq.uas_priority)}</span>
+      </div>
+      <div class="q-text markdown-body">${renderMd(pq.question)}</div>
+      <div class="options-list">${optsHtml}</div>
+      ${explHtml}`;
+    applyMath(stage);
+    stage.querySelectorAll(".option-btn").forEach((b) => {
+      b.addEventListener("click", () => handleSprintAnswer(Number(b.dataset.sopt), "prev", pq));
+    });
+    document.getElementById("btn-sprint-next-cycle")?.addEventListener("click", () => {
+      sprintState.drillIdx = (sprintState.drillIdx + 1) % sprintState.drills.length;
+      sprintState.phase = "read";
+      sprintState.answeredCurrent = false;
+      sprintState.chosenOpt = null;
+      renderSprintUI();
+    });
+    return;
+  }
+
+  // ROLLOVER CEPAT MODE (ISI ISTIRAHAT / AKHIR WAKTU 15 MENIT)
+  const item = sprintState.rolloverQueue[sprintState.rolloverIdx];
+  if (!item) return;
+  const isNew = item.kind === "new";
+  const qObj = item.data;
+  const answered = sprintState.answeredCurrent;
+  const chosen = sprintState.chosenOpt;
+
+  const optsHtml = qObj.options
+    .map((opt, i) => {
+      let cls = "option-btn";
+      if (chosen === i) cls += " selected";
+      if (answered) {
+        if (i === qObj.answer_index) cls += " correct";
+        else if (chosen === i && i !== qObj.answer_index) cls += " wrong";
+      }
+      return `<button class="${cls}" data-sopt="${i}"><span class="opt-letter">${letters[i]}</span><span>${renderInlineMd(opt)}</span></button>`;
+    })
+    .join("");
+
+  let feedbackHtml = "";
+  if (answered) {
+    feedbackHtml = isNew
+      ? buildPerOptionFeedbackHtml(qObj, chosen)
+      : `<details class="explanation-details ${chosen === qObj.answer_index ? "ok" : "bad"}" open>
+          <summary><span>${chosen === qObj.answer_index ? "✅ Benar! (+10 XP)" : `❌ Salah — Kunci: ${letters[qObj.answer_index]}`}</span><span>Pembahasan ▾</span></summary>
+          <div class="explanation-body"><div class="markdown-body">${renderMd(qObj.explanation)}</div></div>
+        </details>`;
+    feedbackHtml += `
+      <div class="row-between" style="margin-top:14px;">
+        <span id="rollover-auto-text" class="muted" style="font-weight:700;font-size:13px;">⏭ Lanjut otomatis...</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-rollover-hold" class="btn btn-ghost btn-sm" type="button">${sprintState.autoAdvancePaused ? "▶ Lanjut Auto" : "⏸ Tahan Baca"}</button>
+          <button id="btn-rollover-next-now" class="btn btn-primary btn-sm" type="button">⏭ Soal Berikutnya →</button>
+        </div>
+      </div>`;
+  }
+
+  stage.innerHTML = `
+    <div class="rollover-timer-wrap">
+      <div class="rollover-timer-head">
+        <span>⚡ Rollover Cepat (${sprintState.rolloverIdx + 1} / ${sprintState.rolloverQueue.length})</span>
+        <span id="rollover-sec-text">${Math.ceil(sprintState.rolloverMsLeft / 1000)} detik</span>
+      </div>
+      <div class="rollover-bar-track"><div id="rollover-bar-fill" class="rollover-bar-fill" style="width:${answered ? 0 : 100}%;"></div></div>
+    </div>
+    <div id="rollover-status-msg" class="muted" style="font-size:12.5px;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+      <span class="sprint-step-chip ${isNew ? "new-angle" : "prev-q"}">${isNew ? "✨ Soal Baru (Micro-Drill)" : `🔁 Soal Terdahulu (T${qObj._stage} #${qObj.id})`}</span>
+      <span class="c-badge">${escHtml(qObj.bab)}</span>
+    </div>
+    <div class="q-text markdown-body">${renderMd(qObj.question)}</div>
+    <div class="options-list">${optsHtml}</div>
+    ${feedbackHtml}`;
+  applyMath(stage);
+  stage.querySelectorAll(".option-btn").forEach((b) => {
+    b.addEventListener("click", () => handleSprintAnswer(Number(b.dataset.sopt), item.kind, qObj));
+  });
+  document.getElementById("btn-rollover-hold")?.addEventListener("click", () => {
+    sprintState.autoAdvancePaused = !sprintState.autoAdvancePaused;
+    const btn = document.getElementById("btn-rollover-hold");
+    if (btn) btn.textContent = sprintState.autoAdvancePaused ? "▶ Lanjut Auto" : "⏸ Tahan Baca";
+  });
+  document.getElementById("btn-rollover-next-now")?.addEventListener("click", advanceRolloverQuestion);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

@@ -3477,5 +3477,614 @@
       "readonly_unsupported": false,
       "required_packages": []
     }
+  ],
+  "visual_overview": {
+    "headline": "Peta Sistem Informasi Manajemen: Dari Fondasi Komputer & Jaringan hingga Sistem Enterprise, E-Bisnis, SDLC, dan Tata Kelola Keamanan",
+    "visual": {
+      "type": "hierarchy",
+      "caption": "4 Pilar Integratif Pengantar Sistem Informasi",
+      "root": "Pengantar Sistem Informasi (SIM)",
+      "branches": [
+        {
+          "name": "Fondasi Sistem & Infrastruktur",
+          "detail": "Keunggulan Kompetitif, Sistem Terbuka/Feedback, Hardware/RAM, LAN/MAN/WAN & DBMS Relasional"
+        },
+        {
+          "name": "Aplikasi Enterprise & E-Bisnis",
+          "detail": "Piramida TPS–MIS–DSS–ESS, ERP/SCM/CRM, Model B2B/B2C/C2C/C2B & Disintermediasi"
+        },
+        {
+          "name": "Pengembangan & Proyek SI",
+          "detail": "SDLC, Metodologi Agile/Waterfall/Spiral, Konversi Sistem, TCO/RFI/RFP & Triple Constraint"
+        },
+        {
+          "name": "Keamanan, Hukum & Etika",
+          "detail": "CIA Triad, MFA, Kontrol Teknis, UU PDP No. 27/2022, UU ITE & Kesenjangan Digital"
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Strategi Keunggulan Kompetitif Berbasis TI: Cost Leadership vs Differentiation",
+      "is_unreviewed_angle": true,
+      "context_summary": "Sistem Informasi Strategis membantu organisasi memenangkan persaingan global melalui tiga strategi generik Porter: Kepemimpinan Biaya (Cost Leadership) dengan mengotomatisasi operasi agar harga jual paling efisien, Diferensiasi dengan menciptakan fitur atau pengalaman unik yang sulit ditiru pesaing (seperti rekomendasi personalisasi berbasis Big Data), serta Fokus Ceruk (Niche) dengan melayani segmen pasar spesifik secara mendalam.",
+      "exact_formula_or_rule": "Cost Leadership = efisiensi biaya/harga terendah | Differentiation = keunikan fitur/pengalaman | Focus = dominasi segmen pasar khusus.",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "3 Strategi Keunggulan Kompetitif Berbasis TI",
+        "root": "Keunggulan Kompetitif TI",
+        "branches": [
+          {
+            "name": "Cost Leadership (Kepemimpinan Biaya)",
+            "detail": "Otomatisasi proses & self-service untuk menekan biaya operasional serendah mungkin"
+          },
+          {
+            "name": "Differentiation (Diferensiasi)",
+            "detail": "Inovasi layanan unik & personalisasi data agar produk bernilai lebih di mata pelanggan"
+          },
+          {
+            "name": "Focus / Niche Strategy",
+            "detail": "Analitik data mendalam untuk menguasai ceruk pasar geografis atau demografis tertentu"
+          }
+        ]
+      },
+      "question": "Sebuah maskapai penerbangan mengganti sebagian besar loket bandara dengan aplikasi *self-check-in*, mengotomatiskan penjadwalan kru dengan perangkat lunak optimasi, dan memantau pemeliharaan mesin berbasis sensor sehingga mampu menjual tiket 30% lebih murah dari kompetitor. Strategi keunggulan kompetitif berbasis TI yang paling dominan diterapkan adalah...",
+      "options": [
+        "Diferensiasi produk, karena maskapai menggunakan teknologi sensor dan aplikasi seluler yang canggih.",
+        "Kepemimpinan Biaya (*Cost Leadership*), karena seluruh sistem TI diarahkan untuk memangkas biaya operasional dan menawarkan tarif paling efisien.",
+        "Strategi Fokus Ceruk (*Niche*), karena layanan hanya ditujukan bagi penumpang bisnis berpenghasilan tinggi.",
+        "Manajemen Pengetahuan (*Knowledge Management*), karena sensor pesawat menyimpan pengalaman pilot."
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Pemakaian teknologi modern memang terlihat inovatif, tetapi tujuan bisnis utamanya di skenario ini adalah menekan struktur biaya agar harga tiket 30% lebih murah (Cost Leadership), bukan menciptakan layanan premium yang unik."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Otomatisasi self-check-in, penjadwalan kru, dan pemeliharaan prediktif untuk memangkas biaya hingga 30% merupakan penerapan klasik strategi Kepemimpinan Biaya (Cost Leadership)."
+        },
+        {
+          "status": "salah",
+          "reason": "Skenario tidak membatasi pasar pada segmen premium tertentu, melainkan bersaing dengan harga murah di pasar luas."
+        },
+        {
+          "status": "salah",
+          "reason": "Sensor pemeliharaan mengumpulkan data telemetri mesin untuk efisiensi operasional, bukan mendokumentasikan pengetahuan eksplisit/tacit organisasi seperti sistem KM."
+        }
+      ],
+      "key_takeaway": "Bedakan tujuan bisnis TI: memangkas biaya/harga = Cost Leadership; menawarkan keunikan/personalisasi = Differentiation."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 2",
+      "title": "Sistem Terbuka (Open System) dan Umpan Balik Adaptif",
+      "is_unreviewed_angle": false,
+      "context_summary": "Sistem informasi bisnis merupakan sistem terbuka (open system) yang terus berinteraksi dengan elemen Lingkungan melalui batas sistem (boundary). Agar tetap optimal di tengah perubahan pasar, sistem memanfaatkan elemen Feedback (umpan balik) dari hasil Output untuk memodifikasi Input atau Proses secara berkelanjutan—mewujudkan prinsip Keterbukaan dan Adaptasi.",
+      "exact_formula_or_rule": "Siklus Sistem Terbuka: Lingkungan → Input → Proses → Output → Feedback → Penyesuaian Input/Proses.",
+      "visual": {
+        "type": "flow",
+        "caption": "Alur Kerja Sistem Terbuka dengan Mekanisme Umpan Balik",
+        "steps": [
+          {
+            "title": "1. Lingkungan & Input",
+            "sub": "Menangkap data eksternal (cuaca, permintaan, regulasi)"
+          },
+          {
+            "title": "2. Proses Transformasi",
+            "sub": "Algoritma & aturan bisnis mengolah data mentah"
+          },
+          {
+            "title": "3. Output Layanan",
+            "sub": "Menghasilkan tarif, laporan, atau keputusan operasional"
+          },
+          {
+            "title": "4. Feedback & Adaptasi",
+            "sub": "Mengukur respons pengguna untuk menyetel ulang proses"
+          }
+        ]
+      },
+      "question": "Mesin penetapan tarif dinamis pada aplikasi transportasi daring secara terus-menerus menarik data curah hujan dan kemacetan eksternal, menghitung tarif perjalanan, lalu memantau tingkat pembatalan order oleh penumpang untuk menurunkan atau menaikkan tarif secara otomatis setiap 2 menit. Kombinasi prinsip kerja dan elemen sistem yang paling tepat menggambarkan mekanisme tersebut adalah...",
+      "options": [
+        "Sistem tertutup (*closed system*) yang mengutamakan prinsip pengoptimalan internal tanpa dipengaruhi lingkungan.",
+        "Prinsip keterbukaan terhadap lingkungan saja tanpa adanya elemen umpan balik (*feedback*).",
+        "Prinsip keterbukaan dan adaptasi yang bekerja melalui interaksi dengan elemen Lingkungan serta mekanisme *Feedback*.",
+        "Prinsip interdependensi perangkat keras antara RAM dan media penyimpanan permanen."
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Sistem justru secara aktif menerima data cuaca dan kemacetan dari luar sehingga jelas merupakan sistem terbuka, bukan sistem tertutup."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Prinsip keterbukaan terhadap lingkungan sudah benar, tetapi pernyataan ini mengabaikan pemantauan tingkat pembatalan order yang jelas merupakan mekanisme Feedback untuk menyesuaikan tarif."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Penarikan data cuaca/kemacetan menunjukkan Keterbukaan terhadap Lingkungan, sedangkan penyesuaian tarif berdasarkan pembatalan order menunjukkan Adaptasi melalui Feedback."
+        },
+        {
+          "status": "salah",
+          "reason": "RAM dan penyimpanan adalah komponen sistem komputer, bukan prinsip sistem terbuka dan umpan balik bisnis yang dijelaskan pada skenario."
+        }
+      ],
+      "key_takeaway": "Sistem terbuka berinteraksi dengan Lingkungan dan beradaptasi secara dinamis berkat elemen Feedback dari output-nya."
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 3",
+      "title": "Mengatasi Redundansi & Inkonsistensi Data dengan DBMS Relasional",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pengelolaan data berbasis berkas terpisah (file-based / spreadsheet per divisi) rentan menimbulkan redundansi (duplikasi data sama di banyak berkas) dan inkonsistensi (pembaruan di satu divisi tidak tercermin di divisi lain). DBMS relasional memecahkan masalah ini dengan menyimpan satu sumber kebenaran terpusat melalui tabel yang dihubungkan Primary Key (pengenal unik baris) dan Foreign Key (penghubung relasi antartabel) sehingga menjaga integritas data.",
+      "exact_formula_or_rule": "Flat File Terpisah → Redundansi & Inkonsistensi | DBMS Relasional (Primary Key + Foreign Key) → Integritas & Konsistensi Data.",
+      "visual": {
+        "type": "compare",
+        "caption": "Sistem Berkas Tradisional (Flat File) vs DBMS Relasional Terpusat",
+        "left_title": "Berkas Terpisah (Flat File)",
+        "right_title": "DBMS Relasional Terpusat",
+        "rows": [
+          {
+            "aspect": "Redundansi Data",
+            "left": "Tinggi; data yang sama disalin di tiap divisi",
+            "right": "Minimal; disimpan sekali pada tabel induk"
+          },
+          {
+            "aspect": "Konsistensi Pembaruan",
+            "left": "Rentan berbeda antar-departemen",
+            "right": "Otomatis seragam karena merujuk satu sumber"
+          },
+          {
+            "aspect": "Mekanisme Penghubung",
+            "left": "Tidak ada relasi formal antarkas",
+            "right": "Primary Key & Foreign Key menjaga integritas"
+          },
+          {
+            "aspect": "Kontrol Akses Bersama",
+            "left": "Sulit diakses serentak tanpa bentrok berkas",
+            "right": "Mendukung akses multi-pengguna terkendali"
+          }
+        ]
+      },
+      "question": "Di sebuah kampus yang masih memakai berkas spreadsheet terpisah di tiap unit, perubahan alamat rumah seorang mahasiswa di Bagian Akademik ternyata tidak berubah di berkas Bagian Keuangan dan Perpustakaan sehingga tagihan terkirim ke alamat lama. Masalah pengelolaan data apa yang terjadi dan solusi DBMS yang paling tepat adalah...",
+      "options": [
+        "Kehilangan ketersediaan (*availability*); diatasi dengan memindahkan seluruh berkas spreadsheet ke hard disk berkapasitas lebih besar.",
+        "Redundansi dan inkonsistensi data; diatasi dengan sentralisasi tabel induk mahasiswa ber-*Primary Key* (NIM) pada DBMS relasional yang dirujuk melalui *Foreign Key* oleh modul lain.",
+        "Kerusakan format data tidak terstruktur; diatasi dengan mengganti protokol FTP menjadi HTTPS.",
+        "Redundansi data saja; diatasi dengan mengirim email pengingat manual ke semua unit setiap kali mahasiswa pindah alamat."
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Berkas masih bisa diakses (bukan masalah availability atau kapasitas disk), melainkan isi datanya saling bertentangan antar-unit."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Penyimpanan salinan data terpisah memicu redundansi dan inkonsistensi; DBMS relasional menyelesaikannya lewat satu tabel induk ber-Primary Key (NIM) yang direferensikan Foreign Key."
+        },
+        {
+          "status": "salah",
+          "reason": "Data alamat mahasiswa pada tabel spreadsheet adalah data terstruktur, dan protokol jaringan (FTP/HTTPS) tidak menyelesaikan duplikasi tabel."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Identifikasi redundansinya sudah tepat sebagian, tetapi solusi email manual tidak menghilangkan akar masalah struktural maupun risiko human error sehingga tidak menjamin integritas data."
+        }
+      ],
+      "key_takeaway": "Redundansi (duplikasi) memicu inkonsistensi; solusinya adalah DBMS relasional dengan satu tabel induk ber-Primary Key."
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 4",
+      "title": "Klasifikasi Keputusan (Terstruktur–Tidak Terstruktur) pada Piramida TPS–ESS",
+      "is_unreviewed_angle": true,
+      "context_summary": "Sistem informasi perusahaan selaras dengan tingkat manajemen dan sifat keputusan: TPS menangani transaksi rutin dan keputusan terstruktur operasional; MIS menyusun laporan berkala untuk pengendalian manajerial terstruktur; DSS membantu manajer menengah menyelesaikan keputusan semiterstruktur (sebagian terukur secara model matematis, sebagian butuh penilaian manusia lewat analisis what-if); sedangkan ESS/EIS mendukung direksi mengambil keputusan tidak terstruktur jangka panjang berbasis tren eksternal.",
+      "exact_formula_or_rule": "TPS (Operasional/Terstruktur) → MIS (Laporan Rutin/Terstruktur) → DSS (Analitis What-If/Semiterstruktur) → ESS (Eksekutif/Tidak Terstruktur).",
+      "visual": {
+        "type": "scale",
+        "caption": "Spektrum Sistem Perusahaan dari Operasi Rutin hingga Strategi Puncak",
+        "levels": [
+          {
+            "name": "TPS (Transaction Processing System)",
+            "rule": "Level Operasional — keputusan terstruktur & otomatis",
+            "example": "Kasir POS, pencatatan presensi, pemotongan stok otomatis"
+          },
+          {
+            "name": "MIS (Management Information System)",
+            "rule": "Level Menengah — laporan ringkas berkala dari data TPS",
+            "example": "Laporan penjualan bulanan per cabang & variasi anggaran"
+          },
+          {
+            "name": "DSS (Decision Support System)",
+            "rule": "Level Menengah/Analis — keputusan semiterstruktur (model & what-if)",
+            "example": "Simulasi alokasi anggaran iklan atau penentuan lokasi gudang"
+          },
+          {
+            "name": "ESS / EIS (Executive Support System)",
+            "rule": "Level Puncak — keputusan tidak terstruktur & tren pasar global",
+            "example": "Dasbor proyeksi ekspansi 5 tahun & indikator makroekonomi"
+          }
+        ]
+      },
+      "question": "Seorang Manajer Pemasaran harus membagi anggaran promosi Rp2 miliar ke lima kanal digital untuk kuartal depan. Data tingkat konversi historis tiap kanal tersedia lengkap, tetapi reaksi pesaing dan tren musiman tetap memerlukan simulasi skenario *what-if* beserta penilaian manajer. Jenis keputusan dan sistem informasi yang paling tepat adalah...",
+      "options": [
+        "Keputusan terstruktur menggunakan *Transaction Processing System* (TPS).",
+        "Keputusan tidak terstruktur menggunakan *Management Information System* (MIS).",
+        "Keputusan semiterstruktur menggunakan *Decision Support System* (DSS).",
+        "Keputusan semiterstruktur menggunakan *Executive Support System* (ESS)."
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Alokasi anggaran yang dipengaruhi reaksi pesaing tidak memiliki satu rumus baku otomatis seperti transaksi rutin pada TPS."
+        },
+        {
+          "status": "salah",
+          "reason": "MIS dirancang untuk laporan rutin berkala bagi keputusan terstruktur, bukan simulasi analitis untuk keputusan tidak terstruktur."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Perpaduan data historis kuantitatif dengan unsur ketidakpastian yang membutuhkan simulasi what-if serta pertimbangan manajer adalah ciri khas keputusan semiterstruktur yang dilayani DSS."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Klasifikasi keputusan semiterstruktur sudah tepat, tetapi sistem untuk analisis model what-if tingkat manajer menengah adalah DSS, bukan ESS yang berfokus pada ringkasan strategis jangka panjang direksi."
+        }
+      ],
+      "key_takeaway": "Ada data kuantitatif + butuh simulasi what-if & penilaian manajer = Keputusan Semiterstruktur → DSS."
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 5",
+      "title": "Matriks E-Commerce (B2B–C2B) dan Fenomena Disintermediasi",
+      "is_unreviewed_angle": false,
+      "context_summary": "Model transaksi e-commerce dipetakan berdasarkan pihak penjual dan pembeli: B2B (antarperusahaan), B2C (perusahaan ke konsumen akhir), C2C (antarkonsumen lewat marketplace), dan C2B (individu menawarkan produk/jasa ke perusahaan). Salah satu dampak strategis e-commerce adalah disintermediasi, yaitu pemangkasan jalur perantara (distributor/pengecer) sehingga produsen bertransaksi langsung dengan konsumen akhir (Direct-to-Consumer).",
+      "exact_formula_or_rule": "Disintermediasi = Produsen → Konsumen Akhir (memangkas distributor & ritel fisik) untuk menekan biaya dan menguasai data pelanggan langsung.",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks 2×2 Model Transaksi E-Commerce (Penjual × Pembeli)",
+        "row_labels": [
+          "Penjual: Bisnis (B)",
+          "Penjual: Konsumen (C)"
+        ],
+        "col_labels": [
+          "Pembeli: Bisnis (B)",
+          "Pembeli: Konsumen (C)"
+        ],
+        "cells": [
+          [
+            "B2B (Alibaba, pasokan bahan baku grosir)",
+            "B2C (Toko resmi daring, Amazon, D2C)"
+          ],
+          [
+            "C2B (Freelancer desain/riset ke perusahaan)",
+            "C2C (Jual-beli antarindividu via Tokopedia/eBay)"
+          ]
+        ]
+      },
+      "question": "Sebuah produsen sepatu lokal menghentikan penyaluran melalui distributor regional dan jaringan toko mal, lalu menjual seluruh produknya langsung ke pembeli melalui situs web dan aplikasi resminya sendiri. Fenomena transformasi saluran dan model e-commerce yang dijalankan produsen tersebut adalah...",
+      "options": [
+        "Disintermediasi pada model B2C (*Direct-to-Consumer*), karena produsen memangkas rantai perantara untuk menjual langsung ke konsumen akhir.",
+        "Disintermediasi pada model C2C, karena konsumen membeli langsung dari produsen tanpa lewat mal.",
+        "Model B2B, karena produsen mengelola rantai pasoknya sendiri secara digital.",
+        "Model C2B, karena pembeli akhir dapat langsung mengirim pesanan ke pabrik."
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! Menghilangkan distributor dan ritel fisik disebut disintermediasi, dan transaksi langsung dari pabrik (Bisnis) ke pembeli individu (Konsumen) adalah model B2C."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Konsep disintermediasi sudah benar, tetapi model transaksinya keliru: penjual adalah perusahaan manufaktur (B), bukan sesama konsumen individu (C2C)."
+        },
+        {
+          "status": "salah",
+          "reason": "B2B terjadi ketika perusahaan menjual ke perusahaan lain (misalnya pabrik kain ke pabrik sepatu), sedangkan di sini pembelinya adalah konsumen akhir."
+        },
+        {
+          "status": "salah",
+          "reason": "C2B berarti konsumen/individu menjadi pihak yang menjual jasa atau produk kepada perusahaan, bukan konsumen yang membeli barang dari pabrik."
+        }
+      ],
+      "key_takeaway": "Memangkas distributor/ritel agar produsen langsung menjual ke pembeli akhir = Disintermediasi pada model B2C."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 6",
+      "title": "Empat Strategi Konversi Sistem pada Fase Implementasi SDLC",
+      "is_unreviewed_angle": true,
+      "context_summary": "Saat beralih dari sistem lama ke sistem baru di fase Implementasi SDLC, organisasi memilih satu dari empat strategi konversi: Direct Cutover (mematikan sistem lama seketika — biaya terendah tetapi risiko paling tinggi), Parallel Running (menjalankan sistem lama dan baru bersamaan untuk verifikasi hasil — paling aman tetapi biaya operasional ganda), Pilot Study (uji terapkan di satu cabang percontohan dulu), dan Phased Approach (menerapkan bertahap per modul).",
+      "exact_formula_or_rule": "Risiko Terendah & Biaya Ganda = Parallel Running | Risiko Tertinggi & Cepat = Direct Cutover | 1 Lokasi Dulu = Pilot | Per Modul = Phased.",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan Strategi Konversi Direct Cutover vs Parallel Running",
+        "left_title": "Direct Cutover (Langsung)",
+        "right_title": "Parallel Running (Paralel)",
+        "rows": [
+          {
+            "aspect": "Cara Transisi",
+            "left": "Sistem lama dimatikan total pada tanggal peluncuran",
+            "right": "Sistem lama dan baru dijalankan bersamaan sementara waktu"
+          },
+          {
+            "aspect": "Risiko Kegagalan",
+            "left": "Sangat tinggi; tidak ada sistem cadangan siap pakai",
+            "right": "Sangat rendah; hasil sistem baru diverifikasi terhadap sistem lama"
+          },
+          {
+            "aspect": "Biaya & Beban Kerja",
+            "left": "Paling murah dan tidak ada input ganda",
+            "right": "Tinggi; memerlukan sumber daya dan pemrosesan ganda"
+          },
+          {
+            "aspect": "Kecocokan Sistem",
+            "left": "Aplikasi non-kritikal atau sistem lama sudah mati total",
+            "right": "Sistem kritikal (perbankan, penggajian, rekam medis)"
+          }
+        ]
+      },
+      "question": "Sebuah bank nasional mengganti sistem inti pencatatan saldo nasabah (*core banking*). Manajemen menegaskan tidak boleh ada toleransi kesalahan nominal saldo sedikit pun saat masa transisi, meskipun bank harus menanggung biaya pemrosesan ganda selama dua bulan untuk mencocokkan laporan harian sistem lama dan sistem baru. Strategi konversi implementasi yang paling sesuai adalah...",
+      "options": [
+        "*Direct Cutover*, agar seluruh cabang langsung memakai satu sumber saldo tunggal tanpa kebingungan.",
+        "*Pilot Study*, dengan langsung menerapkan di semua cabang sekaligus selama dua bulan.",
+        "*Phased Approach*, dengan mematikan seluruh sistem lama lalu menyalakan sistem baru satu per satu.",
+        "*Parallel Running*, karena sistem lama dan baru beroperasi beriringan guna memvalidasi akurasi sebelum sistem lama dipensiunkan."
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Direct Cutover justru memiliki risiko kegagalan tertinggi dan tidak memungkinkan pencocokan hasil dengan sistem lama karena sistem lama langsung dimatikan."
+        },
+        {
+          "status": "salah",
+          "reason": "Pilot Study hanya diterapkan pada satu atau sebagian kecil lokasi/cabang percontohan, bukan langsung di seluruh cabang secara paralel."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Phased Approach memang mengurangi risiko dengan penerapan bertahap per modul, tetapi di skenario ini kedua sistem dijalankan bersamaan penuh untuk membandingkan keluaran harian (ciri Parallel Running)."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Parallel Running meminimalkan risiko pada sistem kritikal seperti core banking dengan membandingkan keluaran sistem lama dan baru secara paralel meski menanggung biaya operasional ganda."
+        }
+      ],
+      "key_takeaway": "Sistem kritikal (nol toleransi error) dan siap biaya ganda → Parallel Running; uji di 1 cabang → Pilot; bertahap per modul → Phased."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 7",
+      "title": "Pengendalian Triple Constraint (Waktu, Biaya, Ruang Lingkup) dan WBS",
+      "is_unreviewed_angle": false,
+      "context_summary": "Dalam manajemen proyek TI, pekerjaan dipecah menjadi unit terukur lewat Work Breakdown Structure (WBS) dan dijadwalkan dengan perangkat bantu seperti Microsoft Project. Prinsip Triple Constraint menegaskan bahwa Waktu, Biaya, dan Ruang Lingkup/Kualitas saling mengunci: jika satu batasan berubah (misalnya tenggat Waktu mutlak tidak bisa mundur saat terjadi keterlambatan), manajer proyek wajib menyeimbangkannya dengan menyesuaikan Biaya atau Ruang Lingkup secara terkendali.",
+      "exact_formula_or_rule": "Triple Constraint: Waktu ↔ Biaya ↔ Ruang Lingkup (Kualitas). Waktu tetap + ada keterlambatan ⇒ tambah Biaya (crashing) ATAU kurangi Ruang Lingkup (descoping).",
+      "visual": {
+        "type": "flow",
+        "caption": "Alur Perencanaan hingga Penyeimbangan Triple Constraint Proyek TI",
+        "steps": [
+          {
+            "title": "1. Inisiasi & Lingkup",
+            "sub": "Menetapkan tujuan unik, batas waktu & anggaran awal"
+          },
+          {
+            "title": "2. WBS & Penjadwalan",
+            "sub": "Memecah proyek menjadi paket tugas & ketergantungan jadwal"
+          },
+          {
+            "title": "3. Pelaksanaan & Pantau",
+            "sub": "Melacak progres, deviasi anggaran & risiko berkala"
+          },
+          {
+            "title": "4. Penyeimbangan Kendala",
+            "sub": "Menyetujui crashing biaya atau descoping fitur agar kualitas terjaga"
+          }
+        ]
+      },
+      "question": "Proyek pengembangan portal akademik wajib diluncurkan tepat sebelum masa registrasi 4 minggu lagi (batasan Waktu mutlak) dan standar keamanan tidak boleh diturunkan. Namun, modul integrasi pembayaran mengalami keterlambatan 10 hari. Langkah pengendalian proyek yang paling sesuai dengan prinsip *Triple Constraint* adalah...",
+      "options": [
+        "Melewatkan tahap pengujian keamanan agar jadwal peluncuran tetap terpenuhi tanpa menambah biaya.",
+        "Menambah anggaran untuk memperkuat tim pengembang (*crashing*) atau menunda fitur analitik sekunder ke fase rilis berikutnya (*descoping* ruang lingkup secara resmi).",
+        "Membiarkan semua fitur berjalan apa adanya dan meminta tim bekerja tanpa mengubah anggaran, jadwal, maupun ruang lingkup.",
+        "Mengubah status kegiatan proyek menjadi operasional harian agar tidak terikat tenggat 4 minggu."
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Melewatkan uji keamanan secara langsung melanggar syarat kualitas proyek dan berisiko menimbulkan kegagalan fatal pasca-rilis."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Ketika Waktu dan Kualitas dikunci, keseimbangan Triple Constraint hanya dapat dijaga melalui penambahan Biaya (crashing) atau pengurangan Ruang Lingkup non-kritikal (descoping) atas persetujuan stakeholder."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Menjaga komitmen awal terlihat ideal, tetapi mengabaikan deviasi 10 hari tanpa penyesuaian sumber daya atau lingkup justru memperbesar risiko keterlambatan total dan kelelahan tim."
+        },
+        {
+          "status": "salah",
+          "reason": "Proyek bersifat sementara dengan hasil unik; melabelinya sebagai operasional rutin tidak menyelesaikan keterlambatan tenggat registrasi."
+        }
+      ],
+      "key_takeaway": "Dalam Triple Constraint, Anda tidak bisa mengunci Waktu, Biaya, dan Ruang Lingkup sekaligus saat terjadi hambatan—satu sisi wajib disesuaikan secara sadar."
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 8",
+      "title": "Tiga Kategori Faktor Autentikasi pada Multi-Factor Authentication (MFA)",
+      "is_unreviewed_angle": false,
+      "context_summary": "Autentikasi memverifikasi identitas pengguna sebelum memberi akses ke sistem informasi. Untuk menahan serangan pencurian kata sandi atau phishing, organisasi menerapkan Multi-Factor Authentication (MFA) yang mewajibkan minimal DUA kategori faktor autentikasi berbeda dari tiga jenis: Something You Know (kata sandi/PIN), Something You Have (token fisik/kode OTP perangkat), dan Something You Are (biometrik sidik jari/wajah).",
+      "exact_formula_or_rule": "Syarat Sah MFA: Minimal 2 faktor dari kategori BERBEDA di antara {Know (Pengetahuan), Have (Kepemilikan), Are (Biometrik)}.",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "3 Kategori Faktor Autentikasi dalam Keamanan Informasi",
+        "root": "Faktor Autentikasi (MFA)",
+        "branches": [
+          {
+            "name": "Something You Know",
+            "detail": "Sesuatu yang diketahui pengguna: kata sandi, PIN, pertanyaan keamanan"
+          },
+          {
+            "name": "Something You Have",
+            "detail": "Sesuatu yang dimiliki pengguna: kartu pintar, token fisik, aplikasi OTP ponsel"
+          },
+          {
+            "name": "Something You Are",
+            "detail": "Ciri melekat (biometrik): sidik jari, pemindai wajah, pola iris mata"
+          }
+        ]
+      },
+      "question": "Guna meningkatkan keamanan portal keuangan, administrator mengganti mekanisme login dari 'kata sandi saja' menjadi 'kata sandi + pertanyaan keamanan nama sekolah dasar'. Mengapa mekanisme baru tersebut **belum** tergolong *Multi-Factor Authentication* (MFA) yang sejati?",
+      "options": [
+        "Karena pertanyaan keamanan tidak menggunakan perangkat biometrik sidik jari.",
+        "Karena sistem seharusnya mewajibkan ketiga kategori faktor autentikasi sekaligus pada setiap login.",
+        "Karena kata sandi dan pertanyaan keamanan sama-sama berasal dari satu kategori faktor tunggal (*something you know*), bukan kombinasi minimal dua kategori faktor berbeda.",
+        "Karena autentikasi hanya berlaku untuk jaringan eksternal, sedangkan portal internal cukup memakai firewall."
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Biometrik memang dapat melengkapi MFA, tetapi bukan satu-satunya pilihan; menggabungkan kata sandi (know) dengan token OTP (have) juga sudah sah sebagai MFA."
+        },
+        {
+          "status": "salah",
+          "reason": "MFA cukup mensyaratkan minimal dua faktor dari kategori berbeda (2FA), tidak wajib selalu menggunakan ketiga kategori sekaligus."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Menggabungkan dua hal yang sama-sama diingat/diketahui (know + know) hanyalah verifikasi berlapis satu faktor, belum memenuhi syarat MFA yang memadukan kategori berbeda."
+        },
+        {
+          "status": "salah",
+          "reason": "Firewall menyaring lalu lintas jaringan, bukan memverifikasi identitas pengguna; portal internal tetap wajib menerapkan autentikasi kuat."
+        }
+      ],
+      "key_takeaway": "Password + pertanyaan keamanan = Know + Know (bukan MFA); MFA sejati wajib memadukan minimal 2 kategori berbeda (mis. Know + Have)."
+    },
+    {
+      "id": "md_9",
+      "bab": "Tambahan UAS",
+      "title": "Analisis Total Cost of Ownership (TCO) dalam Evaluasi RFP Paket Perangkat Lunak",
+      "is_unreviewed_angle": true,
+      "context_summary": "Saat mengevaluasi proposal vendor pada tahap RFP (Request for Proposal) pembelian paket perangkat lunak, keputusan tidak boleh terpaku pada harga lisensi awal yang tampak murah. Organisasi wajib menghitung Total Cost of Ownership (TCO) selama umur pakai sistem, yang mencakup biaya lisensi awal, kustomisasi, migrasi data, pelatihan, serta biaya pemeliharaan/langganan tahunan.",
+      "exact_formula_or_rule": "TCO (t tahun) = Biaya Lisensi Awal + Biaya Kustomisasi/Migrasi/Pelatihan + (t × Biaya Pemeliharaan & Dukungan Tahunan).",
+      "visual": {
+        "type": "flow",
+        "caption": "Alur Evaluasi Pengadaan Paket Perangkat Lunak Berbasis TCO",
+        "steps": [
+          {
+            "title": "1. Analisis Kebutuhan",
+            "sub": "Susun daftar fitur wajib & non-fungsional organisasi"
+          },
+          {
+            "title": "2. RFI (Penjaringan)",
+            "sub": "Kumpulkan profil umum kandidat vendor di pasar"
+          },
+          {
+            "title": "3. RFP & Hitung TCO",
+            "sub": "Bandingkan total biaya 3–5 tahun & risiko vendor lock-in"
+          },
+          {
+            "title": "4. Kontrak & SLA",
+            "sub": "Tetapkan jaminan layanan, dukungan, dan klausul migrasi data"
+          }
+        ]
+      },
+      "question": "Dalam evaluasi RFP sistem HRIS untuk masa pakai 5 tahun, Vendor P menawarkan harga lisensi awal Rp150 juta tetapi memerlukan biaya kustomisasi Rp200 juta serta pemeliharaan Rp60 juta/tahun. Vendor Q menawarkan lisensi awal Rp250 juta yang sudah memenuhi kebutuhan standar tanpa biaya kustomisasi dengan pemeliharaan Rp20 juta/tahun. Berdasarkan analisis **TCO 5 tahun**, pilihan yang paling rasional adalah...",
+      "options": [
+        "Memilih Vendor Q, karena TCO 5 tahunnya Rp350 juta jauh lebih rendah dibandingkan Vendor P sebesar Rp650 juta.",
+        "Memilih Vendor P, karena harga lisensi awalnya Rp100 juta lebih murah daripada Vendor Q.",
+        "Memilih Vendor Q, karena TCO 5 tahunnya Rp270 juta dibandingkan Vendor P sebesar Rp410 juta.",
+        "Keduanya setara karena biaya pemeliharaan tahunan tidak diperhitungkan dalam komponen TCO."
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! TCO Vendor Q = Rp250 jt + (5 × Rp20 jt) = Rp350 juta, sedangkan TCO Vendor P = Rp150 jt + Rp200 jt + (5 × Rp60 jt) = Rp650 juta. Vendor Q menghemat Rp300 juta."
+        },
+        {
+          "status": "salah",
+          "reason": "Hanya melihat harga lisensi awal adalah jebakan klasik pengadaan; biaya kustomisasi dan pemeliharaan tahunan Vendor P justru membengkakkan total biaya hampir dua kali lipat."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Keputusan memilih Vendor Q sudah benar, tetapi perhitungannya keliru karena hanya menjumlahkan 1 tahun biaya pemeliharaan (bukan dikalikan 5 tahun masa pakai)."
+        },
+        {
+          "status": "salah",
+          "reason": "Biaya pemeliharaan, dukungan, dan operasional tahunan justru merupakan komponen inti dalam perhitungan TCO jangka panjang."
+        }
+      ],
+      "key_takeaway": "Jangan tertipu harga lisensi murah di awal—selalu hitung TCO = Lisensi + Kustomisasi/Migrasi + (Tahun × Biaya Tahunan)."
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "Pengendali vs Prosesor Data & Batas Notifikasi 3×24 Jam dalam UU PDP",
+      "is_unreviewed_angle": false,
+      "context_summary": "UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) membedakan dua peran utama: Pengendali Data Pribadi (pihak yang menentukan tujuan dan mengendalikan pemrosesan data, mis. rumah sakit/e-commerce) serta Prosesor Data Pribadi (pihak ketiga yang memproses data semata-mata atas nama dan instruksi Pengendali, mis. penyedia cloud). Apabila terjadi kegagalan pelindungan data pribadi (kebocoran), Pengendali wajib menyampaikan pemberitahuan tertulis paling lambat 3 × 24 jam.",
+      "exact_formula_or_rule": "Pengendali = Penentu tujuan & kendali (wajib lapor kebocoran <= 3 × 24 jam) | Prosesor = Pemroses atas nama & instruksi Pengendali.",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbedaan Peran Pengendali Data vs Prosesor Data (UU PDP No. 27/2022)",
+        "left_title": "Pengendali Data Pribadi",
+        "right_title": "Prosesor Data Pribadi",
+        "rows": [
+          {
+            "aspect": "Kewenangan Tujuan",
+            "left": "Menentukan tujuan & kendali pemrosesan data",
+            "right": "Memproses data berdasarkan perintah tertulis Pengendali"
+          },
+          {
+            "aspect": "Contoh Pihak",
+            "left": "Rumah sakit, bank, kampus, perusahaan ritel",
+            "right": "Vendor cloud hosting, jasa payroll pihak ketiga"
+          },
+          {
+            "aspect": "Kewajiban saat Kebocoran",
+            "left": "Wajib notifikasi tertulis <= 3×24 jam ke Subjek Data & lembaga",
+            "right": "Wajib segera melapor & membantu Pengendali sesuai kontrak"
+          }
+        ]
+      },
+      "question": "Rumah Sakit Sehat menyimpan basis data rekam medis pasien di layanan infrastruktur cloud milik PT AwanNusantara yang hanya mengelola penyimpanan berdasarkan kontrak dan instruksi rumah sakit. Jika terjadi kebocoran rekam medis akibat celah aplikasi milik rumah sakit, status hukum kedua pihak dan batas waktu notifikasi tertulis menurut UU PDP No. 27/2022 adalah...",
+      "options": [
+        "PT AwanNusantara adalah Pengendali Data, RS Sehat adalah Prosesor Data, dengan batas notifikasi 7 × 24 jam.",
+        "RS Sehat dan PT AwanNusantara sama-sama berstatus Subjek Data sehingga tidak ada kewajiban notifikasi tertulis.",
+        "RS Sehat adalah Pengendali Data Pribadi, PT AwanNusantara adalah Prosesor Data Pribadi, dan RS Sehat wajib memberi notifikasi tertulis paling lambat 3 × 24 jam.",
+        "RS Sehat adalah Pengendali Data Pribadi, PT AwanNusantara adalah Prosesor Data Pribadi, dengan batas notifikasi 30 hari kalender."
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Peran keduanya terbalik (RS Sehat yang menentukan tujuan pemrosesan rekam medis pasien) dan batas waktu notifikasi menurut UU PDP bukan 7 × 24 jam."
+        },
+        {
+          "status": "salah",
+          "reason": "Subjek Data Pribadi adalah orang perseorangan (pasien) yang datanya melekat padanya, bukan rumah sakit atau vendor cloud."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! RS Sehat berperan sebagai Pengendali Data Pribadi, PT AwanNusantara sebagai Prosesor Data Pribadi, dan UU PDP Pasal 46 mewajibkan pemberitahuan tertulis maksimal 3 × 24 jam."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Pemetaan peran Pengendali dan Prosesor sudah tepat, tetapi tenggat 30 hari kalender keliru karena UU PDP menetapkan batas tegas maksimal 3 × 24 jam sejak diketahui adanya kegagalan pelindungan data."
+        }
+      ],
+      "key_takeaway": "Penentu tujuan = Pengendali Data; pelaksana kontrak/cloud = Prosesor Data; batas lapor kebocoran UU PDP = 3 × 24 jam."
+    }
   ]
 }

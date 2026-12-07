@@ -3254,5 +3254,589 @@
       "explanation": "Substitusi $b_0 - a_0 = 5 - 1 = 4$ dan $\\varepsilon = 0{,}01$: $\\frac{4}{2^{n+1}} \\le 0{,}01 \\iff 2^{n+1} \\ge 400$. Karena $2^8 = 256 < 400$ dan $2^9 = 512 \\ge 400$, haruslah $n + 1 \\ge 9 \\implies n \\ge 8$. Jadi nilai terkecil adalah $n = 8$.",
       "remedial_section": "Tambahan UAS — Analisis Galat Metode Bagi Dua"
     }
+  ],
+  "visual_overview": {
+    "headline": "Alur Kalkulus Diferensial: Himpunan & Fungsi → Limit → Turunan → Optimasi & Bentuk Tak Tentu",
+    "visual": {
+      "type": "flow",
+      "caption": "Peta keterhubungan materi STMA4111 dari sistem bilangan real hingga reduksi limit tak tentu L'Hospital",
+      "steps": [
+        {
+          "title": "1. Bilangan & Fungsi (Sesi 1–2b)",
+          "sub": "Pertidaksamaan, domain komposisi, invers, siklometri & hiperbolik"
+        },
+        {
+          "title": "2. Limit & Kontinu (Sesi 3)",
+          "sub": "Limit kiri-kanan, tak hingga √x²=|x|, ε-δ & kekontinuan"
+        },
+        {
+          "title": "3. Teknik Turunan (Sesi 4–5)",
+          "sub": "Definisi, hasil bagi, aturan rantai, implisit, parametrik & Taylor"
+        },
+        {
+          "title": "4. Aplikasi Grafik (Sesi 6–7)",
+          "sub": "Ekstrem, kecekungan, titik belok, asimtot & Newton-Raphson"
+        },
+        {
+          "title": "5. MVT & Tak Tentu (Sesi 8 & UAS)",
+          "sub": "Rolle, MVT, L'Hospital & reduksi 0·∞, ∞−∞, 1^∞, 0⁰"
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Pertidaksamaan Rasional: Dilarang Kali Silang Variabel & Syarat Penyebut $\\neq 0$",
+      "is_unreviewed_angle": true,
+      "context_summary": "Saat menyelesaikan pertidaksamaan pecahan dengan variabel di penyebut, JANGAN pernah mengalikan silang penyebutnya karena tanda penyebut (positif/negatif) belum diketahui. Pindahkan semua suku ke satu ruas agar ruas kanan nol, samakan penyebut, lalu buat garis bilangan uji tanda dengan syarat mutlak bahwa pembuat nol penyebut selalu berlubang (selang terbuka).",
+      "exact_formula_or_rule": "$\\frac{P(x)}{Q(x)} \\le c \\iff \\frac{P(x) - c\\,Q(x)}{Q(x)} \\le 0$ dengan syarat mutlak $Q(x) \\neq 0$",
+      "visual": {
+        "type": "flow",
+        "caption": "Empat langkah anti-jebakan menyelesaikan pertidaksamaan rasional",
+        "steps": [
+          {
+            "title": "Pindah Ruas",
+            "sub": "Nolkan ruas kanan (jangan kali silang!)"
+          },
+          {
+            "title": "Samakan Penyebut",
+            "sub": "Gabung menjadi satu pecahan P(x)/Q(x)"
+          },
+          {
+            "title": "Titik Kritis",
+            "sub": "Pembilang = 0 (isi jika ≤/≥); Penyebut = 0 (SELALU kosong)"
+          },
+          {
+            "title": "Uji Tanda",
+            "sub": "Cek tanda tiap interval pada garis bilangan"
+          }
+        ]
+      },
+      "question": "Himpunan penyelesaian dari pertidaksamaan rasional $\\frac{2x - 1}{x - 3} \\le 1$ dalam notasi selang adalah...",
+      "options": [
+        "$(-\\infty, -2]$",
+        "$[-2, 3]$",
+        "$[-2, 3)$",
+        "$(-2, 3)$"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Kesalahan fatal akibat mengalikan silang $(x - 3)$ secara langsung menjadi $2x - 1 \\le x - 3 \\implies x \\le -2$ tanpa memperhatikan bahwa $(x - 3)$ bernilai negatif untuk $x < 3$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Penyederhanaan menjadi $\\frac{x + 2}{x - 3} \\le 0$ dan pemilihan selang antara $-2$ dan $3$ sudah tepat, tetapi $x = 3$ WAJIB dikeluarkan (tanda kurung biasa) karena membuat penyebut bernilai nol."
+        },
+        {
+          "status": "benar",
+          "reason": "Pindah ruas menghasilkan $\\frac{(2x - 1) - (x - 3)}{x - 3} = \\frac{x + 2}{x - 3} \\le 0$; uji tanda di $x = 0$ memberi $-2/3 < 0$, $x = -2$ memenuhi ($=0$), dan $x = 3$ dilarang, sehingga penyelesaiannya $[-2, 3)$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Pembuangan $x = 3$ sudah tepat, tetapi $x = -2$ seharusnya ikut termasuk karena tanda pertidaksamaan adalah $\\le 0$ dan di $x = -2$ nilai pecahan tepat $0$."
+        }
+      ],
+      "key_takeaway": "Pada pertidaksamaan pecahan: nolkan ruas kanan, jangan kali silang variabel, dan pembuat nol penyebut selalu berselang buka."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 2a",
+      "title": "Jebakan Domain Fungsi Komposisi $(f \\circ g)(x)$ Setelah Disederhanakan",
+      "is_unreviewed_angle": true,
+      "context_summary": "Daerah asal komposisi $(f \\circ g)(x) = f(g(x))$ TIDAK boleh dibaca hanya dari bentuk aljabar akhir setelah akar dan kuadrat saling menghilangkan. Menurut definisi eksak, $x$ wajib terlebih dahulu berada di domain fungsi dalam $D_g$, barulah keluarannya $g(x)$ harus masuk ke domain fungsi luar $D_f$.",
+      "exact_formula_or_rule": "$D_{f \\circ g} = \\{x \\in D_g \\mid g(x) \\in D_f\\}$ (cek $D_g$ SEBELUM menyederhanakan aljabar!)",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbedaan fatal membaca domain dari bentuk aljabar akhir vs definisi komposisi",
+        "left_title": "Cara Salah (Lihat Hasil Akhir)",
+        "right_title": "Cara Eksak (Definisi D_{f∘g})",
+        "rows": [
+          {
+            "aspect": "Bentuk Aljabar",
+            "left": "(√(x−3))² − 4 = x − 7",
+            "right": "Rumus akhir sama: x − 7"
+          },
+          {
+            "aspect": "Syarat Fungsi Dalam",
+            "left": "Diabaikan setelah akar hilang",
+            "right": "x ∈ D_g menuntut x − 3 ≥ 0 → x ≥ 3"
+          },
+          {
+            "aspect": "Kesimpulan Domain",
+            "left": "Salah: seluruh ℝ",
+            "right": "Benar: D_{f∘g} = [3, ∞)"
+          }
+        ]
+      },
+      "question": "Seorang mahasiswa menyederhanakan komposisi dari $f(x) = x^2 - 4$ dan $g(x) = \\sqrt{x - 3}$ menjadi $(f \\circ g)(x) = x - 7$, lalu menyimpulkan daerah asalnya seluruh bilangan real $\\mathbb{R}$. Evaluasi yang PALING TEPAT terhadap hasil tersebut adalah...",
+      "options": [
+        "Rumus aljabar akhir $(f \\circ g)(x) = x - 7$ benar, dan daerah asalnya memang $\\mathbb{R}$ karena bentuk akhirnya berupa fungsi linear.",
+        "Rumus aljabar akhir salah karena seharusnya $(f \\circ g)(x) = \\sqrt{x^2 - 7}$ dengan daerah asal $[\\sqrt{7}, \\infty)$.",
+        "Rumus aljabar akhir $(f \\circ g)(x) = x - 7$ benar, tetapi daerah asalnya harus dibatasi $D_{f \\circ g} = (3, \\infty)$ karena akar tidak boleh bernilai nol.",
+        "Rumus aljabar akhir $(f \\circ g)(x) = x - 7$ benar, tetapi daerah asal eksaknya tetap $D_{f \\circ g} = [3, \\infty)$ sesuai pembatasan domain fungsi dalam $g(x)$."
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Rumus aljabar akhir $x - 7$ sudah benar, tetapi menyimpulkan domainnya $\\mathbb{R}$ keliru karena mengabaikan syarat $x \\in D_g$ ($x - 3 \\ge 0$)."
+        },
+        {
+          "status": "salah",
+          "reason": "Tertukar urutan komposisi menjadi $(g \\circ f)(x) = g(f(x)) = \\sqrt{x^2 - 7}$, dan itu pun melupakan cabang negatif $x \\le -\\sqrt{7}$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Rumus $x - 7$ dan kewajiban membatasi domain sudah tepat, tetapi $x = 3$ tetap sah dimasukkan ke $\\sqrt{3 - 3} = 0$, sehingga selangnya harus tertutup $[3, \\infty)$."
+        },
+        {
+          "status": "benar",
+          "reason": "$(f \\circ g)(x) = (\\sqrt{x - 3})^2 - 4 = x - 7$; karena setiap $x$ wajib melalui $g(x) = \\sqrt{x - 3}$ terlebih dahulu, maka $x - 3 \\ge 0 \\iff x \\ge 3$, sehingga $D_{f \\circ g} = [3, \\infty)$."
+        }
+      ],
+      "key_takeaway": "Domain $(f \\circ g)(x)$ selalu mewarisi pembatasan domain fungsi dalam $g(x)$, meskipun bentuk akarnya lenyap saat dikuadratkan."
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 2b",
+      "title": "Jelajah Utama (*Principal Range*) Fungsi Siklometri ($\\sin^{-1}, \\cos^{-1}, \\tan^{-1}$)",
+      "is_unreviewed_angle": false,
+      "context_summary": "Agar fungsi trigonometri memiliki invers tunggal, daerah hasilnya dibatasi pada jelajah utama (*principal range*). $\\sin^{-1} x$ dan $\\tan^{-1} x$ mengambil sudut negatif pada Kuadran IV (yakni $[-\\pi/2, \\pi/2]$ dan $(-\\pi/2, \\pi/2)$), sedangkan $\\cos^{-1} x$ mengambil sudut tumpul pada Kuadran II dalam rentang $[0, \\pi]$.",
+      "exact_formula_or_rule": "$\\sin^{-1} x \\in \\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$, $\\; \\cos^{-1} x \\in [0, \\pi]$, $\\; \\tan^{-1} x \\in \\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)$",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "Peta jelajah utama (principal range) tiga fungsi siklometri kunci untuk input bernilai negatif",
+        "root": "Jelajah Utama Siklometri",
+        "branches": [
+          {
+            "name": "arcsin (sin⁻¹ x)",
+            "detail": "Domain [−1, 1] → Range [−π/2, π/2] (negatif di Kuadran IV)"
+          },
+          {
+            "name": "arccos (cos⁻¹ x)",
+            "detail": "Domain [−1, 1] → Range [0, π] (negatif di Kuadran II!)"
+          },
+          {
+            "name": "arctan (tan⁻¹ x)",
+            "detail": "Domain ℝ → Range (−π/2, π/2) (negatif di Kuadran IV)"
+          }
+        ]
+      },
+      "question": "Dalam perhitungan sudut invers trigonometri, berapa hasil penjumlahan $\\theta = \\cos^{-1}\\!\\left(-\\frac{\\sqrt{3}}{2}\\right) + \\tan^{-1}(-1)$ apabila kedua suku dievaluasi tepat pada selang hasil utamanya?",
+      "options": [
+        "$\\frac{7\\pi}{12}$",
+        "$\\frac{19\\pi}{12}$",
+        "$-\\frac{5\\pi}{12}$",
+        "$\\frac{13\\pi}{12}$"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Karena $\\cos^{-1}$ berjelajah $[0, \\pi]$, maka $\\cos^{-1}(-\\sqrt{3}/2) = \\frac{5\\pi}{6}$; karena $\\tan^{-1}$ berjelajah $(-\\pi/2, \\pi/2)$, maka $\\tan^{-1}(-1) = -\\frac{\\pi}{4}$; jumlahnya $\\frac{5\\pi}{6} - \\frac{\\pi}{4} = \\frac{7\\pi}{12}$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Nilai $\\cos^{-1}(-\\sqrt{3}/2) = 5\\pi/6$ sudah tepat, tetapi keliru memilih $\\tan^{-1}(-1) = 3\\pi/4$ (di luar jelajah utama $(-\\pi/2, \\pi/2)$)."
+        },
+        {
+          "status": "salah",
+          "reason": "Keliru menuliskan $\\cos^{-1}(-\\sqrt{3}/2) = -\\pi/6$ (di luar $[0, \\pi]$), sehingga menghasilkan $-\\pi/6 - \\pi/4 = -5\\pi/12$."
+        },
+        {
+          "status": "salah",
+          "reason": "Menjumlahkan $5\\pi/6 + \\pi/4 = 13\\pi/12$ akibat mengabaikan tanda negatif pada $\\tan^{-1}(-1)$."
+        }
+      ],
+      "key_takeaway": "Untuk argumen negatif: $\\sin^{-1}$ dan $\\tan^{-1}$ menghasilkan sudut NEGATIF (Kuadran IV), sedangkan $\\cos^{-1}$ menghasilkan sudut TUMPUL (Kuadran II)."
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 3",
+      "title": "Jebakan Limit $x \\to -\\infty$ dengan Akar Genap: $\\sqrt{x^2} = |x| = -x$",
+      "is_unreviewed_angle": true,
+      "context_summary": "Akar kuadrat $\\sqrt{x^2}$ selalu bernilai non-negatif, yakni $|x|$, BUKAN langsung $x$. Ketika $x \\to +\\infty$ memang $|x| = x$, tetapi ketika $x \\to -\\infty$ ($x < 0$) berlaku $\\sqrt{x^2} = -x > 0$. Melupakan tanda minus saat menarik keluar $x$ dari bawah akar genap adalah jebakan nomor satu pada soal limit tak hingga UAS.",
+      "exact_formula_or_rule": "Untuk $x < 0$ ($x \\to -\\infty$): $\\sqrt{ax^2 + bx} = |x|\\sqrt{a + \\frac{b}{x}} = -x\\sqrt{a + \\frac{b}{x}}$",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan tanda saat mengeluarkan x dari akar kuadrat untuk x → +∞ vs x → −∞",
+        "left_title": "Saat x → +∞ (x > 0)",
+        "right_title": "Saat x → −∞ (x < 0)",
+        "rows": [
+          {
+            "aspect": "Nilai √(x²)",
+            "left": "|x| = +x (positif)",
+            "right": "|x| = −x (positif, karena x negatif!)"
+          },
+          {
+            "aspect": "Faktorisasi √(4x²+5x)",
+            "left": "+x √(4 + 5/x)",
+            "right": "−x √(4 + 5/x)"
+          },
+          {
+            "aspect": "Hasil bagi oleh x",
+            "left": "+√(4 + 5/x) → +2",
+            "right": "−√(4 + 5/x) → −2"
+          }
+        ]
+      },
+      "question": "Nilai eksak dari $\\lim_{x \\to -\\infty} \\frac{\\sqrt{4x^2 + 5x} - x}{2x - 1}$ adalah...",
+      "options": [
+        "$\\frac{1}{2}$",
+        "$-\\frac{3}{2}$",
+        "$-\\frac{1}{2}$",
+        "$\\frac{3}{2}$"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Strategi membagi pembilang dan penyebut dengan $x$ sudah tepat, tetapi lupa bahwa untuk $x < 0$ berlaku $\\sqrt{4x^2 + 5x} = -x\\sqrt{4 + 5/x}$, bukan $+x\\sqrt{4 + 5/x}$."
+        },
+        {
+          "status": "benar",
+          "reason": "Untuk $x < 0$, $\\frac{-x\\sqrt{4+5/x} - x}{2x - 1} = \\frac{-\\sqrt{4+5/x} - 1}{2 - 1/x} \\to \\frac{-2 - 1}{2} = -\\frac{3}{2}$."
+        },
+        {
+          "status": "salah",
+          "reason": "Tanda suku $-x$ ikut dibalik menjadi $+1$ sehingga menghasilkan $(-2 + 1)/2 = -1/2$."
+        },
+        {
+          "status": "salah",
+          "reason": "Menghasilkan $+3/2$ karena lupa bahwa penyebut $2x - 1$ bernilai negatif sementara pembilang $\\sqrt{4x^2+5x} - x$ bernilai positif saat $x \\to -\\infty$."
+        }
+      ],
+      "key_takeaway": "Setiap kali melihat $x \\to -\\infty$ bertemu akar pangkat genap, langsung ganti $\\sqrt{x^2}$ menjadi $-x$ dan cek tanda akhir pembilang/penyebut!"
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 4",
+      "title": "Aturan Hasil Bagi $(u/v)'$ & Persamaan Garis Singgung vs Garis Normal",
+      "is_unreviewed_angle": false,
+      "context_summary": "Turunan fungsi $f'(x_0)$ menyatakan gradien garis singgung $m_s$ di titik $(x_0, y_0)$, dengan persamaan garis singgung $y - y_0 = m_s(x - x_0)$ dan gradien garis normal $m_n = -1/m_s$. Pada fungsi rasional $u/v$, perhatikan urutan pengurangan pada aturan hasil bagi: $u'v - uv'$ (turunan pembilang dulu), lalu dibagi $v^2$.",
+      "exact_formula_or_rule": "$\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$; Garis singgung di $(x_0, y_0)$: $y - y_0 = f'(x_0)(x - x_0)$",
+      "visual": {
+        "type": "curve",
+        "caption": "Gradien garis singgung di titik (2, 4) tepat sama dengan nilai turunan pertama f'(2)",
+        "variant": "tangent",
+        "markers": [
+          "Titik singgung (2, 4)",
+          "Gradien singgung m = f'(2) = −3",
+          "Garis normal tegak lurus (m_n = 1/3)"
+        ]
+      },
+      "question": "Diketahui kurva $f(x) = \\frac{x + 2}{x - 1}$ untuk $x \\neq 1$. Persamaan **garis singgung** pada kurva tersebut di titik $(2, 4)$ adalah...",
+      "options": [
+        "$y = 3x - 2$",
+        "$y = -3x + 10$",
+        "$y = \\frac{1}{3}x + \\frac{10}{3}$",
+        "$y = -3x + 4$"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Substitusi titik $(2, 4)$ sudah benar, tetapi tanda pembilang aturan hasil bagi terbalik ($uv' - u'v$ alih-alih $u'v - uv'$) sehingga memperoleh $m = +3$."
+        },
+        {
+          "status": "benar",
+          "reason": "$f'(x) = \\frac{1(x-1) - (x+2)(1)}{(x-1)^2} = \\frac{-3}{(x-1)^2}$, maka $m = f'(2) = -3$; persamaan garis singgungnya $y - 4 = -3(x - 2) \\iff y = -3x + 10$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Menghitung gradien singgung $m = -3$ dengan benar, namun persamaan yang ditulis adalah **garis normal** ($m_n = 1/3$), bukan garis singgung yang diminta soal."
+        },
+        {
+          "status": "salah",
+          "reason": "Gradien $m = -3$ benar, tetapi keliru memakai ordinat $y_0 = 4$ langsung sebagai intersep $c$ tanpa menghitung $y - 4 = -3(x - 2)$."
+        }
+      ],
+      "key_takeaway": "Aturan hasil bagi selalu dimulai dengan turunan PEMBILANG ($u'v - uv'$), dan bedakan permintaan soal antara garis singgung ($m$) vs normal ($-1/m$)."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 5",
+      "title": "Jebakan Turunan Kedua Parametrik $\\frac{d^2y}{dx^2}$ (Bukan $\\frac{y''(t)}{x''(t)}$!)",
+      "is_unreviewed_angle": true,
+      "context_summary": "Untuk kurva parametrik $(x(t), y(t))$, turunan pertama memang sederhana yaitu $\\frac{dy}{dx} = \\frac{y'(t)}{x'(t)}$. Namun untuk turunan kedua $\\frac{d^2y}{dx^2}$, JANGAN menghitung $\\frac{y''(t)}{x''(t)}$ dan JANGAN berhenti setelah menurunkan $\\frac{dy}{dx}$ terhadap $t$ — Anda WAJIB membaginya sekali lagi dengan $x'(t)$ sesuai aturan rantai.",
+      "exact_formula_or_rule": "$\\frac{dy}{dx} = \\frac{y'(t)}{x'(t)}$, $\\; \\frac{d^2y}{dx^2} = \\frac{\\frac{d}{dt}\\left(\\frac{dy}{dx}\\right)}{x'(t)}$ (BUKAN $\\frac{y''(t)}{x''(t)}$!)",
+      "visual": {
+        "type": "flow",
+        "caption": "Alur 4 langkah wajib menghitung turunan kedua parametrik tanpa terjebak rumus keliru",
+        "steps": [
+          {
+            "title": "Hitung x'(t) & y'(t)",
+            "sub": "Turunkan masing-masing terhadap parameter t"
+          },
+          {
+            "title": "Susun dy/dx",
+            "sub": "Sederhanakan y'(t) / x'(t) dalam variabel t"
+          },
+          {
+            "title": "Turunkan lagi thd t",
+            "sub": "Hitung d/dt (dy/dx) secara eksak"
+          },
+          {
+            "title": "Bagi dengan x'(t)",
+            "sub": "Langkah wajib: bagi hasil langkah 3 oleh x'(t)"
+          }
+        ]
+      },
+      "question": "Lintasan sebuah partikel mengikuti persamaan parametrik $x(t) = t^2 + 4$ dan $y(t) = t^4 - 2t$ pada $t > 0$. Berapakah laju kelengkungan $\\frac{d^2y}{dx^2}$ tepat ketika $t = 1$?",
+      "options": [
+        "$1$",
+        "$5$",
+        "$\\frac{5}{2}$",
+        "$6$"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Nilai $1$ hanyalah nilai turunan pertama $\\frac{dy}{dx}\\big|_{t=1} = 2(1)^2 - 1^{-1} = 1$, bukan turunan kedua."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Penyederhanaan $\\frac{dy}{dx} = 2t^2 - t^{-1}$ dan turunannya terhadap $t$ ($4t + t^{-2} = 5$ di $t=1$) sudah benar, tetapi lupa langkah terakhir membagi dengan $x'(1) = 2$."
+        },
+        {
+          "status": "benar",
+          "reason": "$x'(t) = 2t$, $y'(t) = 4t^3 - 2 \\implies \\frac{dy}{dx} = 2t^2 - t^{-1}$; lalu $\\frac{d}{dt}(dy/dx) = 4t + t^{-2}$ bernilai $5$ di $t=1$, sehingga $\\frac{d^2y}{dx^2}\\big|_{t=1} = \\frac{5}{x'(1)} = \\frac{5}{2}$."
+        },
+        {
+          "status": "salah",
+          "reason": "Nilai $6 = 12/2$ berasal dari rumus keliru $y''(1)/x''(1)$, yang melanggar aturan rantai pada fungsi parametrik."
+        }
+      ],
+      "key_takeaway": "Setiap menaikkan orde turunan parametrik terhadap $x$, turunkan hasil sebelumnya terhadap $t$ lalu WAJIB bagi lagi dengan $x'(t)$."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 6",
+      "title": "Saat Uji Turunan Kedua Gagal ($f''(c) = 0$): Ekstrem Lokal vs Titik Belok",
+      "is_unreviewed_angle": true,
+      "context_summary": "Dua jebakan terbesar di Sesi 6 adalah mengira $f''(c) = 0$ otomatis menandakan titik belok, serta mengira $f''(c) = 0$ berarti tidak ada nilai ekstrem. Faktanya, saat $f'(c) = 0$ dan $f''(c) = 0$, Uji Turunan Kedua tidak konklusif (gagal) — kita wajib memeriksa perubahan tanda $f'(x)$ (untuk ekstrem) dan perubahan tanda $f''(x)$ (untuk titik belok).",
+      "exact_formula_or_rule": "$f''(c) = 0$ $\\implies$ Uji Turunan Kedua **tak konklusif**; cek tanda $f'(x)$ (ekstrem) & tanda $f''(x)$ (titik belok)",
+      "visual": {
+        "type": "matrix",
+        "caption": "Klasifikasi titik stasioner f'(c) = 0 berdasarkan perilaku tanda f'(x) dan f''(x) di sekitar c",
+        "row_labels": [
+          "Tanda f'(x) berubah di c",
+          "Tanda f'(x) TIDAK berubah di c"
+        ],
+        "col_labels": [
+          "Tanda f''(x) tetap di c",
+          "Tanda f''(x) berubah di c"
+        ],
+        "cells": [
+          [
+            "Ekstrem lokal (Bukan titik belok), mis. (x−2)⁴",
+            "Tidak mungkin terjadi pada polinomial halus"
+          ],
+          [
+            "Bukan ekstrem & bukan belok (jarang)",
+            "Bukan ekstrem, TETAPI Titik Belok, mis. (x−2)³"
+          ]
+        ]
+      },
+      "question": "Diberikan fungsi $f(x) = (x - 2)^4 + 5$. Di titik $x = 2$ diketahui $f'(2) = 0$ dan $f''(2) = 0$. Klasifikasi yang PALING TEPAT untuk titik $(2, 5)$ adalah...",
+      "options": [
+        "Uji turunan kedua tidak konklusif, namun dari Uji Turunan Pertama $(2, 5)$ adalah titik minimum (lokal sekaligus mutlak) dan BUKAN titik belok.",
+        "Titik $(2, 5)$ adalah titik belok sejati karena memenuhi $f''(2) = 0$.",
+        "Uji turunan kedua tidak konklusif sehingga titik $(2, 5)$ dipastikan bukan titik ekstrem melainkan titik belok datar.",
+        "Titik $(2, 5)$ adalah titik maksimum lokal karena grafik cekung ke bawah di sekitar $x = 2$."
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "$f'(x) = 4(x - 2)^3$ berubah tanda dari negatif ($x < 2$) ke positif ($x > 2$) sehingga $(2, 5)$ adalah minimum; sementara $f''(x) = 12(x - 2)^2 \\ge 0$ selalu cekung ke atas di kiri maupun kanan $2$ sehingga bukan titik belok."
+        },
+        {
+          "status": "salah",
+          "reason": "Syarat titik belok adalah berubahnya tanda $f''(x)$, bukan sekadar $f''(2) = 0$; di sini $f''(x) = 12(x-2)^2 \\ge 0$ tidak pernah berubah tanda."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Benar bahwa uji turunan kedua tidak konklusif, tetapi keliru menyimpulkan tidak ada ekstrem dan menyebutnya titik belok tanpa menguji perubahan tanda $f'(x)$."
+        },
+        {
+          "status": "salah",
+          "reason": "$f''(x) = 12(x - 2)^2 > 0$ untuk $x \\neq 2$ menandakan kurva cekung ke atas, sehingga ekstremnya adalah minimum, bukan maksimum."
+        }
+      ],
+      "key_takeaway": "$f''(c) = 0$ hanyalah 'kandidat' titik belok — wajib cek perubahan tanda $f'(x)$ dan $f''(x)$ di kiri–kanan $c$."
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 7",
+      "title": "Membedakan Lubang Diskontinuitas (*Hole*) vs Asimtot Tegak & Asimtot Datar",
+      "is_unreviewed_angle": false,
+      "context_summary": "Pada fungsi rasional $P(x)/Q(x)$, tidak semua pembuat nol penyebut menjadi asimtot tegak! Selalu faktorkan pembilang dan penyebut terlebih dahulu: faktor yang tercoret menghasilkan **lubang (*removable discontinuity*)**, sedangkan pembuat nol penyebut yang tersisa menjadi asimtot tegak. Asimtot datar diperoleh dari rasio koefisien pangkat tertinggi saat derajat pembilang dan penyebut sama.",
+      "exact_formula_or_rule": "Sederhanakan $f(x) = \\frac{P(x)}{Q(x)}$ dulu: faktor tercoret $\\to$ **lubang**; penyebut sisa $= 0 \\to$ **asimtot tegak**",
+      "visual": {
+        "type": "compare",
+        "caption": "Cara membedakan lubang diskontinuitas vs asimtot tegak pada fungsi rasional",
+        "left_title": "Lubang (Removable Discontinuity)",
+        "right_title": "Asimtot Tegak (x = c)",
+        "rows": [
+          {
+            "aspect": "Kondisi Faktor",
+            "left": "(x − c) ada di pembilang DAN penyebut",
+            "right": "(x − c) hanya tersisa di penyebut"
+          },
+          {
+            "aspect": "Nilai Limit x → c",
+            "left": "Berhingga (berupa titik kosong)",
+            "right": "Menuju +∞ atau −∞"
+          },
+          {
+            "aspect": "Contoh di Soal",
+            "left": "x = 2 (faktor x − 2 tercoret)",
+            "right": "x = −2 (penyebut x + 2 tersisa)"
+          }
+        ]
+      },
+      "question": "Seluruh persamaan **asimtot tegak** dan **asimtot datar** dari fungsi rasional $f(x) = \\frac{2x^2 - 2x - 4}{x^2 - 4}$ berturut-turut adalah...",
+      "options": [
+        "Asimtot tegak $x = -2$ dan $x = 2$; asimtot datar $y = 2$.",
+        "Asimtot tegak $x = -2$ saja; asimtot datar $y = 1$.",
+        "Asimtot tegak $x = 2$ saja; asimtot datar $y = 2$.",
+        "Asimtot tegak $x = -2$ saja (karena $x = 2$ adalah lubang); asimtot datar $y = 2$."
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Asimtot datar $y = 2$ dan asimtot tegak $x = -2$ sudah benar, tetapi memasukkan $x = 2$ sebagai asimtot tegak keliru karena faktor $(x - 2)$ habis dibagi pembilang."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Asimtot tegak tunggal $x = -2$ sudah benar, tetapi rasio koefisien $x^2$ adalah $2/1 = 2$, bukan $1$."
+        },
+        {
+          "status": "salah",
+          "reason": "Terbalik: $x = 2$ adalah faktor yang tercoret (lubang), bukan asimtot tegak."
+        },
+        {
+          "status": "benar",
+          "reason": "$f(x) = \\frac{2(x - 2)(x + 1)}{(x - 2)(x + 2)} = \\frac{2(x + 1)}{x + 2}$ ($x \\neq 2$), sehingga $x = 2$ hanyalah lubang (limitnya $3/2$), asimtot tegak tunggal $x = -2$, dan asimtot datar $y = \\lim_{x \\to \\pm\\infty} f(x) = 2$."
+        }
+      ],
+      "key_takeaway": "Wajib faktorkan pembilang dan penyebut sebelum menyebut asimtot tegak — faktor kembar yang tercoret hanyalah lubang!"
+    },
+    {
+      "id": "md_9",
+      "bab": "Sesi 8",
+      "title": "Teorema Nilai Rata-Rata (MVT): Menyamakan Gradien Singgung dengan Tali Busur",
+      "is_unreviewed_angle": false,
+      "context_summary": "Jika $f$ kontinu pada selang tutup $[a, b]$ dan terdiferensialkan pada selang buka $(a, b)$, maka Teorema Nilai Rata-Rata (MVT) menjamin minimal satu titik $c \\in (a, b)$ di mana gradien garis singgung $f'(c)$ tepat sejajar dengan gradien tali busur $\\frac{f(b) - f(a)}{b - a}$. Pastikan nilai $c$ akhir benar-benar berada di dalam selang buka $(a, b)$.",
+      "exact_formula_or_rule": "$f'(c) = \\frac{f(b) - f(a)}{b - a}$ untuk suatu $c \\in (a, b)$",
+      "visual": {
+        "type": "flow",
+        "caption": "Tiga langkah eksak menyelesaikan soal Teorema Nilai Rata-Rata (MVT) di UAS",
+        "steps": [
+          {
+            "title": "Cek Hipotesis",
+            "sub": "Pastikan f kontinu di [a, b] dan terdif. di (a, b)"
+          },
+          {
+            "title": "Gradien Tali Busur",
+            "sub": "Hitung m = [f(b) − f(a)] / (b − a)"
+          },
+          {
+            "title": "Selesaikan f'(c) = m",
+            "sub": "Cari turunan f'(c), selesaikan c ∈ (a, b)"
+          }
+        ]
+      },
+      "question": "Fungsi $f(x) = \\sqrt{x}$ memenuhi seluruh syarat Teorema Nilai Rata-Rata pada selang $[1, 9]$. Nilai $c \\in (1, 9)$ yang memenuhi kesimpulan $f'(c) = \\frac{f(9) - f(1)}{9 - 1}$ adalah...",
+      "options": [
+        "$c = 2$",
+        "$c = 5$",
+        "$c = 4$",
+        "$c = 16$"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Sudah tepat menyamakan $\\frac{1}{2\\sqrt{c}} = \\frac{1}{4}$ sehingga $\\sqrt{c} = 2$, tetapi lupa menguadratkan kedua ruas untuk memperoleh $c = 4$."
+        },
+        {
+          "status": "salah",
+          "reason": "Angka $5$ hanyalah titik tengah aritmetika $(1 + 9)/2$; titik tengah hanya selalu menjadi nilai $c$ MVT pada fungsi kuadrat, bukan fungsi akar."
+        },
+        {
+          "status": "benar",
+          "reason": "Gradien tali busur $= \\frac{\\sqrt{9} - \\sqrt{1}}{9 - 1} = \\frac{2}{8} = \\frac{1}{4}$; karena $f'(c) = \\frac{1}{2\\sqrt{c}}$, diperoleh $\\frac{1}{2\\sqrt{c}} = \\frac{1}{4} \\implies \\sqrt{c} = 2 \\implies c = 4 \\in (1, 9)$."
+        },
+        {
+          "status": "salah",
+          "reason": "Nilai $16$ berasal dari lupa faktor $\\frac{1}{2}$ pada turunan $\\sqrt{x}$ ($\\frac{1}{\\sqrt{c}} = \\frac{1}{4}$) dan juga berada di luar selang $(1, 9)$."
+        }
+      ],
+      "key_takeaway": "Pada MVT, hitung dulu gradien tali busur, samakan dengan $f'(c)$, dan pastikan hasil akhirnya berada di dalam $(a, b)$."
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "Bentuk Tak Tentu Eksponensial $1^\\infty$: Reduksi Logaritma & Eksponensial Balik $e^L$",
+      "is_unreviewed_angle": true,
+      "context_summary": "Dalam limit, $1^\\infty$ BUKAN bernilai $1$, melainkan bentuk tak tentu karena basis hanya mendekati $1$ sambil pangkat membesar tanpa batas. Prosedur bakunya: misalkan $y = [f(x)]^{g(x)}$, ambil logaritma natural $\\ln y = g(x)\\ln f(x)$, ubah ke bentuk $0/0$ atau $\\infty/\\infty$ untuk menerapkan L'Hospital hingga ketemu nilai $L$, lalu WAJIB akhiri dengan eksponensial balik $\\lim y = e^L$.",
+      "exact_formula_or_rule": "Bentuk $1^\\infty$: jika $L = \\lim g(x)\\ln f(x)$, maka $\\lim [f(x)]^{g(x)} = e^L$ (jangan berhenti di $L$!)",
+      "visual": {
+        "type": "scale",
+        "caption": "Hierarki reduksi 7 bentuk tak tentu hingga siap memakai Teorema L'Hospital",
+        "levels": [
+          {
+            "name": "Level 1: 0/0 dan ∞/∞",
+            "rule": "Siap langsung pakai L'Hospital: turunkan f & g terpisah",
+            "example": "lim (e^x − 1)/x"
+          },
+          {
+            "name": "Level 2: 0·∞ dan ∞−∞",
+            "rule": "Ubah ke pecahan (f / (1/g)) atau samakan penyebut/sekawan",
+            "example": "lim x ln x atau 1/sin x − 1/x"
+          },
+          {
+            "name": "Level 3: 1^∞, 0⁰, ∞⁰",
+            "rule": "Ambil ln y → turun ke Level 2 → Level 1 → balikkan e^L",
+            "example": "lim ((x+2)/(x−1))^x = e^3"
+          }
+        ]
+      },
+      "question": "Ketika mengevaluasi perilaku jangka panjang ekspresi $y = \\left(\\frac{x + 2}{x - 1}\\right)^{x}$ untuk $x \\to \\infty$ menggunakan reduksi logaritma $\\ln y$ dan aturan L'Hospital, berapakah nilai limit akhirnya?",
+      "options": [
+        "$1$",
+        "$3$",
+        "$e^2$",
+        "$e^3$"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Menganggap $1^\\infty = 1$ secara langsung mengabaikan pertarungan laju antara basis yang mendekati $1$ dan pangkat yang menuju $\\infty$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Perhitungan limit logaritma $L = \\lim_{x \\to \\infty} x \\ln\\!\\left(\\frac{x+2}{x-1}\\right) = 3$ sudah tepat, tetapi lupa langkah penutup mengambil eksponensial balik $e^L = e^3$."
+        },
+        {
+          "status": "salah",
+          "reason": "Hanya melihat konstanta $+2$ pada pembilang dan mengabaikan $-1$ pada penyebut; padahal $\\frac{x+2}{x-1} = 1 + \\frac{3}{x-1}$."
+        },
+        {
+          "status": "benar",
+          "reason": "Dengan $u = 1/x \\to 0^+$, $L = \\lim_{u \\to 0^+} \\frac{\\ln(1+2u) - \\ln(1-u)}{u} \\overset{\\text{L'H}}{=} \\lim_{u \\to 0^+} \\left(\\frac{2}{1+2u} + \\frac{1}{1-u}\\right) = 3$, sehingga eksponensial baliknya $e^L = e^3$."
+        }
+      ],
+      "key_takeaway": "Begitu selesai menghitung $L = \\lim \\ln y$ pada bentuk $1^\\infty, 0^0, \\infty^0$, selalu kunci jawaban akhir sebagai $e^L$."
+    }
   ]
 }

@@ -3482,5 +3482,626 @@
       "readonly_unsupported": false,
       "required_packages": []
     }
+  ],
+  "visual_overview": {
+    "headline": "Peta Keterampilan Bahasa Indonesia Akademik: Dari Hakikat & Kedudukan Bahasa hingga EYD V, Kalimat Efektif, Sitasi, dan Karya Ilmiah",
+    "visual": {
+      "type": "hierarchy",
+      "caption": "4 Pilar Penguasaan Bahasa Indonesia Ilmiah (MKWN4108)",
+      "root": "Bahasa Indonesia Akademik (MKWN4108)",
+      "branches": [
+        {
+          "name": "Hakikat, Etika & Kedudukan",
+          "detail": "Sifat Produktif/Dinamis/Arbitrer, 4 Keterampilan, Anti-Plagiarisme, Bahasa Nasional vs Negara"
+        },
+        {
+          "name": "Kaidah EYD V & Kalimat Efektif",
+          "detail": "Gabungan Kata Berimbuhan, Bilangan/Gelar/Rp, Kesejajaran, Konjungsi Intrakalimat & Paragraf"
+        },
+        {
+          "name": "Sitasi, Daftar Pustaka & Tabel",
+          "detail": "Sitasi Naratif vs Parentetik (APA 7 dkk.), Kutipan Langsung/Tak Langsung & Struktur Tabel"
+        },
+        {
+          "name": "Teks & Karya Ilmiah",
+          "detail": "Laras Denotatif/Baku, Keselarasan Proposal Bab I–III, Struktur IMRaD & Abstrak Artikel Ilmiah"
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Membedakan Sifat Bahasa Produktif vs Dinamis",
+      "is_unreviewed_angle": false,
+      "context_summary": "Dua sifat universal bahasa yang paling sering tertukar adalah produktif dan dinamis. Bahasa bersifat produktif berarti dari sejumlah terbatas satuan bunyi (fonem) dan kosakata, penutur dapat merangkai ujaran atau kalimat baru dalam jumlah tidak terbatas. Sebaliknya, bahasa bersifat dinamis berarti bahasa selalu mengalami perubahan, perkembangan kosakata, atau pergeseran makna mengikuti perkembangan zaman dan budaya.",
+      "exact_formula_or_rule": "Produktif = unsur terbatas → kalimat baru tak terbatas | Dinamis = bahasa berubah/berkembang mengikuti waktu, IPTEK & budaya.",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbedaan Sifat Bahasa Produktif vs Dinamis",
+        "left_title": "Sifat Produktif",
+        "right_title": "Sifat Dinamis",
+        "rows": [
+          {
+            "aspect": "Inti Konsep",
+            "left": "Unsur terbatas menghasilkan satuan tuturan tak terbatas",
+            "right": "Bahasa tidak statis; berubah seiring perkembangan zaman"
+          },
+          {
+            "aspect": "Fokus Fenomena",
+            "left": "Kreativitas penggabungan bunyi/kata menjadi kalimat baru",
+            "right": "Lahirnya kosakata baru, serapan, atau pergeseran makna"
+          },
+          {
+            "aspect": "Contoh Konkret",
+            "left": "26 huruf membentuk jutaan kalimat skripsi yang belum pernah ada",
+            "right": "Munculnya istilah baru seperti 'luring', 'daring', dan 'data raya'"
+          }
+        ]
+      },
+      "question": "Bahasa Indonesia hanya memiliki puluhan fonem dan 26 huruf alfabet, tetapi seorang peneliti Sains Data dapat menyusun ribuan kalimat analisis orisinal yang belum pernah ditulis siapa pun sebelumnya. Fenomena kebahasaan tersebut paling tepat menunjukkan sifat bahasa yang...",
+      "options": [
+        "Dinamis, karena bahasa Indonesia mampu melahirkan istilah-istilah modern di bidang Sains Data.",
+        "Produktif, karena dari seperangkat unsur bunyi dan kata yang terbatas dapat dihasilkan kalimat baru dalam jumlah tak terbatas.",
+        "Arbitrer, karena peneliti bebas menentukan makna huruf alfabet sesuai kebutuhan analisis.",
+        "Konvensional, karena seluruh peneliti sepakat memakai 26 huruf alfabet Latin."
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Sifat dinamis berkaitan dengan perubahan dan lahirnya kosakata baru mengikuti zaman, sedangkan penekanan soal ini adalah kemampuan unsur terbatas (26 huruf/fonem) menciptakan kalimat tak terbatas."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Inti sifat produktif adalah keterbatasan unsur pembentuk bahasa yang tetap sanggup menghasilkan kombinasi tuturan/kalimat baru secara tidak terbatas."
+        },
+        {
+          "status": "salah",
+          "reason": "Arbitrer berarti tidak adanya hubungan wajib/logis antara lambang bunyi dan benda yang dirujuk, bukan kebebasan peneliti mengubah makna huruf."
+        },
+        {
+          "status": "salah",
+          "reason": "Konvensional merujuk pada kesepakatan sosial mematuhi lambang yang sudah ada, bukan pada kemampuan generatif membentuk ribuan kalimat baru."
+        }
+      ],
+      "key_takeaway": "Unsur terbatas melahirkan kalimat tak terbatas = Produktif; bahasa berubah/tambah istilah baru seiring zaman = Dinamis."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 2",
+      "title": "Matriks 4 Keterampilan Berbahasa & Pelanggaran Swa-plagiarisme",
+      "is_unreviewed_angle": false,
+      "context_summary": "Empat keterampilan berbahasa terbagi berdasarkan ragam (lisan vs tulis) dan sifatnya (reseptif vs produktif). Dalam keterampilan menulis (produktif-tulis), etika berbahasa melarang segala bentuk plagiarisme—termasuk plagiarisme mosaik (menjahit potongan banyak sumber tanpa sitasi) dan swa-plagiarisme (self-plagiarism), yakni mengajukan kembali karya sendiri yang sudah pernah dinilai atau diterbitkan seolah-olah karya baru tanpa izin dan keterangan.",
+      "exact_formula_or_rule": "Reseptif (Menyimak, Membaca) vs Produktif (Berbicara, Menulis) | Etika Tulis: Daur ulang karya sendiri tanpa izin/rujukan = Swa-plagiarisme.",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks 2×2 Keterampilan Berbahasa Berdasarkan Sifat dan Ragam",
+        "row_labels": [
+          "Ragam Lisan",
+          "Ragam Tulis"
+        ],
+        "col_labels": [
+          "Reseptif (Memahami Pesan)",
+          "Produktif (Menghasilkan Pesan)"
+        ],
+        "cells": [
+          [
+            "Menyimak",
+            "Berbicara"
+          ],
+          [
+            "Membaca",
+            "Menulis (wajib bebas plagiarisme)"
+          ]
+        ]
+      },
+      "question": "Seorang mahasiswa menyerahkan kembali makalah tugas mata kuliah Statistika miliknya dari semester sebelumnya untuk memenuhi tugas mata kuliah Bahasa Indonesia dengan hanya mengganti halaman sampul tanpa izin dosen maupun keterangan rujukan. Dalam etika berbahasa tulis ilmiah, tindakan tersebut dikategorikan sebagai...",
+      "options": [
+        "Tindakan sah secara akademik karena gagasan dan kalimat di dalamnya murni ditulis oleh mahasiswa itu sendiri.",
+        "Pelanggaran kesantunan pragmatis lisan karena tidak meminta izin secara verbal di kelas.",
+        "Swa-plagiarisme (*self-plagiarism*), karena mendaur ulang karya sendiri secara utuh untuk kepentingan penilaian baru tanpa transparansi akademik.",
+        "Kutipan tidak langsung (*parafrasa*), karena mahasiswa hanya mengganti judul sampul."
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Meskipun ditulis sendiri, dalam etika akademik menyerahkan ulang karya lama untuk nilai atau publikasi ganda tanpa izin dan sitasi tetap merupakan pelanggaran kejujuran ilmiah."
+        },
+        {
+          "status": "salah",
+          "reason": "Kasus ini menyangkut pelanggaran integritas karya tulis ilmiah (ragam tulis), bukan etika pragmatis komunikasi lisan."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Menggunakan ulang karya sendiri yang telah dinilai/dipublikasikan seolah-olah karya baru tanpa izin dan rujukan disebut swa-plagiarisme (autoplagiarisme / self-plagiarism)."
+        },
+        {
+          "status": "salah",
+          "reason": "Parafrasa adalah pengungkapan kembali gagasan sumber lain dengan bahasa sendiri disertai sitasi, bukan sekadar mengganti sampul naskah lama."
+        }
+      ],
+      "key_takeaway": "Karya sendiri pun tetap bisa menjadi swa-plagiarisme jika diserahkan ulang untuk kredit nilai/publikasi baru tanpa izin dan sitasi."
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 3",
+      "title": "Jebakan Kembar Fungsi 'Alat Perhubungan': Bahasa Nasional vs Bahasa Negara",
+      "is_unreviewed_angle": true,
+      "context_summary": "Kedudukan bahasa Indonesia sebagai Bahasa Nasional (Sumpah Pemuda 28 Oktober 1928) dan Bahasa Negara (UUD 1945 Bab XV Pasal 36) sama-sama memiliki fungsi 'alat perhubungan', namun berbeda ranahnya. Sebagai Bahasa Nasional, ia menjadi alat perhubungan antarwarga, antardaerah, dan antarbudaya (interaksi sosial lintas suku). Sebagai Bahasa Negara, ia menjadi alat perhubungan pada tingkat nasional untuk kepentingan perencanaan pembangunan dan penyelenggaraan pemerintahan.",
+      "exact_formula_or_rule": "Perhubungan Antarwarga/Antarbudaya = Bahasa Nasional | Perhubungan Tingkat Nasional untuk Pemerintahan & Pembangunan = Bahasa Negara.",
+      "visual": {
+        "type": "compare",
+        "caption": "Pembedaan 4 Fungsi Bahasa Nasional vs 4 Fungsi Bahasa Negara",
+        "left_title": "Bahasa Nasional (Sumpah Pemuda 1928)",
+        "right_title": "Bahasa Negara (UUD 1945 Pasal 36)",
+        "rows": [
+          {
+            "aspect": "Simbol & Status",
+            "left": "Lambang kebanggaan kebangsaan",
+            "right": "Bahasa resmi kenegaraan"
+          },
+          {
+            "aspect": "Identitas / Pendidikan",
+            "left": "Lambang identitas nasional",
+            "right": "Bahasa pengantar di dunia pendidikan"
+          },
+          {
+            "aspect": "Alat Perhubungan (Jebakan!)",
+            "left": "Perhubungan antarwarga, antardaerah & antarbudaya",
+            "right": "Perhubungan tingkat nasional untuk pembangunan & pemerintahan"
+          },
+          {
+            "aspect": "Pemersatu / IPTEK",
+            "left": "Alat pemersatu berbagai suku bangsa",
+            "right": "Alat pengembangan kebudayaan & ilmu pengetahuan/IPTEK"
+          }
+        ]
+      },
+      "question": "Dua perajin dari Padang dan Jayapura bernegosiasi dagang menggunakan bahasa Indonesia di pameran UMKM, sementara pada saat yang sama Bappenas menerbitkan pedoman koordinasi perencanaan pembangunan lintas provinsi berbahasa Indonesia. Kedudukan dan fungsi bahasa Indonesia pada kedua peristiwa tersebut secara berurutan adalah...",
+      "options": [
+        "Bahasa Nasional (alat perhubungan antarbudaya/antardaerah) dan Bahasa Negara (alat perhubungan tingkat nasional untuk pembangunan dan pemerintahan).",
+        "Keduanya merupakan fungsi Bahasa Nasional sebagai alat perhubungan antarwarga dan antardaerah.",
+        "Bahasa Negara (bahasa resmi kenegaraan) dan Bahasa Nasional (alat pemersatu bangsa).",
+        "Keduanya merupakan fungsi Bahasa Negara sebagai alat pengembangan kebudayaan dan IPTEK."
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! Interaksi dagang lintas daerah antarwarga mencerminkan fungsi Bahasa Nasional (perhubungan antardaerah/antarbudaya), sedangkan koordinasi pembangunan Bappenas mencerminkan fungsi Bahasa Negara (perhubungan tingkat nasional untuk pemerintahan & pembangunan)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Peristiwa pertama memang fungsi Bahasa Nasional, tetapi dokumen resmi Bappenas untuk perencanaan pembangunan nasional merupakan mandat khusus kedudukan Bahasa Negara."
+        },
+        {
+          "status": "salah",
+          "reason": "Urutannya terbalik: transaksi UMKM antarwarga bukan kegiatan resmi kenegaraan, melainkan komunikasi sosial antardaerah (Bahasa Nasional)."
+        },
+        {
+          "status": "salah",
+          "reason": "Baik negosiasi dagang maupun koordinasi pembangunan Bappenas tidak secara spesifik merujuk pada fungsi pengembangan kebudayaan dan IPTEK."
+        }
+      ],
+      "key_takeaway": "Cek kata kunci 'perhubungan': lintas warga/suku/daerah = Bahasa Nasional; urusan pemerintahan & pembangunan = Bahasa Negara!"
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 4",
+      "title": "Jebakan Kalimat Efektif: Kesejajaran Morfologis & Konjungsi Intrakalimat",
+      "is_unreviewed_angle": true,
+      "context_summary": "Kalimat efektif wajib memenuhi lima syarat: kelengkapan unsur (S-P), kesatuan makna, kehematan, kelogisan, dan kesejajaran (paralelisme). Pada perincian, bentuk imbuhan unsur yang setara harus seragam (semua kata kerja aktif meN- atau semua nomina peN-an). Selain itu, konjungsi intrakalimat seperti 'sedangkan', 'melainkan', dan 'sehingga' dilarang mengawali kalimat baru—gunakan konjungsi antarkalimat seperti 'Sementara itu,' diikuti tanda koma.",
+      "exact_formula_or_rule": "Paralelisme: `mengumpulkan, membersihkan, dan mengevaluasi` (bukan `...dan evaluasi`) | Awal kalimat baru: pakai `Sementara itu,`, BUKAN `Sedangkan`.",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "5 Syarat Utama Kalimat Efektif Akademik",
+        "root": "Kalimat Efektif",
+        "branches": [
+          {
+            "name": "Kelengkapan Unsur",
+            "detail": "Minimal memiliki Subjek & Predikat jelas (hindari kata depan sebelum Subjek)"
+          },
+          {
+            "name": "Kesatuan & Kelogisan",
+            "detail": "Makna tunggal (tidak ambigu) dan masuk akal secara nalar"
+          },
+          {
+            "name": "Kehematan (Anti-Pleonasme)",
+            "detail": "Hindari kata mubazir ganda ('agar supaya', 'para mahasiswa-mahasiswa')"
+          },
+          {
+            "name": "Kesejajaran (Paralelisme)",
+            "detail": "Bentuk kelas kata/imbuhan dalam perincian seragam & konjungsi tepat"
+          }
+        ]
+      },
+      "question": "Cermati penggalan draf laporan berikut: *'Tahap praproses meliputi pembersihan data hilang, normalisasi fitur, dan membagi dataset latih. Sedangkan evaluasi akurasi dilakukan pada tahap akhir.'* Dua kesalahan kaidah kalimat efektif pada penggalan tersebut adalah...",
+      "options": [
+        "Pelanggaran kehematan kata dan ketiadaan subjek pada kalimat pertama.",
+        "Pelanggaran kesejajaran bentuk kata pada perincian (*membagi* tidak sejajar dengan nomina *pembersihan* dan *normalisasi*) serta penggunaan konjungsi intrakalimat (*Sedangkan*) di awal kalimat.",
+        "Pelanggaran kelogisan kalimat pertama dan kesalahan pemilihan huruf kapital pada kata *Sedangkan*.",
+        "Pelanggaran kesejajaran bentuk kata saja, sementara penggunaan *Sedangkan* di awal kalimat kedua sudah baku."
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Kalimat pertama sudah memiliki subjek jelas ('Tahap praproses') dan tidak memuat pengulangan kata mubazir."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! 'membagi' (verba) harus diubah menjadi 'pembagian' (nomina) agar sejajar dengan 'pembersihan' dan 'normalisasi', serta 'Sedangkan' (intrakalimat) wajib diganti konjungsi antarkalimat 'Sementara itu,' atau digabung dengan koma."
+        },
+        {
+          "status": "salah",
+          "reason": "Secara makna kalimat pertama logis, dan masalah pada 'Sedangkan' bukan huruf kapitalnya melainkan posisi sintaksisnya sebagai konjungsi intrakalimat."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Diagnosis pelanggaran kesejajaran sudah benar, tetapi pernyataan bahwa 'Sedangkan' baku di awal kalimat keliru menurut tata bahasa baku dan EYD V."
+        }
+      ],
+      "key_takeaway": "Seragamkan imbuhan dalam perincian (pembersihan, normalisasi, pembagian) dan jangan pernah mulai kalimat baru dengan 'Sedangkan' atau 'Sehingga'!"
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 5",
+      "title": "Sitasi Naratif vs Parentetik untuk 2 dan 3+ Penulis (Gaya APA Edisi 7)",
+      "is_unreviewed_angle": true,
+      "context_summary": "Dalam gaya APA Edisi 7, rujukan di dalam teks dibedakan menjadi sitasi naratif (nama penulis menyatu di kalimat, tahun dalam kurung) dan sitasi parentetik (nama dan tahun di dalam kurung pada akhir kalimat). Untuk 2 penulis, sitasi naratif memakai kata 'dan' sedangkan parentetik memakai simbol '&'. Untuk 3 penulis atau lebih, APA 7 langsung menyingkat dengan 'dkk.' (atau 'et al.') sejak penyebutan pertama kali.",
+      "exact_formula_or_rule": "APA 7 (3+ Penulis, sejak sitasi pertama): Naratif = `NamaBelakang1 dkk. (Tahun)` | Parentetik = `(NamaBelakang1 dkk., Tahun)`.",
+      "visual": {
+        "type": "compare",
+        "caption": "Format Sitasi Dalam Teks Gaya APA Edisi 7 (Bahasa Indonesia)",
+        "left_title": "Sitasi Naratif (Dalam Kalimat)",
+        "right_title": "Sitasi Parentetik (Akhir Kalimat)",
+        "rows": [
+          {
+            "aspect": "1 Penulis",
+            "left": "Setiawati (2024) menjelaskan...",
+            "right": "...sangat penting (Setiawati, 2024)."
+          },
+          {
+            "aspect": "2 Penulis",
+            "left": "Pratiwi dan Sasangka (2024) menyatakan...",
+            "right": "...terbukti akurat (Pratiwi & Sasangka, 2024)."
+          },
+          {
+            "aspect": "3+ Penulis (APA 7)",
+            "left": "Kartika dkk. (2025) menemukan...",
+            "right": "...meningkat tajam (Kartika dkk., 2025)."
+          }
+        ]
+      },
+      "question": "Anda mengutip gagasan dari artikel jurnal tahun 2025 karya tiga penulis: Rina Kartika, Budi Santoso, dan Dewi Lestari. Penulisan **sitasi naratif** dan **sitasi parentetik** gaya APA Edisi 7 pada penyebutan pertama dalam naskah berbahasa Indonesia yang paling tepat adalah...",
+      "options": [
+        "Naratif: `Menurut Rina Kartika, Budi Santoso, & Dewi Lestari (2025)...` | Parentetik: `...(Rina Kartika dkk., 2025).`",
+        "Naratif: `Menurut Kartika, Santoso, dan Lestari (2025)...` | Parentetik: `...(Kartika, Santoso, & Lestari, 2025).`",
+        "Naratif: `Menurut Kartika dkk. (2025), ...` | Parentetik: `...(Kartika dkk., 2025).`",
+        "Naratif: `Menurut Kartika (2025) dkk., ...` | Parentetik: `...(Kartika, 2025, dkk.).`"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Sitasi dalam teks gaya APA hanya mencantumkan nama belakang penulis (bukan nama lengkap) dan tidak memakai simbol '&' pada sitasi naratif."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Penulisan nama belakangnya sudah benar, tetapi menyebut lengkap ketiga nama pada sitasi pertama merupakan aturan lama APA Edisi 6; pada APA Edisi 7 karya 3+ penulis langsung memakai 'dkk.' sejak penyebutan pertama."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Sesuai APA Edisi 7, karya 3 penulis atau lebih cukup menulis nama belakang penulis pertama diikuti 'dkk.' sejak sitasi pertama, baik pada bentuk naratif maupun parentetik."
+        },
+        {
+          "status": "salah",
+          "reason": "Penempatan 'dkk.' setelah tahun terbit melanggar struktur baku sitasi APA; 'dkk.' selalu melekat tepat di belakang nama penulis pertama."
+        }
+      ],
+      "key_takeaway": "Di APA Edisi 7, 3 penulis atau lebih langsung disingkat 'NamaBelakang dkk.' sejak kutipan pertama (tanpa menyebut semua nama)."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 6",
+      "title": "Laras Teks Akademik: Makna Denotatif dan Kata Serapan Baku",
+      "is_unreviewed_angle": false,
+      "context_summary": "Teks akademik menuntut objektivitas, penggunaan makna denotatif (lugas, tidak bermajas/emotif), serta ejaan kata serapan baku sesuai KBBI dan EYD V. Mahasiswa kerap terjebak oleh kata serapan tidak baku yang terdengar ilmiah, seperti 'resiko' (baku: risiko), 'praktek' (baku: praktik), 'hipotesa' (baku: hipotesis), 'metoda' (baku: metode), dan 'kwalitas' (baku: kualitas).",
+      "exact_formula_or_rule": "Baku KBBI/EYD V: `risiko`, `praktik`, `hipotesis`, `metode`, `analisis`, `kualitas`, `frekuensi`, `objek`, `teoretis` + gaya bahasa denotatif.",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan Ciri Kebahasaan Teks Akademik vs Nonakademik",
+        "left_title": "Teks Akademik (Ilmiah)",
+        "right_title": "Teks Nonakademik (Populer)",
+        "rows": [
+          {
+            "aspect": "Makna Kata",
+            "left": "Denotatif (lugas, objektif, tunggal)",
+            "right": "Sering konotatif (kiasan, persuasif, emotif)"
+          },
+          {
+            "aspect": "Diksi & Serapan",
+            "left": "Wajib baku KBBI (risiko, praktik, hipotesis)",
+            "right": "Fleksibel/santai mengikuti pembaca umum"
+          },
+          {
+            "aspect": "Sudut Pandang",
+            "left": "Impersonal/pasif objektif (hindari 'kita'/'aku')",
+            "right": "Personal dan akrab menyapa pembaca"
+          },
+          {
+            "aspect": "Basis Pembuktian",
+            "left": "Data empiris, observasi, dan rujukan teoretis",
+            "right": "Opini, pengalaman harian, atau imajinasi"
+          }
+        ]
+      },
+      "question": "Manakah kalimat berikut yang **seluruh kata serapannya baku** sekaligus menggunakan gaya bahasa **denotatif** yang layak untuk teks akademik?",
+      "options": [
+        "Hasil pengujian hipotesa membuktikan bahwa praktek pembersihan data sukses membabat habis resiko galat prediksi.",
+        "Hasil pengujian hipotesis menunjukkan bahwa praktik praproses data secara konsisten menekan risiko galat prediksi pada frekuensi tinggi.",
+        "Hasil pengujian hipotesis menunjukkan bahwa praktek praproses data mampu menurunkan resiko kesalahan prediksi secara signifikan.",
+        "Menurut kami, metoda analisis modern ini sungguh dahsyat dalam mendongkrak kwalitas model klasifikasi."
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Mengandung tiga kata tidak baku ('hipotesa', 'praktek', 'resiko') sekaligus ungkapan konotatif/informal ('membabat habis')."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Seluruh serapan ('hipotesis', 'praktik', 'risiko', 'frekuensi') baku sesuai KBBI dan disampaikan secara objektif serta denotatif."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Gaya bahasanya sudah denotatif dan 'hipotesis' sudah baku, tetapi masih memuat dua kata serapan tidak baku yakni 'praktek' (seharusnya 'praktik') dan 'resiko' (seharusnya 'risiko')."
+        },
+        {
+          "status": "salah",
+          "reason": "Menggunakan sudut pandang subjektif ('Menurut kami'), diksi emotif ('sungguh dahsyat'), serta serapan tidak baku ('metoda', 'kwalitas')."
+        }
+      ],
+      "key_takeaway": "Waspadai 4 serapan paling sering salah di UAS: risiko (bukan resiko), praktik (bukan praktek), hipotesis (bukan hipotesa), metode (bukan metoda)."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 7",
+      "title": "Keselarasan Logis Bab I–III pada Sistematika Proposal Penelitian",
+      "is_unreviewed_angle": false,
+      "context_summary": "Proposal penelitian bukan sekadar daftar bagian terpisah, melainkan satu rantai logika yang harus saling mengunci: Latar Belakang memaparkan kesenjangan fakta dan teori, Rumusan Masalah merumuskan pertanyaan spesifik, Tujuan Penelitian menjawab pertanyaan tersebut secara simetris, Bab II Tinjauan Pustaka menyediakan landasan teori, dan Bab III Metode Penelitian merancang teknik pengambilan serta analisis data yang tepat untuk menjawab rumusan masalah.",
+      "exact_formula_or_rule": "Rantai Keselarasan Proposal: Kesenjangan (Latar Belakang) → Pertanyaan (Rumusan Masalah) ↔ Jawaban Operasional (Tujuan) → Cara Membuktikan (Metode).",
+      "visual": {
+        "type": "flow",
+        "caption": "Alur Keselarasan (Alignment) Antarbab Proposal Penelitian",
+        "steps": [
+          {
+            "title": "1. Latar Belakang",
+            "sub": "Fakta empiris, kesenjangan (gap), dan urgensi riset"
+          },
+          {
+            "title": "2. Rumusan & Tujuan",
+            "sub": "Pertanyaan riset selaras 1-ke-1 dengan pernyataan tujuan"
+          },
+          {
+            "title": "3. Tinjauan Pustaka",
+            "sub": "Teori mutakhir & riset terdahulu sebagai kerangka analisis"
+          },
+          {
+            "title": "4. Metode Penelitian",
+            "sub": "Desain eksperimen/survei & teknik analisis penjawab masalah"
+          }
+        ]
+      },
+      "question": "Dalam sebuah proposal skripsi Sains Data, Rumusan Masalah berbunyi: *'Bagaimana pengaruh rasio data latih terhadap akurasi klasifikasi citra penyakit daun padi?'* Namun pada bagian Tujuan Penelitian tertulis *'Untuk mempromosikan aplikasi tani kepada petani'*, dan pada Bab III mahasiswa hanya merancang wawancara tanpa uji klasifikasi citra. Kelemahan struktural utama proposal tersebut adalah...",
+      "options": [
+        "Proposal melanggar syarat kemutakhiran karena topik pertanian dianggap tidak relevan dengan Sains Data.",
+        "Proposal tidak mencantumkan bagian awal seperti daftar gambar dan lampiran anggaran.",
+        "Tidak adanya keselarasan (*alignment*) antara rumusan masalah, tujuan penelitian, dan metode penelitian sehingga pertanyaan riset mustahil terjawab.",
+        "Rumusan masalah seharusnya ditulis dalam bentuk kalimat berita, bukan kalimat tanya."
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Klasifikasi citra penyakit daun padi justru sangat relevan dengan Sains Data; masalahnya bukan pada topik, melainkan ketidaksinkronan antarbagian."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Kelengkapan bagian awal memang penting, tetapi cacat paling fatal pada kasus ini berada di bagian inti (tujuan dan metode menyimpang total dari rumusan masalah)."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Tujuan penelitian seharusnya mengukur pengaruh rasio data latih terhadap akurasi klasifikasi, dan Bab III wajib memuat metode eksperimen klasifikasi citra agar selaras dengan rumusan masalah."
+        },
+        {
+          "status": "salah",
+          "reason": "Rumusan masalah memang lazim dinyatakan dalam kalimat tanya yang spesifik, sedangkan Tujuan Penelitian yang ditulis dalam kalimat pernyataan."
+        }
+      ],
+      "key_takeaway": "Setiap butir Rumusan Masalah wajib berpasangan persis dengan Tujuan Penelitian dan terjawab langsung oleh Metode di Bab III."
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 8",
+      "title": "Fungsi Bagian Hasil vs Pembahasan serta Syarat Abstrak Artikel Ilmiah",
+      "is_unreviewed_angle": false,
+      "context_summary": "Artikel ilmiah hasil penelitian mengikuti struktur sistematis (IMRaD): Pendahuluan, Metode, Hasil, dan Pembahasan, diawali Judul, Abstrak, dan Kata Kunci. Abstrak harus ringkas (umumnya 150–250 kata) memuat tujuan, metode, temuan utama, dan simpulan disertai 3–5 kata kunci spesifik. Bagian Hasil menyajikan data/temuan secara objektif, sedangkan bagian Pembahasan menafsirkan makna temuan serta membandingkannya dengan teori atau riset terdahulu.",
+      "exact_formula_or_rule": "Abstrak (150–250 kata, 3–5 kata kunci spesifik) | Hasil = penyajian fakta/tabel data | Pembahasan = interpretasi & dialog dengan teori terdahulu.",
+      "visual": {
+        "type": "flow",
+        "caption": "Anatomi Baku Artikel Ilmiah Hasil Penelitian (IMRaD)",
+        "steps": [
+          {
+            "title": "1. Judul, Abstrak & Kata Kunci",
+            "sub": "Ringkas 150–250 kata + 3–5 konsep spesifik"
+          },
+          {
+            "title": "2. Pendahuluan",
+            "sub": "Latar belakang, kesenjangan riset, dan tujuan"
+          },
+          {
+            "title": "3. Metode",
+            "sub": "Data, instrumen, dan prosedur yang dapat direplikasi"
+          },
+          {
+            "title": "4. Hasil (Results)",
+            "sub": "Sajian objektif angka, grafik, dan tabel temuan"
+          },
+          {
+            "title": "5. Pembahasan & Simpulan",
+            "sub": "Tafsiran makna, perbandingan teori terdahulu & penutup"
+          }
+        ]
+      },
+      "question": "Seorang penulis mengirim naskah artikel hasil penelitian dengan abstrak sepanjang 520 kata yang memuat 10 kata kunci umum (seperti 'data' dan 'penelitian'). Di badan naskah, ia hanya menempelkan tabel angka pada bagian *Pembahasan* tanpa menafsirkannya, sementara uraian perbandingan dengan teori terdahulu diletakkan di bagian *Abstrak*. Evaluasi perbaikan yang paling tepat adalah...",
+      "options": [
+        "Mempertahankan panjang abstrak 520 kata agar pembaca memahami seluruh literatur, lalu cukup mengurangi jumlah kata kunci.",
+        "Mengubah jenis naskah menjadi artikel biografi tokoh agar tidak perlu menyajikan tabel hasil penelitian.",
+        "Memadatkan abstrak menjadi 150–250 kata dengan 3–5 kata kunci spesifik, memindahkan penyajian tabel data ke bagian Hasil, dan menaruh interpretasi serta perbandingan teori di bagian Pembahasan.",
+        "Menghapus bagian Hasil sepenuhnya dan menggabungkan semua rujukan teori terdahulu ke dalam Kata Kunci."
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Mengurangi kata kunci sudah tepat, tetapi abstrak 520 kata yang penuh perbandingan literatur melanggar sifat ringkas abstrak ilmiah dan tetap membiarkan bagian Pembahasan kosong dari interpretasi."
+        },
+        {
+          "status": "salah",
+          "reason": "Artikel berbasis data eksperimen/riset adalah artikel hasil penelitian; mengubahnya menjadi biografi tokoh tidak sesuai dengan substansi naskah."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Abstrak harus padat (150–250 kata) dengan 3–5 kata kunci spesifik, tabel data disajikan pada bagian Hasil, dan penafsiran serta perbandingan dengan riset terdahulu ditempatkan di Pembahasan."
+        },
+        {
+          "status": "salah",
+          "reason": "Bagian Hasil sangat krusial pada artikel penelitian, dan Kata Kunci hanya berisi 3–5 istilah inti, bukan daftar rujukan teori."
+        }
+      ],
+      "key_takeaway": "Hasil = menyajikan data apa adanya; Pembahasan = menafsirkan & membandingkan dengan teori; Abstrak = ringkas 150–250 kata + 3–5 kata kunci."
+    },
+    {
+      "id": "md_9",
+      "bab": "Tambahan UAS",
+      "title": "Kaidah EYD V: Penulisan Bilangan, Simbol Rupiah (Rp), dan Gelar Akademik",
+      "is_unreviewed_angle": true,
+      "context_summary": "EYD Edisi V mengatur presisi penulisan unsur numerik dan gelar dalam naskah formal: (1) bilangan di awal kalimat wajib ditulis dengan huruf (atau struktur kalimat diubah), (2) simbol mata uang rupiah ditulis serangkai tanpa titik dan tanpa spasi dengan angkanya (Rp1.500.000,00), serta (3) nama orang dan gelar belakang dipisahkan tanda koma, dan setiap unsur singkatan gelar diakhiri titik (Dr. Hendra Pratama, S.Si., M.Kom.).",
+      "exact_formula_or_rule": "Awal kalimat = huruf (bukan angka) | Mata uang = `Rp1.500.000,00` (tanpa titik/spasi) | Gelar = `Dr. Nama, S.Si., M.Kom.` (koma pemisah & titik tiap gelar).",
+      "visual": {
+        "type": "scale",
+        "caption": "4 Aturan Presisi EYD V untuk Bilangan, Mata Uang, dan Gelar",
+        "levels": [
+          {
+            "name": "1. Bilangan Awal Kalimat",
+            "rule": "Wajib ditulis huruf; jika lebih dari 2 kata, ubah susunan kalimat",
+            "example": "Sebanyak 15 sensor... (bukan: 15 sensor...)"
+          },
+          {
+            "name": "2. Bilangan dalam Teks",
+            "rule": "Satu/dua kata ditulis huruf, kecuali dipakai berurutan (perincian)",
+            "example": "dua belas sampel vs 3 laptop, 12 sensor, dan 5 router"
+          },
+          {
+            "name": "3. Simbol Mata Uang (Rp)",
+            "rule": "Serangkai dengan angka tanpa titik & tanpa spasi",
+            "example": "Rp1.500.000,00 (bukan Rp. 1.500.000,-)"
+          },
+          {
+            "name": "4. Tanda Baca Gelar Akademik",
+            "rule": "Koma antara nama & gelar belakang; titik pada setiap singkatan gelar",
+            "example": "Dr. Hendra Pratama, S.Si., M.Kom."
+          }
+        ]
+      },
+      "question": "Manakah kalimat berikut yang seluruh penulisan **bilangan, simbol mata uang, dan gelar akademiknya** 100% sesuai kaidah **EYD Edisi V**?",
+      "options": [
+        "12 sensor suhu dibeli seharga Rp. 1.500.000,- atas persetujuan Dr. Hendra Pratama, S.Si, M.Kom.",
+        "Sebanyak dua belas sensor suhu dibeli dengan biaya Rp 1.500.000,00 atas persetujuan Dr. Hendra Pratama, S.Si., M.Kom.",
+        "Dua belas sensor suhu dibeli dengan biaya Rp1.500.000,00 atas persetujuan Dr. Hendra Pratama S.Si., M.Kom.",
+        "Sebanyak dua belas sensor suhu dibeli dengan biaya Rp1.500.000,00 atas persetujuan Dr. Hendra Pratama, S.Si., M.Kom."
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Terdapat tiga kesalahan sekaligus: angka '12' di awal kalimat, penulisan 'Rp. 1.500.000,-' (memakai titik, spasi, dan strip), serta 'S.Si' tanpa titik akhir sebelum koma."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Penulisan bilangan awal kalimat dan gelarnya sudah sempurna, tetapi masih ada spasi setelah 'Rp' ('Rp 1.500.000,00' seharusnya serangkai 'Rp1.500.000,00')."
+        },
+        {
+          "status": "salah",
+          "reason": "Penulisan bilangan dan 'Rp1.500.000,00' sudah tepat, tetapi tidak ada tanda koma pemisah antara nama 'Hendra Pratama' dan gelar belakang 'S.Si.'."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Bilangan awal kalimat aman (pakai kata 'Sebanyak dua belas'), mata uang serangkai 'Rp1.500.000,00', dan tanda baca gelar 'Dr. Hendra Pratama, S.Si., M.Kom.' 100% baku EYD V."
+        }
+      ],
+      "key_takeaway": "Ingat rumus EYD V: `Rp` nempel tanpa titik/spasi (`Rp1.500.000,00`), hindari angka di awal kalimat, dan beri koma + titik lengkap pada gelar!"
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "EYD V: Penulisan Gabungan Kata (Kata Majemuk) Berimbuhan Tunggal vs Konfiks",
+      "is_unreviewed_angle": true,
+      "context_summary": "Menurut EYD Edisi V, gabungan kata (seperti tanggung jawab, kerja sama, tanda tangan, sebar luas) ditulis TERPISAH apabila tidak berimbuhan atau hanya mendapat awalan saja maupun akhiran saja (bertanggung jawab, bekerja sama, tanda tangani). Namun, apabila gabungan kata tersebut mendapat awalan DAN akhiran sekaligus (konfiks), penulisannya wajib dirangkai menjadi satu kata (pertanggungjawaban, menandatangani, menyebarluaskan).",
+      "exact_formula_or_rule": "Gabungan Kata + Awalan SAJA / Akhiran SAJA = DIPISAH (`bertanggung jawab`, `tanda tangani`) | Gabungan Kata + Awalan & Akhiran SEKALIGUS = DIRANGKAI (`pertanggungjawaban`, `menandatangani`).",
+      "visual": {
+        "type": "matrix",
+        "caption": "Aturan Spasi EYD V untuk Gabungan Kata Berimbuhan",
+        "row_labels": [
+          "Hanya Awalan ATAU Hanya Akhiran",
+          "Konfiks (Awalan + Akhiran Sekaligus)"
+        ],
+        "col_labels": [
+          "Aturan Penulisan EYD V",
+          "Contoh Bentuk Baku"
+        ],
+        "cells": [
+          [
+            "Ditulis TERPISAH",
+            "bertanggung jawab, bekerja sama, tanda tangani, sebar luaskan"
+          ],
+          [
+            "Ditulis SERANGKAI (menyatu)",
+            "pertanggungjawaban, menggarisbawahi, menandatangani, menyebarluaskan"
+          ]
+        ]
+      },
+      "question": "Dalam draf berita acara penyerahan dataset penelitian terdapat empat gabungan kata berimbuhan untuk menyatakan peran panitia, dokumen laporan, tindakan pengesahan, dan instruksi paraf. Susunan penulisan keempat kata tersebut yang **seluruhnya tepat** menurut aturan spasi gabungan kata **EYD Edisi V** adalah...",
+      "options": [
+        "`bertanggung jawab` – `pertanggungjawaban` – `menandatangani` – `tanda tangani`",
+        "`bertanggung jawab` – `pertanggungjawaban` – `menanda tangani` – `tanda tangani`",
+        "`bertanggungjawab` – `pertanggung jawaban` – `menandatangani` – `tandatangani`",
+        "`bekerjasama` – `kerja sama` – `disebar luaskan` – `sebarluaskan`"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! 'bertanggung jawab' (awalan saja) dan 'tanda tangani' (akhiran saja) dipisah, sedangkan 'pertanggungjawaban' (per-...-an) dan 'menandatangani' (meN-...-i) mendapat konfiks sehingga dirangkai."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Tiga bentuk sudah benar, tetapi 'menanda tangani' keliru karena mendapat awalan meN- dan akhiran -i sekaligus sehingga wajib ditulis serangkai 'menandatangani'."
+        },
+        {
+          "status": "salah",
+          "reason": "Aturannya terbalik pada tiga kata: 'bertanggung jawab' dan 'tanda tangani' seharusnya dipisah, sedangkan 'pertanggungjawaban' seharusnya dirangkai."
+        },
+        {
+          "status": "salah",
+          "reason": "Ketiga kata berimbuhan salah aturan spasi: yang baku adalah 'bekerja sama' (dipisah), 'disebarluaskan' (konfiks dirangkai), dan 'sebar luaskan' (akhiran saja dipisah)."
+        }
+      ],
+      "key_takeaway": "Imbuhan di satu sisi (depan saja / belakang saja) → DIPISAH; imbuhan mengapit di dua sisi (depan + belakang sekaligus) → DIRANGKAI!"
+    }
   ]
 }

@@ -3372,5 +3372,619 @@
       "explanation": "Pada variabel diskrit bilangan bulat: (i) $28 < X \\le 36 \\iff 29 \\le X \\le 36$, sehingga blok kontinu yang dicakup adalah $[28{,}5;\\; 36{,}5]$ yang memberi $z_1 = \\frac{28{,}5-32}{4} = -0{,}875$ dan $z_2 = \\frac{36{,}5-32}{4} = 1{,}125$. (ii) $28 \\le X < 36 \\iff 28 \\le X \\le 35$, sehingga blok kontinyunya $[27{,}5;\\; 35{,}5]$ yang memberi $z_1 = -1{,}125$ dan $z_2 = 0{,}875$.",
       "remedial_section": "Tambahan UAS — Jebakan Batas Ketidaksamaan pada Koreksi Kontinuitas"
     }
+  ],
+  "visual_overview": {
+    "headline": "Arsitektur Statistika Matematis (STIK4235): Dari Ruang Peluang & Vektor Random hingga MGF, Transformasi Jacobian, dan Limit Pusat",
+    "visual": {
+      "type": "hierarchy",
+      "caption": "Lima Pilar Inti Pengantar Statistika Matematis (STIK4235)",
+      "root": "Pengantar Statistika Matematis",
+      "branches": [
+        {
+          "name": "Kombinatorika & Peluang (Sesi 1–2)",
+          "detail": "Permutasi/kombinasi (dengan & tanpa pengulangan), aksioma peluang, independensi, Teorema Bayes & Odds."
+        },
+        {
+          "name": "Variabel & Vektor Random (Sesi 3–4)",
+          "detail": "fmp/fpp, CDF, distribusi bersama, marjinal, bersyarat, dan uji independensi beserta domainnya."
+        },
+        {
+          "name": "Momen & Distribusi Khusus (Sesi 5–6)",
+          "detail": "E(X), Var(X), Cov(X,Y), Ketidaksamaan Chebyshev, Binomial, Poisson, Eksponensial, Gamma, Beta, Normal, χ², t, F."
+        },
+        {
+          "name": "MGF & Transformasi (Sesi 7–8)",
+          "detail": "Sifat ketunggalan MGF, kuantil/modus, teknik CDF, Jacobian 1D/2D, dan Order Statistics."
+        },
+        {
+          "name": "Asimtotik & Jembatan Inferensi (Tambahan UAS)",
+          "detail": "Teorema Limit Pusat (CLT), pendekatan distribusi + koreksi ±0,5, MLE vs MoM, Informasi Fisher & CRLB."
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Kombinasi dengan Pengulangan (Stars & Bars) untuk Objek Identik",
+      "is_unreviewed_angle": false,
+      "context_summary": "Teknik pencacahan bergantung pada dua pertanyaan: apakah urutan diperhatikan dan apakah pengulangan diizinkan. Saat mendistribusikan $r$ objek **identik** ke dalam $n$ wadah berbeda (di mana tiap wadah boleh kosong), kita tidak memakai $n^r$ melainkan **Kombinasi dengan Pengulangan** (metode *Stars and Bars*). Rumusnya adalah $\\binom{n + r - 1}{r} = \\binom{n + r - 1}{n - 1}$.",
+      "exact_formula_or_rule": "Banyak solusi bulat tak-negatif $x_1 + \\dots + x_n = r$ adalah $\\binom{n + r - 1}{r} = \\binom{n + r - 1}{n - 1}$.",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks 4 Rumus Pencacahan Memilih r dari n Jenis Objek",
+        "row_labels": [
+          "Urutan Diperhatikan",
+          "Urutan Diabaikan"
+        ],
+        "col_labels": [
+          "Tanpa Pengulangan",
+          "Dengan Pengulangan"
+        ],
+        "cells": [
+          [
+            "Permutasi: n! / (n - r)!",
+            "Permutasi berulang: n^r"
+          ],
+          [
+            "Kombinasi: C(n, r)",
+            "Stars & Bars: C(n + r - 1, r)"
+          ]
+        ]
+      },
+      "question": "Sebuah pusat komputasi mendistribusikan $r = 6$ unit GPU identik ke dalam $n = 3$ server berbeda (Server A, B, dan C), dengan ketentuan setiap server boleh menerima 0 atau lebih GPU. Banyaknya cara pembagian GPU yang berbeda adalah ...",
+      "options": [
+        "20 cara",
+        "28 cara",
+        "56 cara",
+        "729 cara"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "20 adalah C(6, 3), yaitu kombinasi tanpa pengulangan biasa yang tidak sesuai untuk pembagian objek identik ke wadah."
+        },
+        {
+          "status": "benar",
+          "reason": "Menggunakan Stars & Bars: C(n + r - 1, r) = C(3 + 6 - 1, 6) = C(8, 6) = C(8, 2) = (8 × 7)/2 = 28 cara."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Sudah memakai pembilang n + r - 1 = 8, tetapi keliru memilih n = 3 di bagian bawah C(8, 3) = 56; seharusnya C(8, n - 1) = C(8, 2) = 28."
+        },
+        {
+          "status": "salah",
+          "reason": "729 = 3^6 berlaku apabila keenam unit GPU dianggap berbeda/berlabel, padahal soal menyatakan GPU identik."
+        }
+      ],
+      "key_takeaway": "Membagi $r$ objek identik ke $n$ wadah berbeda memakai rumus Stars & Bars $\\binom{n+r-1}{n-1}$, bukan $n^r$."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 2",
+      "title": "Bentuk Odds Teorema Bayes & Likelihood Ratio",
+      "is_unreviewed_angle": true,
+      "context_summary": "Selain bentuk peluang baku, Teorema Bayes sering ditulis dalam bentuk rasio peluang (*odds*): *Posterior Odds* sama dengan *Prior Odds* dikalikan *Likelihood Ratio*. Perhatikan bahwa $\\text{Prior Odds} = \\frac{P(H)}{1 - P(H)}$, bukan $P(H)$ itu sendiri! Setelah mendapat $\\text{Posterior Odds} = O$, peluang posterior dikonversi kembali lewat rumus $P(H \\mid E) = \\frac{O}{1 + O}$.",
+      "exact_formula_or_rule": "$\\frac{P(H \\mid E)}{P(H^c \\mid E)} = \\frac{P(H)}{P(H^c)} \\cdot \\frac{P(E \\mid H)}{P(E \\mid H^c)}$, $\\quad P(H \\mid E) = \\frac{\\text{Posterior Odds}}{1 + \\text{Posterior Odds}}$.",
+      "visual": {
+        "type": "flow",
+        "caption": "Alur Cepat Pembaruan Bayes dalam Bentuk Odds",
+        "steps": [
+          {
+            "title": "Prior Odds",
+            "sub": "O₀ = P(H) / (1 - P(H))"
+          },
+          {
+            "title": "Likelihood Ratio",
+            "sub": "LR = P(E|H) / P(E|Hᶜ)"
+          },
+          {
+            "title": "Posterior Odds",
+            "sub": "O₁ = O₀ × LR"
+          },
+          {
+            "title": "Peluang Posterior",
+            "sub": "P(H|E) = O₁ / (1 + O₁)"
+          }
+        ]
+      },
+      "question": "Peluang awal sebuah server mengalami peretasan adalah $P(H) = 0{,}20$. Ketika alarm anomali berbunyi ($E$), diketahui *likelihood ratio* $\\frac{P(E \\mid H)}{P(E \\mid H^c)} = 12$. Berdasarkan Teorema Bayes bentuk *odds*, peluang posterior server benar-benar diretas $P(H \\mid E)$ adalah ...",
+      "options": [
+        "0,25",
+        "0,71",
+        "0,75",
+        "0,80"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "0,25 adalah peluang komplemen P(H^c | E) = 1/(1+3), bukan peluang server diretas P(H | E)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Sudah mengonversi odds ke peluang lewat O/(1+O), tetapi keliru memakai P(H)=0,20 langsung sebagai prior odds (0,20×12=2,4 -> 2,4/3,4 ≈ 0,71); seharusnya prior odds = 0,20/0,80 = 0,25."
+        },
+        {
+          "status": "benar",
+          "reason": "Prior odds = 0,20/0,80 = 1/4. Posterior odds = (1/4) × 12 = 3. Maka P(H | E) = 3 / (1 + 3) = 3/4 = 0,75."
+        },
+        {
+          "status": "salah",
+          "reason": "0,80 hanyalah peluang awal komplemen P(H^c) sebelum memperhitungkan bukti alarm E."
+        }
+      ],
+      "key_takeaway": "Selalu ubah $P(H)$ menjadi $\\text{Prior Odds} = \\frac{P(H)}{1-P(H)}$ sebelum mengalikannya dengan *Likelihood Ratio*."
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 3",
+      "title": "Menurunkan fpp dari CDF Kontinu & Mengapa f(x) Boleh Lebih dari 1",
+      "is_unreviewed_angle": false,
+      "context_summary": "Pada variabel random kontinu, fungsi padat peluang (*fpp*) diperoleh dari turunan pertama CDF: $f(x) = F'(x)$, sedangkan peluang selang adalah $P(a < X \\le b) = F(b) - F(a)$. Berbeda dengan *fmp* diskrit yang wajib $\\le 1$, nilai *fpp* kontinu **bukanlah peluang** melainkan kerapatan (*density*), sehingga $f(x)$ sangat boleh bernilai $> 1$ asalkan $f(x) \\ge 0$ dan total integral $\\int_{-\\infty}^{\\infty} f(x)\\,dx = 1$.",
+      "exact_formula_or_rule": "$f(x) = \\frac{d}{dx}F(x) \\ge 0$ (boleh $> 1$); $\\quad P(a < X \\le b) = F(b) - F(a)$.",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbedaan Krusial fmp Diskrit vs fpp Kontinu",
+        "left_title": "fmp Diskrit p(x)",
+        "right_title": "fpp Kontinu f(x)",
+        "rows": [
+          {
+            "aspect": "Makna nilai",
+            "left": "Peluang eksak P(X = x)",
+            "right": "Kerapatan peluang (bukan peluang titik)"
+          },
+          {
+            "aspect": "Batas atas nilai",
+            "left": "Wajib 0 <= p(x) <= 1",
+            "right": "Boleh f(x) > 1 selama luas total = 1"
+          },
+          {
+            "aspect": "Peluang satu titik",
+            "left": "P(X = a) = p(a) bisa > 0",
+            "right": "P(X = a) = 0 selalu"
+          },
+          {
+            "aspect": "Hubungan ke CDF",
+            "left": "Loncatan tangga F(a) - F(a⁻)",
+            "right": "Turunan pertama f(x) = F'(x)"
+          }
+        ]
+      },
+      "question": "Variabel random kontinu $X$ memiliki CDF $F(x) = 1 - \\left(\\frac{2}{x}\\right)^3$ untuk $x \\ge 2$ dan $0$ untuk $x < 2$. Berapakah nilai $f(2^+)$ dan peluang $P(2 < X \\le 4)$?",
+      "options": [
+        "f(2⁺) = 3/4 dan P(2 < X <= 4) = 1/8",
+        "f(2⁺) tidak sah karena bernilai 1,5 > 1, meskipun P(2 < X <= 4) = 7/8",
+        "f(2⁺) = 1,5 dan P(2 < X <= 4) = 1/8",
+        "f(2⁺) = 1,5 (sah meskipun > 1) dan P(2 < X <= 4) = 7/8"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Salah menurunkan 8x^(-3) (lupa memangkatkan 2^3 = 8) sekaligus tertukar antara F(4) dan 1 - F(4)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Hitungan f(2⁺) = 1,5 dan P(2 < X <= 4) = 7/8 sudah benar, tetapi keliru menyangka fpp kontinu tidak boleh melebihi 1."
+        },
+        {
+          "status": "salah",
+          "reason": "1/8 adalah nilai P(X > 4) = 1 - F(4), bukan P(2 < X <= 4) = F(4) - F(2)."
+        },
+        {
+          "status": "benar",
+          "reason": "F(x) = 1 - 8x^(-3) -> f(x) = F'(x) = 24x^(-4), sehingga f(2⁺) = 24/16 = 1,5 (sah untuk fpp kontinu). Peluang P(2 < X <= 4) = F(4) - F(2) = (1 - 1/8) - 0 = 7/8."
+        }
+      ],
+      "key_takeaway": "Pada distribusi kontinu, $f(x) = F'(x)$ boleh lebih besar dari 1 karena $f(x)$ adalah kerapatan, sedangkan peluang ditentukan oleh luas integral."
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 4",
+      "title": "Uji Independensi pada Tabel Peluang Bersama Diskrit via Proporsionalitas Baris",
+      "is_unreviewed_angle": false,
+      "context_summary": "Dua variabel random diskrit $X$ dan $Y$ saling bebas (independen) jika dan hanya jika $f(x, y) = g(x) \\cdot h(y)$ berlaku untuk **setiap** pasangan $(x, y)$ dalam tabel. Secara cepat dan praktis, independensi pada tabel kontingensi peluang bersama berarti perbandingan nilai antarkolom pada setiap baris harus identik (baris saling proporsional) dan jumlah seluruh sel sama dengan $1$.",
+      "exact_formula_or_rule": "Independen $\\iff f(x, y) = g(x) h(y)\\; \\forall (x, y) \\iff \\frac{f(0,0)}{f(0,1)} = \\frac{f(1,0)}{f(1,1)}$ dan $\\sum f(x, y) = 1$.",
+      "visual": {
+        "type": "matrix",
+        "caption": "Tabel Peluang Bersama Diskrit f(x, y) dengan Dua Parameter Tak Diketahui",
+        "row_labels": [
+          "X = 0 (g(0) = 0,30)",
+          "X = 1 (g(1) = 0,70)"
+        ],
+        "col_labels": [
+          "Y = 0",
+          "Y = 1"
+        ],
+        "cells": [
+          [
+            "0,12",
+            "0,18"
+          ],
+          [
+            "a = ?",
+            "b = ?"
+          ]
+        ]
+      },
+      "question": "Diketahui tabel fungsi massa peluang bersama variabel diskrit $(X, Y)$ memiliki entri $f(0,0) = 0{,}12$, $f(0,1) = 0{,}18$, $f(1,0) = a$, dan $f(1,1) = b$. Agar $X$ dan $Y$ **saling bebas (independen)**, pasangan nilai $(a, b)$ yang tepat adalah ...",
+      "options": [
+        "a = 0,35 dan b = 0,35",
+        "a = 0,28 dan b = 0,42",
+        "a = 0,42 dan b = 0,28",
+        "a = 0,12 dan b = 0,18"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Jumlah seluruh peluang memang tepat 1,00 sehingga sah sebagai fmp, tetapi proporsi baris X=1 (1:1) berbeda dari baris X=0 (2:3), sehingga X dan Y tidak independen."
+        },
+        {
+          "status": "benar",
+          "reason": "Dari baris X=0, g(0)=0,30 sehingga h(0)=0,12/0,30=0,40 dan h(1)=0,60. Karena g(1)=1-0,30=0,70, independensi menuntut a = 0,70×0,40 = 0,28 dan b = 0,70×0,60 = 0,42."
+        },
+        {
+          "status": "salah",
+          "reason": "Proporsi kolom terbalik (3:2 alih-alih 2:3), sehingga f(1,0) = 0,42 != g(1)h(0)."
+        },
+        {
+          "status": "salah",
+          "reason": "Proporsi antarbaris memang sama, tetapi jumlah seluruh peluang hanya 0,60 != 1 sehingga bukan distribusi peluang yang sah."
+        }
+      ],
+      "key_takeaway": "Pada tabel fmp bersama, $X$ dan $Y$ independen jika dan hanya jika rasio tiap baris identik dan total semua sel sama dengan $1$."
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 5",
+      "title": "Ketidaksamaan Chebyshev vs Aturan Empiris Normal",
+      "is_unreviewed_angle": true,
+      "context_summary": "Ketika bentuk distribusi variabel random $X$ **tidak diketahui** namun mean $\\mu$ dan varians $\\sigma^2$ berhingga diketahui, kita tidak boleh memakai Aturan Empiris Normal ($68\\%, 95\\%, 99{,}7\\%$). Sebagai gantinya, gunakan **Ketidaksamaan Chebyshev** yang berlaku universal untuk semua distribusi: peluang di luar $k$ simpangan baku maksimal $1/k^2$, sehingga peluang di dalam selang $(\\mu - k\\sigma, \\mu + k\\sigma)$ minimal $1 - 1/k^2$.",
+      "exact_formula_or_rule": "$P(|X - \\mu| \\ge k\\sigma) \\le \\frac{1}{k^2} \\iff P(|X - \\mu| < k\\sigma) \\ge 1 - \\frac{1}{k^2}$ untuk setiap $k > 0$.",
+      "visual": {
+        "type": "curve",
+        "caption": "Perbandingan Batas Universal Chebyshev vs Distribusi Normal pada ±1σ, ±2σ, ±3σ",
+        "variant": "normal",
+        "markers": [
+          "±1σ (Norm 68,3% | Cheb ≥ 0%)",
+          "±2σ (Norm 95,4% | Cheb ≥ 75%)",
+          "±3σ (Norm 99,7% | Cheb ≥ 88,9%)"
+        ]
+      },
+      "question": "Waktu eksekusi suatu kueri ($X$) memiliki rata-rata $\\mu = 50$ detik dan varians $\\sigma^2 = 25$ detik$^2$, tanpa informasi mengenai bentuk distribusinya. Menggunakan Ketidaksamaan Chebyshev, batas bawah untuk peluang $P(35 < X < 65)$ adalah ...",
+      "options": [
+        "8/9 (sekitar 88,9%)",
+        "1/9 (sekitar 11,1%)",
+        "99,7%",
+        "16/25 (64%)"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Simpangan baku σ = sqrt(25) = 5, jarak dari mean = 15 = 3σ (k = 3). Menurut Chebyshev, P(|X - 50| < 3σ) >= 1 - 1/3^2 = 1 - 1/9 = 8/9."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Sudah tepat menemukan k = 15/5 = 3, tetapi 1/9 adalah batas ATAS untuk peluang ekor luar P(|X - 50| >= 15), bukan batas bawah peluang di dalam selang (35, 65)."
+        },
+        {
+          "status": "salah",
+          "reason": "99,7% adalah aturan empiris khusus distribusi Normal, sedangkan distribusi X pada soal tidak diketahui."
+        },
+        {
+          "status": "salah",
+          "reason": "Kesalahan ini muncul jika keliru memasukkan varians σ^2 = 25 (bukan simpangan baku σ = 5) saat menentukan k."
+        }
+      ],
+      "key_takeaway": "Selalu ambil akar varians ($\\sigma = \\sqrt{\\sigma^2}$) sebelum menghitung $k$, dan bedakan batas ekor luar ($\\le 1/k^2$) vs selang dalam ($\\ge 1 - 1/k^2$)."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 6",
+      "title": "Distribusi Beta(α, β) & Relasinya dengan Fungsi Gamma",
+      "is_unreviewed_angle": true,
+      "context_summary": "Distribusi $\\text{Beta}(\\alpha, \\beta)$ adalah distribusi kontinu utama pada selang $(0, 1)$ untuk memodelkan proporsi atau probabilitas tak diketahui, dengan *fpp* $f(x) = \\frac{\\Gamma(\\alpha+\\beta)}{\\Gamma(\\alpha)\\Gamma(\\beta)} x^{\\alpha-1}(1-x)^{\\beta-1}$. Jebakan paling sering terjadi saat membaca pangkat: suku $x^a(1-x)^b$ berkorespondensi dengan parameter $\\alpha = a + 1$ dan $\\beta = b + 1$ (jangan lupa menambah $+1$!). Nilai harapannya sangat rapi, yaitu $E(X) = \\frac{\\alpha}{\\alpha + \\beta}$.",
+      "exact_formula_or_rule": "$X \\sim \\text{Beta}(\\alpha, \\beta) \\implies c = \\frac{\\Gamma(\\alpha+\\beta)}{\\Gamma(\\alpha)\\Gamma(\\beta)},\\; E(X) = \\frac{\\alpha}{\\alpha+\\beta},\\; \\text{Var}(X) = \\frac{\\alpha\\beta}{(\\alpha+\\beta)^2(\\alpha+\\beta+1)}$.",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan Distribusi Gamma vs Distribusi Beta",
+        "left_title": "Gamma(α, β)",
+        "right_title": "Beta(α, β)",
+        "rows": [
+          {
+            "aspect": "Domain (Support)",
+            "left": "x > 0 (waktu tunggu / besaran positif)",
+            "right": "0 < x < 1 (proporsi / peluang)"
+          },
+          {
+            "aspect": "Inti bentuk fpp",
+            "left": "x^(α-1) · e^(-x/β)",
+            "right": "x^(α-1) · (1 - x)^(β-1)"
+          },
+          {
+            "aspect": "Konstanta normalisasi",
+            "left": "1 / [Γ(α) β^α]",
+            "right": "Γ(α + β) / [Γ(α) Γ(β)]"
+          },
+          {
+            "aspect": "Nilai Harapan E(X)",
+            "left": "α · β",
+            "right": "α / (α + β)"
+          }
+        ]
+      },
+      "question": "Proporsi waktu aktif (*uptime*) suatu layanan dimodelkan oleh variabel random kontinu $X$ dengan *fpp* $f(x) = c\\,x^2(1 - x)$ untuk $0 < x < 1$ ($0$ lainnya). Nilai konstanta normalisasi $c$ dan nilai harapan $E(X)$ secara berturut-turut adalah ...",
+      "options": [
+        "c = 12 dan E(X) = 2/5",
+        "c = 12 dan E(X) = 2/3",
+        "c = 12 dan E(X) = 3/5",
+        "c = 6 dan E(X) = 3/5"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Tertukar menempatkan β = 2 sebagai pembilang alih-alih α = 3 pada rumus E(X) = α/(α+β)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Konstanta c = 12 benar (bisa dari integral langsung), tetapi E(X) = 2/3 salah karena lupa menambah +1 pada pangkat (mengira α=2, β=1 sehingga 2/(2+1) = 2/3)."
+        },
+        {
+          "status": "benar",
+          "reason": "Dari x^(α-1)(1-x)^(β-1) = x^2(1-x)^1 diperoleh α = 3 dan β = 2. Maka c = Γ(5)/[Γ(3)Γ(2)] = 4!/(2!·1!) = 24/2 = 12, dan E(X) = 3/(3+2) = 3/5."
+        },
+        {
+          "status": "salah",
+          "reason": "Salah menghitung konstanta Beta: Γ(5) = 4! = 24, bukan 12, sehingga 24/2 = 12 (bukan 6)."
+        }
+      ],
+      "key_takeaway": "Pada bentuk $x^a(1-x)^b$ distribusi Beta, selalu identifikasi $\\alpha = a+1$ dan $\\beta = b+1$ sebelum memakai rumus $\\Gamma$ dan $E(X)$."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 7",
+      "title": "Sifat Ketunggalan MGF: Mengapa X₁ + X₂ Berbeda Distribusi dengan 2X₁",
+      "is_unreviewed_angle": false,
+      "context_summary": "Fungsi Pembangkit Momen (MGF) secara unik mengidentifikasi distribusi suatu variabel random. Jika $X_1, X_2$ saling bebas berdistribusi sama, MGF penjumlahannya adalah $M_{X_1+X_2}(t) = [M_X(t)]^2$, sedangkan MGF perkalian skalar $2X_1$ adalah $M_{2X_1}(t) = M_X(2t)$. Untuk $X_i \\sim \\text{Poisson}(\\lambda)$, $X_1 + X_2$ tetap berdistribusi $\\text{Poisson}(2\\lambda)$, tetapi $2X_1$ **bukan** Poisson karena variansnya menjadi $4\\lambda \\ne 2\\lambda$ dan bentuk MGF-nya berbeda.",
+      "exact_formula_or_rule": "$M_{X_1+X_2}(t) = [e^{\\lambda(e^t-1)}]^2 = e^{2\\lambda(e^t-1)}$ ($\\text{Poisson}(2\\lambda)$), sedangkan $M_{2X_1}(t) = e^{\\lambda(e^{2t}-1)} \\ne e^{2\\lambda(e^t-1)}$.",
+      "visual": {
+        "type": "compare",
+        "caption": "Kontras Distribusi via MGF: Y = X₁ + X₂ vs Z = 2X₁ (dengan Xᵢ iid Poisson(3))",
+        "left_title": "Y = X₁ + X₂ (Jumlah Independen)",
+        "right_title": "Z = 2X₁ (Skala 2×)",
+        "rows": [
+          {
+            "aspect": "Rumus MGF",
+            "left": "exp(6(e^t - 1))",
+            "right": "exp(3(e^(2t) - 1))"
+          },
+          {
+            "aspect": "Nilai Harapan",
+            "left": "E(Y) = 6",
+            "right": "E(Z) = 6"
+          },
+          {
+            "aspect": "Varians",
+            "left": "Var(Y) = 3 + 3 = 6",
+            "right": "Var(Z) = 2² · 3 = 12"
+          },
+          {
+            "aspect": "Distribusi Poisson(6)?",
+            "left": "YA (MGF identik)",
+            "right": "BUKAN (MGF & varians berbeda)"
+          }
+        ]
+      },
+      "question": "Misalkan $X_1, X_2 \\stackrel{\\text{iid}}{\\sim} \\text{Poisson}(\\lambda = 3)$ dengan MGF $M_X(t) = e^{3(e^t - 1)}$. Dibandingkan dua variabel baru $Y = X_1 + X_2$ dan $Z = 2X_1$, pernyataan yang paling akurat berdasarkan sifat ketunggalan MGF adalah ...",
+      "options": [
+        "Baik Y maupun Z sama-sama bukan Poisson dan memiliki varians 12",
+        "Baik Y maupun Z sama-sama berdistribusi Poisson(6) karena keduanya memiliki ekspektasi sama yaitu 6",
+        "Z ~ Poisson(6) dengan M_Z(t) = e^{6(e^t-1)}, sedangkan Y bukan Poisson",
+        "Y ~ Poisson(6) dengan Var(Y) = 6, sedangkan Z bukan Poisson karena M_Z(t) = e^{3(e^{2t}-1)} dan Var(Z) = 12"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Jumlah dua peubah Poisson independen selalu tetap Poisson dengan parameter λ₁ + λ₂ = 6 dan varians 6."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Ekspektasi keduanya memang sama-sama 6, tetapi kesamaan mean tidak menjamin kesamaan distribusi; pada Z, varians (12) tidak sama dengan mean (6) sehingga mustahil Poisson."
+        },
+        {
+          "status": "salah",
+          "reason": "Tertukar rumus: M_{2X}(t) mengganti t menjadi 2t di dalam argumen, bukan mengalikan koefisien eksponen luar dengan 2."
+        },
+        {
+          "status": "benar",
+          "reason": "M_Y(t) = [M_X(t)]^2 = e^{6(e^t-1)} tepat merupakan MGF Poisson(6) dengan Var(Y)=6; sebaliknya M_Z(t) = M_X(2t) = e^{3(e^{2t}-1)} != e^{6(e^t-1)} dan Var(Z) = 4×3 = 12."
+        }
+      ],
+      "key_takeaway": "Penjumlahan $X_1 + X_2$ menguadratkan MGF ($[M_X(t)]^2$), sedangkan penskalaan $2X_1$ mengganti argumen ($M_X(2t)$)—distribusinya tidak sama!"
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 8",
+      "title": "Transformasi 2D Rasio Peubah via Jacobian: Arah Turunan Parsial",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pada transformasi dua peubah kontinu $(X_1, X_2) \\mapsto (U, V)$, kita wajib menyatakan peubah **lama** sebagai fungsi peubah **baru**: $x_1 = w_1(u, v)$ dan $x_2 = w_2(u, v)$, lalu menghitung $|J| = \\left|\\det\\frac{\\partial(x_1, x_2)}{\\partial(u, v)}\\right|$. Jebakan klasik adalah menghitung determinan terbalik $\\det\\frac{\\partial(u, v)}{\\partial(x_1, x_2)}$ tanpa membaliknya ($1/\\det$), yang langsung merusak normalisasi *fpp* baru.",
+      "exact_formula_or_rule": "$f_{U,V}(u, v) = f_{X_1,X_2}(w_1(u,v), w_2(u,v)) \\cdot \\left|\\det\\frac{\\partial(x_1, x_2)}{\\partial(u, v)}\\right|$",
+      "visual": {
+        "type": "flow",
+        "caption": "4 Langkah Eksak Mencari Distribusi Rasio U = T₁/T₂ dari Dua Server Exp(λ=2)",
+        "steps": [
+          {
+            "title": "1. Peubah Bantu & Invers",
+            "sub": "V = T₂ -> t₁ = uv, t₂ = v"
+          },
+          {
+            "title": "2. Hitung Jacobian |J|",
+            "sub": "det([[v, u], [0, 1]]) = v"
+          },
+          {
+            "title": "3. Susun fpp Bersama",
+            "sub": "f(u,v) = 4v · e^(-2v(u+1))"
+          },
+          {
+            "title": "4. Integralkan V (0..∞)",
+            "sub": "f_U(u) = 4/[2(u+1)]² = 1/(1+u)²"
+          }
+        ]
+      },
+      "question": "Waktu layanan dua server independen $T_1$ dan $T_2$ memiliki *fpp* bersama $f(t_1, t_2) = 4e^{-2(t_1 + t_2)}$ untuk $t_1, t_2 > 0$. Untuk menganalisis rasio kecepatan $U = \\frac{T_1}{T_2}$ ditetapkan peubah bantu $V = T_2$. Nilai mutlak Jacobian $|J|$ dan *fpp* marjinal $f_U(u)$ untuk $u > 0$ secara berturut-turut adalah ...",
+      "options": [
+        "|J| = 1/v dan f_U(u) = 1/(1 + u)",
+        "|J| = v dan f_U(u) = 1/(1 + u)²",
+        "|J| = u dan f_U(u) = u/(1 + u)²",
+        "|J| = 1 dan f_U(u) = 2/(1 + u)"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "1/v adalah determinan arah maju ∂(u,v)/∂(t₁,t₂); lupa membaliknya menjadi |J| = v, dan akibatnya integral f_U(u) = 1/(1+u) divergen (bukan fpp sah)."
+        },
+        {
+          "status": "benar",
+          "reason": "Inversnya t₁ = uv, t₂ = v sehingga |J| = |det([[v, u], [0, 1]])| = v. Integral marjinal ∫₀^∞ 4v e^(-2(u+1)v) dv = 4·Γ(2)/[2(u+1)]^2 = 1/(1+u)^2 untuk u > 0 (laju 2 saling menghilangkan)."
+        },
+        {
+          "status": "salah",
+          "reason": "Salah meletakkan turunan parsial ∂t₁/∂u = v dan ∂t₁/∂v = u di dalam matriks Jacobian sehingga determinannya keliru menjadi u."
+        },
+        {
+          "status": "salah",
+          "reason": "Lupa mengalikan faktor Jacobian pada transformasi non-linier sehingga hasil integrasinya tidak terdefinisi sebagai distribusi peluang yang sah."
+        }
+      ],
+      "key_takeaway": "Jacobian transformasi selalu memakai turunan peubah lama terhadap peubah baru $\\left|\\det\\frac{\\partial(x_1, x_2)}{\\partial(u, v)}\\right|$, lalu pastikan $\\int f_U(u)\\,du = 1$."
+    },
+    {
+      "id": "md_9",
+      "bab": "Tambahan UAS",
+      "title": "MLE vs Method of Moments (MoM) saat Domain Bergantung pada Parameter",
+      "is_unreviewed_angle": true,
+      "context_summary": "Dua metode utama pendugaan titik adalah **Method of Moments (MoM)** (menyamakan momen populasi dengan momen sampel) dan **Maximum Likelihood Estimation (MLE)** (memaksimumkan fungsi *likelihood* $L(\\theta)$). Pada $X_1, \\dots, X_n \\stackrel{\\text{iid}}{\\sim} \\text{Uniform}(0, \\theta)$, MoM menghasilkan $\\hat{\\theta}_{\\text{MoM}} = 2\\bar{X}$. Jebakan klasik muncul di MLE: karena domain $0 < x_i < \\theta$ bergantung pada $\\theta$, turunan $\\frac{d}{d\\theta}\\ln L(\\theta) = -n/\\theta$ tidak pernah nol; nilai maksimum justru dicapai di batas bawah domain yaitu $\\hat{\\theta}_{\\text{MLE}} = X_{(n)} = \\max_i X_i$.",
+      "exact_formula_or_rule": "Untuk $X_i \\stackrel{\\text{iid}}{\\sim} \\text{Uniform}(0, \\theta)$: $\\hat{\\theta}_{\\text{MoM}} = 2\\bar{X}$ (tak bias), $\\quad \\hat{\\theta}_{\\text{MLE}} = X_{(n)} = \\max_i X_i$ (bias ke bawah).",
+      "visual": {
+        "type": "compare",
+        "caption": "Kontras Penduga MoM vs MLE pada Distribusi Uniform(0, θ)",
+        "left_title": "Method of Moments (MoM)",
+        "right_title": "Maximum Likelihood (MLE)",
+        "rows": [
+          {
+            "aspect": "Prinsip penentuan",
+            "left": "Setarakan E(X) = θ/2 dengan x̄",
+            "right": "Maksimumkan L(θ) = θ^(-n) · I(θ ≥ x_(n))"
+          },
+          {
+            "aspect": "Rumus penduga",
+            "left": "θ̂_MoM = 2 x̄",
+            "right": "θ̂_MLE = X_(n) = max(X₁, ..., Xₙ)"
+          },
+          {
+            "aspect": "Jebakan kalkulus",
+            "left": "Lupa faktor pengali 2",
+            "right": "Mencari d/dθ ln L(θ) = 0 (gagal!)"
+          },
+          {
+            "aspect": "Ketakbiasan",
+            "left": "Tak bias: E(2x̄) = θ",
+            "right": "Bias: E(X_(n)) = [n/(n+1)] θ"
+          }
+        ]
+      },
+      "question": "Diperoleh sampel acak berukuran $n = 4$ dari distribusi $\\text{Uniform}(0, \\theta)$ dengan nilai pengamatan `{2, 5, 7, 10}`. Nilai penduga $\\hat{\\theta}$ menurut Metode Momen (MoM) dan Metode Kemungkinan Maksimum (MLE) berturut-turut adalah ...",
+      "options": [
+        "θ̂_MoM = 12 dan θ̂_MLE = 10",
+        "θ̂_MoM = 12, sedangkan θ̂_MLE tidak ada karena turunan log-likelihood -n/θ tidak pernah bernilai nol",
+        "θ̂_MoM = 6 dan θ̂_MLE = 10",
+        "θ̂_MoM = 10 dan θ̂_MLE = 12"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Rata-rata sampel x̄ = (2+5+7+10)/4 = 6, sehingga θ̂_MoM = 2x̄ = 12. Fungsi L(θ) = θ^(-4) menurun monoton pada θ >= 10, sehingga mencapai maksimum di batas bawah θ̂_MLE = max(sampel) = 10."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Hitungan θ̂_MoM = 12 tepat, tetapi menyimpulkan MLE tidak ada adalah jebakan kalkulus klasik: saat support bergantung pada θ, maksimum dicapai di titik batas θ = X_(n) = 10."
+        },
+        {
+          "status": "salah",
+          "reason": "Karena mean Uniform(0, θ) adalah θ/2 (bukan θ), θ̂_MoM harus 2x̄ = 12, bukan x̄ = 6."
+        },
+        {
+          "status": "salah",
+          "reason": "Tertukar antara nilai penduga MoM (12) dan penduga MLE (10)."
+        }
+      ],
+      "key_takeaway": "Saat domain distribusi bergantung pada $\\theta$ (seperti $\\text{Uniform}(0, \\theta)$), cari MLE lewat batas fungsi indikator ($X_{(n)}$), bukan lewat turunan $= 0$."
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "Informasi Fisher & Batas Bawah Cramér-Rao (CRLB) untuk Efisiensi Penduga",
+      "is_unreviewed_angle": true,
+      "context_summary": "Untuk menilai apakah suatu penduga tak bias $\\hat{\\theta}$ sudah mencapai efisiensi terbaik (ragam minimum/UMVUE), digunakan **Batas Bawah Cramér-Rao (CRLB)**. Langkahnya: hitung Informasi Fisher satu amatan $I(\\theta) = -E\\left[\\frac{\\partial^2 \\ln f(X;\\theta)}{\\partial \\theta^2}\\right]$, kalikan dengan ukuran sampel $n$, lalu ambil kebalikannya sebagai batas bawah varians. Setiap penduga tak bias memenuhi $\\text{Var}(\\hat{\\theta}) \\ge \\frac{1}{n I(\\theta)}$.",
+      "exact_formula_or_rule": "$I(\\theta) = -E\\!\\left[\\frac{\\partial^2 \\ln f(X;\\theta)}{\\partial \\theta^2}\\right]$; $\\quad \\text{CRLB} = \\frac{1}{n\\,I(\\theta)} \\le \\text{Var}(\\hat{\\theta})$.",
+      "visual": {
+        "type": "flow",
+        "caption": "4 Langkah Menentukan Cramér-Rao Lower Bound (CRLB)",
+        "steps": [
+          {
+            "title": "1. Log-fmp/fpp",
+            "sub": "Tulis ln f(x; θ)"
+          },
+          {
+            "title": "2. Turunan Kedua",
+            "sub": "Hitung ∂² ln f / ∂θ²"
+          },
+          {
+            "title": "3. Fisher Info I(θ)",
+            "sub": "Ambil -E[∂² ln f / ∂θ²]"
+          },
+          {
+            "title": "4. Hitung CRLB",
+            "sub": "CRLB = 1 / [n · I(θ)]"
+          }
+        ]
+      },
+      "question": "Diketahui sampel acak $X_1, \\dots, X_n \\stackrel{\\text{iid}}{\\sim} \\text{Poisson}(\\lambda)$ dengan $\\ln f(x; \\lambda) = x\\ln\\lambda - \\lambda - \\ln(x!)$. Berapakah Informasi Fisher untuk satu pengamatan $I(\\lambda)$ serta Batas Bawah Cramér-Rao (CRLB) bagi varians sembarang penduga tak bias $\\hat{\\lambda}$?",
+      "options": [
+        "I(λ) = 1/λ dan CRLB = λ",
+        "I(λ) = 1/λ² dan CRLB = λ²/n",
+        "I(λ) = 1/λ dan CRLB = λ/n",
+        "I(λ) = λ dan CRLB = 1/(nλ)"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Informasi Fisher satu amatan I(λ) = 1/λ sudah tepat, tetapi lupa mengalikan dengan ukuran sampel n di penyebut CRLB = 1/[n I(λ)]."
+        },
+        {
+          "status": "salah",
+          "reason": "Lupa mensubstitusikan E(X) = λ pada pembilang E[X/λ^2], sehingga pangkat λ di penyebut tetap kuadrat."
+        },
+        {
+          "status": "benar",
+          "reason": "Turunan pertama x/λ - 1, turunan kedua -x/λ^2, maka I(λ) = -E[-X/λ^2] = E(X)/λ^2 = λ/λ^2 = 1/λ. Akibatnya CRLB = 1/(n · 1/λ) = λ/n (tepat dicapai oleh x̄)."
+        },
+        {
+          "status": "salah",
+          "reason": "Tertukar antara varians distribusi Poisson (λ) dengan Informasi Fisher-nya (1/λ)."
+        }
+      ],
+      "key_takeaway": "CRLB selalu membagi $1$ dengan total informasi $n I(\\theta)$; jika $\\text{Var}(\\hat{\\theta}) = \\text{CRLB}$, penduga tak bias tersebut pasti paling efisien."
+    }
   ]
 }

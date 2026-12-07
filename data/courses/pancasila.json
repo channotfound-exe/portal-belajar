@@ -3512,5 +3512,629 @@
       "readonly_unsupported": false,
       "required_packages": []
     }
+  ],
+  "visual_overview": {
+    "headline": "Peta Konseptual Pendidikan Pancasila (MKWN4110): Dari Akar Historis & Dasar Negara hingga Sistem Filsafat, Ideologi Terbuka, dan Etika IPTEK",
+    "visual": {
+      "type": "hierarchy",
+      "caption": "Lima Pilar Kajian Pendidikan Pancasila (MKWN4110)",
+      "root": "Pendidikan Pancasila (MKWN4110)",
+      "branches": [
+        {
+          "name": "Fondasi & Historis (Sesi 1–2)",
+          "detail": "4 landasan (historis, kultural, yuridis, filosofis), BPUPK I–II, Piagam Jakarta, pengesahan PPKI 18 Agustus 1945."
+        },
+        {
+          "name": "Dasar Negara & Tata Hukum (Sesi 3 & Tambahan)",
+          "detail": "4 kausa asal Pancasila, Stufenbau Kelsen/Nawiasky (Staatsfundamentalnorm), Pasal 2 & 7 UU 12/2011."
+        },
+        {
+          "name": "Ideologi & Sistem Filsafat (Sesi 4–5)",
+          "detail": "Ideologi terbuka & batasnya, sistem etika politik, kesatuan hierarkis-piramidal, manusia monopluralis."
+        },
+        {
+          "name": "Paradigma Ilmu & Pembangunan (Sesi 6–7)",
+          "detail": "Paradigma Thomas Kuhn, IPTEK tidak bebas nilai, pembangunan berkelanjutan & manusia seutuhnya."
+        },
+        {
+          "name": "Aktualisasi & Etika Digital (Sesi 8 & Tambahan)",
+          "detail": "Aktualisasi objektif vs subjektif, ketahanan nasional, etika Sains Data/AI & kepatuhan UU PDP."
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Empat Landasan Pendidikan Pancasila: Membedakan Kultural vs Historis",
+      "is_unreviewed_angle": true,
+      "context_summary": "Penyelenggaraan Pendidikan Pancasila berdiri di atas empat landasan: **Historis** (jejak peristiwa sejarah perjuangan dan perumusan negara), **Kultural** (nilai adat istiadat, tradisi, dan kearifan lokal masyarakat Nusantara), **Yuridis** (amanat konstitusi dan UU Pendidikan Tinggi), serta **Filosofis** (kajian rasional ontologi-epistemologi-aksiologi). Mahasiswa kerap tertukar antara landasan Kultural dan Historis saat soal mengangkat tradisi adat kuno.",
+      "exact_formula_or_rule": "Historis = kronologi peristiwa perjuangan/negara; Kultural = adat & tradisi sosial masyarakat; Yuridis = dasar hukum/UU; Filosofis = sistem pemikiran mendalam.",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "Empat Landasan Penyelenggaraan Pendidikan Pancasila",
+        "root": "Landasan Pendidikan Pancasila",
+        "branches": [
+          {
+            "name": "Landasan Historis",
+            "detail": "Rangkaian peristiwa sejarah perjuangan, BPUPK, Proklamasi, dan PPKI."
+          },
+          {
+            "name": "Landasan Kultural",
+            "detail": "Tradisi gotong royong, adat istiadat, dan budaya sosiologis Nusantara."
+          },
+          {
+            "name": "Landasan Yuridis",
+            "detail": "Mandat Pembukaan UUD 1945 dan Pasal 35 ayat (3) UU No. 12 Tahun 2012."
+          },
+          {
+            "name": "Landasan Filosofis",
+            "detail": "Kajian mendalam hakikat manusia, sumber kebenaran, dan sistem nilai."
+          }
+        ]
+      },
+      "question": "Dalam perkuliahan Pendidikan Pancasila, seorang dosen mengkaji sistem pengairan tradisional *Subak* di Bali, budaya *Mapalus* di Minahasa, dan *Marsiadapari* di masyarakat Batak untuk memperlihatkan bahwa prinsip gotong royong serta musyawarah berakar dari kehidupan sosial bangsa Indonesia. Pendekatan kajian tersebut secara tepat mencerminkan penguatan ...",
+      "options": [
+        "Landasan Kultural",
+        "Landasan Historis",
+        "Landasan Yuridis",
+        "Landasan Filosofis"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Menggali nilai Pancasila dari tradisi, adat istiadat, dan kearifan sosial budaya berbagai suku Nusantara merupakan inti dari Landasan Kultural."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Meskipun tradisi tersebut telah diwariskan secara turun-temurun, fokus pada praktik adat dan kearifan masyarakat termasuk Landasan Kultural; Landasan Historis menyoroti kronologi peristiwa sejarah perjuangan dan ketatanegaraan."
+        },
+        {
+          "status": "salah",
+          "reason": "Landasan Yuridis merujuk pada dasar hukum tertulis seperti UUD 1945, Tap MPR, dan UU No. 12 Tahun 2012 tentang Pendidikan Tinggi."
+        },
+        {
+          "status": "salah",
+          "reason": "Landasan Filosofis menekankan penelaahan rasional-sistematis mengenai ontologi, epistemologi, dan aksiologi Pancasila."
+        }
+      ],
+      "key_takeaway": "Adat, tradisi, dan kearifan lokal Nusantara adalah Landasan Kultural, sedangkan rangkaian peristiwa ketatanegaraan/perjuangan adalah Landasan Historis."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 2",
+      "title": "Dinamika BPUPK–Panitia Sembilan vs PPKI: Mengapa Pengesahan Baru Sah 18 Agustus 1945",
+      "is_unreviewed_angle": true,
+      "context_summary": "BPUPK (dan Panitia Sembilan di dalamnya) dibentuk pada masa pendudukan Jepang dengan mandat sebatas **menyelidiki dan menyusun rancangan** dasar negara serta UUD; hasilnya (termasuk Piagam Jakarta 22 Juni 1945) masih berstatus rancangan pra-kemerdekaan. Setelah Proklamasi 17 Agustus 1945 dan penambahan 6 anggota Indonesia tanpa sepengetahuan Jepang, **PPKI** bertindak sebagai badan perwakilan rakyat Indonesia yang memiliki wewenang konstitutif untuk **mengesahkan** UUD 1945 dan rumusan final Pancasila pada 18 Agustus 1945.",
+      "exact_formula_or_rule": "BPUPK / Panitia Sembilan = Tahap Perumusan (Rancangan); PPKI (18 Agustus 1945) = Tahap Pengesahan Yuridis Konstitutif.",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbedaan Kewenangan & Status Produk Hukum BPUPK vs PPKI",
+        "left_title": "BPUPK & Panitia Sembilan",
+        "right_title": "PPKI (18 Agustus 1945)",
+        "rows": [
+          {
+            "aspect": "Mandat utama",
+            "left": "Menyelidiki & merancang persiapan kemerdekaan",
+            "right": "Mengesahkan UUD 1945, dasar negara & pemimpin"
+          },
+          {
+            "aspect": "Konteks waktu",
+            "left": "Sebelum Proklamasi (Mei–Juli 1945)",
+            "right": "Sesudah Proklamasi Kemerdekaan RI"
+          },
+          {
+            "aspect": "Status rumusan Pancasila",
+            "left": "Piagam Jakarta (masih rancangan/kompromi awal)",
+            "right": "Pembukaan UUD 1945 (sah mengikat yuridis)"
+          },
+          {
+            "aspect": "Keanggotaan",
+            "left": "Bentukan pemerintah pendudukan Jepang",
+            "right": "Ditambah 6 tokoh Indonesia tanpa izin Jepang"
+          }
+        ]
+      },
+      "question": "Mengapa rumusan lima sila dalam Piagam Jakarta (22 Juni 1945) secara hukum tata negara belum berstatus sebagai dasar negara Republik Indonesia yang sah dan mengikat hingga berlangsungnya Sidang PPKI pada 18 Agustus 1945?",
+      "options": [
+        "Karena Piagam Jakarta sudah sah berlaku sebagai hukum dasar sejak 22 Juni 1945 tetapi belum diumumkan ke publik lewat radio",
+        "Karena Panitia Sembilan dan BPUPK hanya berwenang menyusun rancangan sebelum proklamasi, sedangkan wewenang konstitutif mengesahkan dasar negara dan UUD berada di PPKI pascaproklamasi",
+        "Karena Panitia Sembilan hanya mewakili golongan nasionalis tanpa keterlibatan tokoh Islam sehingga langsung dibatalkan",
+        "Karena PPKI menolak seluruh isi Piagam Jakarta dan menggantinya dengan naskah Pembukaan UUD yang sama sekali baru"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Benar bahwa pada 22 Juni 1945 naskah itu belum berlaku luas di publik, tetapi salah besar menganggap Piagam Jakarta sudah berstatus hukum dasar yang sah sebelum Proklamasi dan pengesahan PPKI."
+        },
+        {
+          "status": "benar",
+          "reason": "Pada 22 Juni 1945 negara RI belum merdeka dan BPUPK hanya badan penyelidik/perancang; keabsahan yuridis dasar negara baru lahir saat PPKI mengesahkan UUD 1945 pada 18 Agustus 1945."
+        },
+        {
+          "status": "salah",
+          "reason": "Panitia Sembilan justru merupakan forum kompromi inklusif yang memadukan wakil golongan kebangsaan dan golongan Islam."
+        },
+        {
+          "status": "salah",
+          "reason": "PPKI tetap mempertahankan hampir seluruh teks Piagam Jakarta sebagai Pembukaan UUD 1945 dan hanya mengubah tujuh kata pada sila pertama demi persatuan."
+        }
+      ],
+      "key_takeaway": "BPUPK dan Panitia Sembilan merancang Pancasila (Piagam Jakarta), sedangkan PPKI pada 18 Agustus 1945 mengesahkannya secara yuridis sebagai dasar negara."
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 3",
+      "title": "Empat Kausa Asal Mula Pancasila menurut Prof. Notonagoro",
+      "is_unreviewed_angle": true,
+      "context_summary": "Untuk menjelaskan proses terjadinya Pancasila secara filosofis, Prof. Notonagoro menerapkan teori empat sebab (*kausa*) Aristoteles: **Kausa Materialis** (asal bahan berupa adat, budaya, dan agama bangsa Indonesia), **Kausa Formalis** (asal bentuk dan susunan kata yang dirumuskan dalam sidang BPUPK & Panitia Sembilan), **Kausa Efisien** (asal karya pengesahan oleh PPKI 18 Agustus 1945 yang menjadikannya dasar negara sah), dan **Kausa Finalis** (asal tujuan yakni dijadikan dasar filsafat negara).",
+      "exact_formula_or_rule": "Materialis (bahan: budaya/religi) $\\to$ Formalis (bentuk: rumusan BPUPK) $\\to$ Efisien (karya: pengesahan PPKI) $\\to$ Finalis (tujuan: dasar negara).",
+      "visual": {
+        "type": "scale",
+        "caption": "Empat Kausa Asal Mula Langsung Pancasila (Notonagoro)",
+        "levels": [
+          {
+            "name": "Kausa Materialis",
+            "rule": "Asal mula bahan baku nilai",
+            "example": "Adat istiadat, kebudayaan, & nilai religius bangsa"
+          },
+          {
+            "name": "Kausa Formalis",
+            "rule": "Asal mula bentuk & rumusan",
+            "example": "Perumusan teks oleh Sukarno, BPUPK & Panitia Sembilan"
+          },
+          {
+            "name": "Kausa Efisien",
+            "rule": "Asal mula karya pengesahan",
+            "example": "Penetapan resmi oleh PPKI tanggal 18 Agustus 1945"
+          },
+          {
+            "name": "Kausa Finalis",
+            "rule": "Asal mula tujuan pendirian",
+            "example": "Ditujukan sebagai dasar falsafah & ideologi negara RI"
+          }
+        ]
+      },
+      "question": "Dalam analisis asal mula Pancasila menurut Prof. Notonagoro, tindakan Sidang PPKI pada 18 Agustus 1945 yang secara resmi menetapkan dan mengesahkan calon rumusan dasar negara menjadi dasar negara Republik Indonesia yang berlaku sah dikategorikan sebagai ...",
+      "options": [
+        "Kausa Materialis",
+        "Kausa Formalis",
+        "Kausa Efisien",
+        "Kausa Finalis"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Kausa Materialis merujuk pada bahan baku nilai Pancasila yang telah hidup dalam budaya, adat, dan kehidupan beragama bangsa Indonesia."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Jebakan paling sering: Kausa Formalis berkaitan dengan pemberian bentuk dan susunan rumusan di sidang BPUPK/Panitia Sembilan, bukan tindakan karya pengesahan oleh PPKI."
+        },
+        {
+          "status": "benar",
+          "reason": "Kausa Efisien adalah asal mula karya yang secara konkret menjadikan rancangan Pancasila sah berlaku sebagai dasar negara, yakni keputusan PPKI 18 Agustus 1945."
+        },
+        {
+          "status": "salah",
+          "reason": "Kausa Finalis menunjuk pada tujuan akhir dirumuskannya Pancasila sebagai dasar penyelenggaraan negara."
+        }
+      ],
+      "key_takeaway": "Ingat kunci 4 Kausa Notonagoro: Materialis = bahan budaya, Formalis = bentuk rumusan BPUPK, Efisien = karya pengesahan PPKI, Finalis = tujuan dasar negara."
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 4",
+      "title": "Batas-Batas Keterbukaan Ideologi Pancasila",
+      "is_unreviewed_angle": false,
+      "context_summary": "Sebagai ideologi terbuka, Pancasila adaptif terhadap dinamika ilmu pengetahuan, teknologi, dan perubahan sosial pada tingkat Nilai Instrumental dan Nilai Praksis. Namun keterbukaan ini **tidak tanpa batas**: ia tetap dibatasi oleh (1) stabilitas nasional yang dinamis, (2) larangan terhadap ideologi yang bertentangan seperti Marxisme-Leninisme/Komunisme, (3) pencegahan berkembangnya paham ekstrem yang meresahkan, dan (4) penciptaan norma baru harus melalui **konsensus demokratis** yang sejalan dengan Nilai Dasar.",
+      "exact_formula_or_rule": "Ideologi Terbuka $\\ne$ bebas mengubah Nilai Dasar; norma baru wajib selaras Nilai Dasar + melalui konsensus demokratis.",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan Ideologi Terbuka (Pancasila) vs Ideologi Tertutup",
+        "left_title": "Ideologi Terbuka (Pancasila)",
+        "right_title": "Ideologi Tertutup (Dogmatis)",
+        "rows": [
+          {
+            "aspect": "Sumber nilai",
+            "left": "Digali dari kekayaan rohani & budaya bangsa sendiri",
+            "right": "Dipaksakan oleh penguasa/kelompok kecil tertentu"
+          },
+          {
+            "aspect": "Sifat penafsiran",
+            "left": "Dinamis, dialogis, adaptif terhadap zaman",
+            "right": "Monopolistik, dogmatis, anti-kritik"
+          },
+          {
+            "aspect": "Pembaruan norma",
+            "left": "Lewat konsensus demokratis sesuai Nilai Dasar",
+            "right": "Tuntutan kepatuhan mutlak dari atas ke bawah"
+          },
+          {
+            "aspect": "Batas keterbukaan",
+            "left": "Nilai Dasar tetap; jaga stabilitas & tolak ekstremisme",
+            "right": "Tidak mengenal ruang koreksi atau keterbukaan"
+          }
+        ]
+      },
+      "question": "Pancasila sebagai ideologi terbuka memberi ruang bagi lahirnya kebijakan baru di bidang tata kelola ruang digital dan kecerdasan artifisial. Agar tidak melampaui batas keterbukaan ideologi Pancasila, syarat utama yang harus dipenuhi saat merumuskan norma instrumental baru tersebut adalah ...",
+      "options": [
+        "Merevisi sementara Nilai Dasar dalam Pembukaan UUD 1945 hingga regulasi digital selesai diuji coba",
+        "Mengadopsi penuh standar pasar bebas internasional tanpa perlu penyesuaian Nilai Dasar agar inovasi teknologi tidak terhambat",
+        "Disahkan secara sepihak oleh otoritas tunggal tanpa ruang kritik publik demi menjaga keseragaman tafsir ideologi",
+        "Ditetapkan melalui konsensus demokratis, tetap selaras dengan Nilai Dasar Pancasila, dan menjaga stabilitas nasional yang dinamis"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Nilai Dasar Pancasila pada Pembukaan UUD 1945 bersifat permanen dan tidak boleh diubah dalam keterbukaan ideologi."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Memang mencerminkan keterbukaan pada perkembangan global, tetapi mengabaikan batas utama ideologi Pancasila bahwa inovasi harus tetap selaras dengan Nilai Dasar dan konsensus bangsa."
+        },
+        {
+          "status": "salah",
+          "reason": "Penafsiran tunggal yang menutup ruang kritik publik justru merupakan ciri ideologi tertutup/otoriter, bukan ideologi terbuka."
+        },
+        {
+          "status": "benar",
+          "reason": "Pembaruan pada tingkat Nilai Instrumental wajib melalui konsensus demokratis, menjaga stabilitas nasional dinamis, serta tetap berpijak pada Nilai Dasar yang permanen."
+        }
+      ],
+      "key_takeaway": "Keterbukaan Pancasila hanya mengizinkan pembaruan Nilai Instrumental/Praksis melalui konsensus demokratis tanpa mengubah Nilai Dasar."
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 5",
+      "title": "Pancasila sebagai Sistem Etika Politik: Keutamaan, Deontologi & Teleologi",
+      "is_unreviewed_angle": true,
+      "context_summary": "Dalam filsafat etika dikenal tiga aliran besar: **Etika Deontologi** (menilai moralitas dari kepatuhan pada kewajiban/aturan), **Etika Teleologi** (menilai dari tujuan atau konsekuensi dampaknya), dan **Etika Keutamaan (*Virtue Ethics*)** (menilai dari watak/karakter moral luhur pelakunya). Pancasila sebagai sistem etika politik berakar kuat pada **Etika Keutamaan** (membentuk karakter warga dan pemimpin yang jujur, adil, serta beradab) sekaligus memadukan kewajiban moral dan tujuan kesejahteraan umum.",
+      "exact_formula_or_rule": "Deontologi = kewajiban/aturan; Teleologi = tujuan/akibat; Keutamaan (*Virtue*) = watak moral luhur (corak inti Etika Pancasila).",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "Posisi Etika Pancasila di Antara Tiga Aliran Besar Filsafat Etika",
+        "root": "Pancasila sebagai Sistem Etika",
+        "branches": [
+          {
+            "name": "Etika Keutamaan (Inti)",
+            "detail": "Fokus pembentukan karakter luhur: jujur, adil, toleran, amanah."
+          },
+          {
+            "name": "Dimensi Deontologi",
+            "detail": "Kewajiban menghormati norma hukum, HAM, dan konstitusi."
+          },
+          {
+            "name": "Dimensi Teleologi",
+            "detail": "Tujuan akhir mewujudkan keadilan sosial & kesejahteraan umum."
+          }
+        ]
+      },
+      "question": "Seorang pejabat publik menolak tawaran suap pengadaan proyek infrastruktur digital bukan karena takut pengawasan atau demi pencitraan politik, melainkan karena integritas, kejujuran, dan rasa keadilan telah menyatu menjadi karakter moral pribadinya. Corak aliran etika filosofis yang paling menonjol dalam sikap tersebut — dan menjadi fondasi kuat Pancasila sebagai sistem etika — adalah ...",
+      "options": [
+        "Etika Deontologi formal",
+        "Etika Keutamaan (Virtue Ethics)",
+        "Etika Teleologi Hedonis",
+        "Relativisme Moral Absolut"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Deontologi memang selaras dengan aspek ketaatan kewajiban pada Etika Pancasila, tetapi soal secara spesifik menekankan internalisasi karakter/watak pribadi, bukan sekadar kepatuhan pada aturan formal."
+        },
+        {
+          "status": "benar",
+          "reason": "Etika Keutamaan berpusat pada kualitas watak dan kebiasaan moral luhur (seperti integritas dan kejujuran) yang tertanam dalam diri pelaku, selaras dengan inti Etika Pancasila."
+        },
+        {
+          "status": "salah",
+          "reason": "Hedonisme mengejar kenikmatan atau keuntungan jangka pendek bagi diri sendiri, bertolak belakang dengan integritas publik Pancasila."
+        },
+        {
+          "status": "salah",
+          "reason": "Relativisme moral meniadakan standar kebenaran etis bersama, padahal Pancasila berpijak pada lima nilai moral fundamental yang konsisten."
+        }
+      ],
+      "key_takeaway": "Etika Pancasila bercorak kuat pada Etika Keutamaan (pembentukan karakter luhur) yang diselaraskan dengan kewajiban norma dan tujuan kesejahteraan bersama."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 6",
+      "title": "Dimensi Ontologis, Epistemologis & Aksiologis Pengembangan IPTEK Berparadigma Pancasila",
+      "is_unreviewed_angle": false,
+      "context_summary": "Sebagai paradigma pengembangan ilmu, Pancasila menuntun tiga dimensi filsafat ilmu sekaligus: **Ontologis** (objek kajian IPTEK harus menghormati martabat manusia dan keseimbangan alam), **Epistemologis** (metode penelitian wajib objektif, jujur, dan tidak memanipulasi data), serta **Aksiologis** (arah pemanfaatan hasil ilmu dan teknologi wajib memberi kemaslahatan dan keadilan sosial bagi seluruh rakyat, tidak semata untuk profit segelintir pihak).",
+      "exact_formula_or_rule": "Ontologi IPTEK = apa objeknya; Epistemologi IPTEK = bagaimana metodenya; Aksiologi IPTEK = untuk siapa & apa manfaat etisnya.",
+      "visual": {
+        "type": "scale",
+        "caption": "Tiga Dimensi Filosofis Pancasila dalam Pengembangan IPTEK",
+        "levels": [
+          {
+            "name": "Dimensi Ontologis",
+            "rule": "Hakikat objek penelitian",
+            "example": "Menghormati martabat subjek manusia & kelestarian alam"
+          },
+          {
+            "name": "Dimensi Epistemologis",
+            "rule": "Cara & integritas metode ilmiah",
+            "example": "Objektif, transparan, anti-plagiarisme & anti-p-hacking"
+          },
+          {
+            "name": "Dimensi Aksiologis",
+            "rule": "Nilai guna & dampak sosial",
+            "example": "Akses teknologi merata demi keadilan sosial rakyat"
+          }
+        ]
+      },
+      "question": "Sebuah laboratorium farmasi menghasilkan obat penyakit kronis melalui eksperimen klinis yang jujur dan valid secara statistik, namun sengaja mematok harga monopoli sangat tinggi serta menolak lisensi obat generik sehingga masyarakat berpenghasilan rendah tidak mampu mengaksesnya. Berdasarkan paradigma Pancasila dalam pengembangan ilmu, pelanggaran utama kasus tersebut terjadi pada ...",
+      "options": [
+        "Dimensi Ontologis ilmu pengetahuan",
+        "Dimensi Epistemologis ilmu pengetahuan",
+        "Dimensi Aksiologis ilmu pengetahuan",
+        "Dimensi Metodologis bebas nilai mutlak"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Dimensi Ontologis mempersoalkan hakikat objek yang diteliti, bukan distribusi manfaat sosial hasil obat."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Dimensi Epistemologis berkaitan dengan kejujuran dan ketepatan metode ilmiah—padahal soal menegaskan eksperimen klinisnya jujur dan valid; masalahnya ada pada orientasi pemanfaatan hasilnya."
+        },
+        {
+          "status": "benar",
+          "reason": "Dimensi Aksiologis menilai tujuan, kegunaan, dan tanggung jawab moral pemanfaatan IPTEK agar berpihak pada kemanusiaan serta keadilan sosial."
+        },
+        {
+          "status": "salah",
+          "reason": "Paradigma Pancasila justru menolak paham bahwa IPTEK sepenuhnya bebas nilai (value-free) dari tanggung jawab sosial."
+        }
+      ],
+      "key_takeaway": "Metode riset yang jujur adalah tuntutan Epistemologi, sedangkan keadilan akses dan manfaat teknologi bagi masyarakat adalah tuntutan Aksiologi."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 7",
+      "title": "Pembangunan Berkelanjutan & Ekonomi Kerakyatan dalam Paradigma Pancasila",
+      "is_unreviewed_angle": false,
+      "context_summary": "Paradigma pembangunan nasional berbasis Pancasila menolak model kapitalistik murni yang hanya mengejar angka pertumbuhan PDB dengan mengorbankan rakyat kecil dan lingkungan. Selaras dengan Pasal 33 UUD 1945, pembangunan Pancasila memadukan tiga dimensi secara seimbang: pertumbuhan ekonomi berasas kekeluargaan, pemerataan kesejahteraan sosial yang partisipatif, serta pelestarian daya dukung lingkungan hidup bagi generasi mendatang.",
+      "exact_formula_or_rule": "Pembangunan Pancasila = Pertumbuhan Ekonomi Berasas Kekeluargaan + Pemerataan Sosial + Keberlanjutan Lingkungan.",
+      "visual": {
+        "type": "compare",
+        "caption": "Kontras Pembangunan Kapitalistik Murni vs Paradigma Pancasila",
+        "left_title": "Kapitalistik Murni",
+        "right_title": "Paradigma Pancasila",
+        "rows": [
+          {
+            "aspect": "Ukuran utama sukses",
+            "left": "Pertumbuhan PDB & akumulasi modal",
+            "right": "Manusia seutuhnya lahir-batin & pemerataan"
+          },
+          {
+            "aspect": "Peran negara & warga",
+            "left": "Pasar bebas mendominasi; warga objek",
+            "right": "Asas kekeluargaan (Pasal 33); warga partisipatif"
+          },
+          {
+            "aspect": "Pengelolaan SDA",
+            "left": "Eksploitasi cepat demi margin profit",
+            "right": "Berkelanjutan untuk sebesar-besar kemakmuran rakyat"
+          }
+        ]
+      },
+      "question": "Sebuah pemerintah daerah mensyaratkan proyek hilirisasi tambang memenuhi tiga tolok ukur sekaligus: penyerapan tenaga kerja lokal secara adil, kemitraan usaha koperasi warga sekitar, serta jaminan dana reklamasi lingkungan pascatambang. Kebijakan tersebut paling tepat mencerminkan prinsip ...",
+      "options": [
+        "Pembangunan anti-industrialisasi yang melarang seluruh pemanfaatan sumber daya alam",
+        "Pembangunan berorientasi PDB maksimal yang hanya menambahkan syarat reklamasi sebagai formalitas teknis",
+        "Pembangunan liberalistik yang menyerahkan sepenuhnya pengelolaan sumber daya alam kepada mekanisme pasar bebas",
+        "Pembangunan berkelanjutan berparadigma Pancasila yang menyatukan ekonomi kerakyatan, pemerataan sosial, dan kelestarian lingkungan"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Kebijakan tetap menjalankan hilirisasi industri, namun dengan rambu keadilan sosial dan keberlanjutan lingkungan."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Menyinggung aspek lingkungan, tetapi mereduksi peran koperasi dan keadilan tenaga kerja lokal seolah-olah kebijakan ini sekadar mengejar PDB."
+        },
+        {
+          "status": "salah",
+          "reason": "Intervensi regulasi pro-koperasi dan wajib reklamasi justru bertolak belakang dengan doktrin pasar bebas tanpa campur tangan negara."
+        },
+        {
+          "status": "benar",
+          "reason": "Ketiga tolok ukur tersebut mewujudkan keseimbangan antara kemandirian ekonomi kekeluargaan (koperasi/pekerja lokal), keadilan sosial, dan tanggung jawab ekologis berkelanjutan."
+        }
+      ],
+      "key_takeaway": "Pembangunan Pancasila tidak anti-pertumbuhan, melainkan mewajibkan pertumbuhan berjalan seiring pemerataan ekonomi kerakyatan dan kelestarian lingkungan."
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 8",
+      "title": "Aktualisasi Pancasila Objektif (Kenegaraan) vs Subjektif (Pribadi Warga)",
+      "is_unreviewed_angle": false,
+      "context_summary": "Implementasi Pancasila terbagi menjadi dua jalur yang saling menopang: **Aktualisasi Objektif** (penjabaran Pancasila ke dalam konstitusi, undang-undang, kebijakan publik, dan lembaga negara) serta **Aktualisasi Subjektif** (pengamalan nyata dalam sikap, moralitas, dan perilaku sehari-hari setiap individu warga negara maupun pejabat). Prof. Notonagoro menekankan bahwa aktualisasi subjektif justru lebih menentukan keberhasilan aktualisasi objektif karena hukum sebagus apa pun akan lumpuh jika pelaksananya tidak berintegritas.",
+      "exact_formula_or_rule": "Aktualisasi Objektif = Hukum & Lembaga Negara; Aktualisasi Subjektif = Sikap & Perilaku Moral Individu (kunci efektivitas hukum).",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks Aktualisasi Objektif vs Aktualisasi Subjektif Pancasila",
+        "row_labels": [
+          "Aktualisasi Objektif",
+          "Aktualisasi Subjektif"
+        ],
+        "col_labels": [
+          "Wujud Konkret",
+          "Konsekuensi Jika Lemah"
+        ],
+        "cells": [
+          [
+            "UUD, UU, lembaga negara, kebijakan publik",
+            "Kekosongan aturan & ketidakpastian hukum"
+          ],
+          [
+            "Integritas, toleransi & perilaku individu/pejabat",
+            "Aturan formal baik tetapi lumpuh oleh suap/KKN"
+          ]
+        ]
+      },
+      "question": "Indonesia telah memiliki perangkat hukum antikorupsi yang lengkap berupa UU Tipikor serta lembaga penegak hukum khusus, namun praktik gratifikasi dan pungutan liar masih muncul akibat rendahnya integritas pribadi sebagian oknum pejabat dan pemberi suap. Dalam kerangka implementasi Pancasila, diagnosis paling tepat terhadap kondisi tersebut adalah ...",
+      "options": [
+        "Aktualisasi objektif telah diwujudkan melalui aturan dan lembaga, tetapi aktualisasi subjektif pada kesadaran moral individu masih lemah",
+        "Aktualisasi objektif sama sekali gagal dibentuk sehingga satu-satunya solusi adalah menambah pasal hukuman baru",
+        "Aktualisasi subjektif sudah berjalan sempurna, tetapi konstitusi tidak mengatur larangan korupsi",
+        "Aktualisasi subjektif hanya menjadi kewajiban warga sipil biasa dan tidak mengikat pejabat negara"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Keberadaan UU dan lembaga merupakan wujud aktualisasi objektif, sedangkan praktik suap oleh oknum menunjukkan lemahnya internalisasi moral pribadi (aktualisasi subjektif)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Memang menyoroti perlunya perbaikan sistemik, tetapi keliru menyatakan aktualisasi objektif gagal total dan salah mengira penambahan pasal saja cukup tanpa pembenahan integritas subjektif."
+        },
+        {
+          "status": "salah",
+          "reason": "Justru sebaliknya: aturan hukum formalnya sudah tersedia, sementara perilaku moral individu pelakunya yang bermasalah."
+        },
+        {
+          "status": "salah",
+          "reason": "Aktualisasi subjektif wajib melekat pada setiap manusia Indonesia—termasuk dan terutama penyelenggara negara."
+        }
+      ],
+      "key_takeaway": "Aktualisasi objektif membentuk aturan dan lembaga, tetapi aktualisasi subjektif (moral individu) yang membuat aturan itu benar-benar hidup."
+    },
+    {
+      "id": "md_9",
+      "bab": "Tambahan UAS",
+      "title": "Hierarki Norma Hans Kelsen & Hans Nawiasky: Staatsfundamentalnorm vs Staatsgrundgesetz",
+      "is_unreviewed_angle": true,
+      "context_summary": "Teori *Stufenbau* Hans Kelsen menyatakan sistem hukum berjenjang dari norma terendah hingga norma dasar (*Grundnorm*). Muridnya, Hans Nawiasky, merincinya menjadi 4 jenjang norma hukum negara: (1) *Staatsfundamentalnorm* (pokok kaidah fundamental: Pancasila/Pembukaan UUD 1945), (2) *Staatsgrundgesetz* (aturan dasar negara: Batang Tubuh UUD 1945 & Tap MPR), (3) *Formell Gesetz* (Undang-Undang), dan (4) *Verordnung & Autonome Satzung* (aturan pelaksana & otonom: PP, Perpres, Perda).",
+      "exact_formula_or_rule": "$\\text{Staatsfundamentalnorm (Pancasila)} \\to \\text{Staatsgrundgesetz (Batang Tubuh UUD)} \\to \\text{Formell Gesetz (UU)} \\to \\text{Verordnung/Autonome Satzung (PP/Perpres/Perda)}$.",
+      "visual": {
+        "type": "scale",
+        "caption": "4 Jenjang Norma Hukum Negara menurut Hans Nawiasky di Indonesia",
+        "levels": [
+          {
+            "name": "1. Staatsfundamentalnorm",
+            "rule": "Norma fundamental tertinggi & permanen",
+            "example": "Pancasila (Alinea IV Pembukaan UUD 1945)"
+          },
+          {
+            "name": "2. Staatsgrundgesetz",
+            "rule": "Aturan dasar/pokok penyelenggaraan negara",
+            "example": "Batang Tubuh UUD NRI 1945 & Tap MPR"
+          },
+          {
+            "name": "3. Formell Gesetz",
+            "rule": "Undang-undang formal (dapat memuat sanksi)",
+            "example": "Undang-Undang (UU) / Perppu"
+          },
+          {
+            "name": "4. Verordnung & Autonome Satzung",
+            "rule": "Peraturan pelaksana & peraturan otonom",
+            "example": "PP, Perpres, Perda Provinsi & Kab/Kota"
+          }
+        ]
+      },
+      "question": "Berdasarkan penerapan teori empat jenjang norma Hans Nawiasky (*Die Theorie vom Stufenordnung der Rechtsnormen*) dalam sistem hukum Indonesia, pemetaan jenjang yang PALING TEPAT adalah ...",
+      "options": [
+        "Batang Tubuh UUD 1945 = Staatsfundamentalnorm; Pancasila = Staatsgrundgesetz; UU = Formell Gesetz; PP/Perda = Verordnung",
+        "Pancasila (Pembukaan UUD 1945) = Staatsfundamentalnorm; Batang Tubuh UUD 1945 = Staatsgrundgesetz; UU = Formell Gesetz; PP/Perpres/Perda = Verordnung & Autonome Satzung",
+        "Undang-Undang = Staatsfundamentalnorm; Tap MPR = Formell Gesetz; Pancasila = Verordnung",
+        "Pancasila, UUD 1945, dan Undang-Undang seluruhnya berada pada satu jenjang Staatsgrundgesetz yang setara"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Dua jenjang terbawah (UU dan PP/Perda) sudah benar, tetapi dua jenjang teratas tertukar: Pancasila pada Pembukaan UUD 1945 adalah Staatsfundamentalnorm yang membawahi Batang Tubuh UUD 1945 (Staatsgrundgesetz)."
+        },
+        {
+          "status": "benar",
+          "reason": "Pemetaan ini tepat mengikuti empat jenjang Nawiasky dari norma fundamental tertinggi (Pancasila/Pembukaan UUD 1945) hingga aturan pelaksana dan otonom (PP, Perpres, Perda)."
+        },
+        {
+          "status": "salah",
+          "reason": "Urutan sepenuhnya terbalik; Undang-Undang berada di jenjang ketiga (Formell Gesetz), bukan puncak norma fundamental."
+        },
+        {
+          "status": "salah",
+          "reason": "Teori Stufenbau justru menegaskan sifat berjenjang (hierarkis), bukan kesetaraan antar semua produk hukum."
+        }
+      ],
+      "key_takeaway": "Ingat batas paling sering tertukar: Pancasila (Pembukaan) = *Staatsfundamentalnorm*, sedangkan Batang Tubuh UUD 1945 = *Staatsgrundgesetz*."
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "Arah Relasi Hierarkis-Piramidal Sila Keempat (Meliputi vs Diliputi)",
+      "is_unreviewed_angle": true,
+      "context_summary": "Dalam rumus kesatuan hierarkis-piramidal Prof. Notonagoro, setiap sila ke-$k$ selalu **diliputi dan dijiwai** oleh sila-sila di atasnya ($1 \\dots k-1$), serta **meliputi dan menjiwai** sila-sila di bawahnya ($k+1 \\dots 5$). Khusus untuk **Sila Keempat** (Kerakyatan/Demokrasi), ia **diliputi dan dijiwai** oleh Sila 1, 2, dan 3, serta **meliputi dan menjiwai** Sila 5. Artinya, keputusan suara terbanyak dalam demokrasi tidak sah secara moral Pancasila jika menindas HAM (Sila 2) atau memecah belah persatuan (Sila 3).",
+      "exact_formula_or_rule": "Sila 4 = **diliputi & dijiwai** oleh Sila 1, 2, 3; serta **meliputi & menjiwai** Sila 5.",
+      "visual": {
+        "type": "flow",
+        "caption": "Alur Penjiwaan Hierarkis-Piramidal Lima Sila Pancasila (Notonagoro)",
+        "steps": [
+          {
+            "title": "Sila 1",
+            "sub": "Meliputi & menjiwai Sila 2, 3, 4, 5"
+          },
+          {
+            "title": "Sila 2",
+            "sub": "Dijiwai 1; meliputi & menjiwai 3, 4, 5"
+          },
+          {
+            "title": "Sila 3",
+            "sub": "Dijiwai 1–2; meliputi & menjiwai 4, 5"
+          },
+          {
+            "title": "Sila 4",
+            "sub": "Dijiwai 1–3; meliputi & menjiwai 5"
+          },
+          {
+            "title": "Sila 5",
+            "sub": "Diliputi & dijiwai oleh Sila 1, 2, 3, 4"
+          }
+        ]
+      },
+      "question": "Dalam sebuah forum pemungutan suara (*voting*) daring, 70% peserta menyetujui usulan kebijakan yang mendiskriminasi kelompok minoritas tertentu dari akses layanan publik dasar. Berdasarkan teori susunan **hierarkis-piramidal Notonagoro**, mengapa keputusan mayoritas tersebut tetap cacat menurut filosofi Pancasila?",
+      "options": [
+        "Karena kelima sila berdiri terpisah sehingga urusan demokrasi mayoritas tidak terikat oleh nilai kemanusiaan",
+        "Karena Sila Keempat hanya diliputi oleh Sila Kelima, sehingga keputusan mayoritas baru dianggap cacat apabila merugikan pertumbuhan ekonomi",
+        "Karena Pancasila menolak segala bentuk pengambilan keputusan melalui mekanisme perwakilan atau pemungutan suara",
+        "Karena Sila Keempat (kerakyatan) diliputi dan dijiwai oleh Sila 1, 2, dan 3, sehingga demokrasi tidak boleh melanggar nilai kemanusiaan dan persatuan"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Pemahaman atomistik (terpisah-pisah) bertentangan dengan hakikat kesatuan organis dan hierarkis-piramidal Pancasila."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Arah relasi hierarkisnya terbalik: Sila 4 justru meliputi dan menjiwai Sila 5 (bukan diliputi Sila 5), sementara ia diliputi oleh Sila 1, 2, dan 3."
+        },
+        {
+          "status": "salah",
+          "reason": "Sila 4 tetap mengakui mekanisme perwakilan dan pengambilan keputusan demokratis, tetapi harus berlandaskan hikmat kebijaksanaan serta nilai Sila 1–3."
+        },
+        {
+          "status": "benar",
+          "reason": "Sila 4 berada di bawah penjiwaan Sila 1, 2, dan 3; oleh sebab itu demokrasi Pancasila menolak tirani mayoritas yang mencederai martabat manusia (Sila 2) dan persatuan bangsa (Sila 3)."
+        }
+      ],
+      "key_takeaway": "Demokrasi Pancasila (Sila 4) selalu dijiwai Sila 1–3 sehingga menolak tirani mayoritas, sekaligus menjiwai Sila 5 agar keadilan sosial dicapai secara demokratis."
+    }
   ]
 }

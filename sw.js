@@ -1,5 +1,5 @@
-const CACHE_VERSION = "portal-v8";
-const RUNTIME_CACHE = "portal-runtime-v8";
+const CACHE_VERSION = "portal-v12";
+const RUNTIME_CACHE = "portal-runtime-v12";
 
 const PRECACHE_URLS = [
   "./",

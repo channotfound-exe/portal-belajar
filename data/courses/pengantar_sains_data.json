@@ -3337,5 +3337,597 @@
       "explanation": "Skenario ini memadukan Big Data streaming & Data Lake (Modul 9) untuk skala Velocity/Volume jutaan ulasan teks (Variety), pipeline NLP & vektorisasi (Sesi 7), pemodelan klasifikasi ML/DL (Sesi 6), serta metrik evaluasi klasifikasi yang tepat untuk data tidak seimbang (Sesi 4 & Tambahan UAS).",
       "remedial_section": "Tambahan UAS — Sintesis Pipeline Sains Data End-to-End"
     }
+  ],
+  "visual_overview": {
+    "headline": "Peta End-to-End Sains Data: OSEMN → Eksplorasi & Visual → ML, NLP, Citra & Big Data",
+    "visual": {
+      "type": "flow",
+      "caption": "Alur kompetensi STDA4101 dari pengumpulan data mentah hingga pemodelan AI & arsitektur Big Data Modul 9",
+      "steps": [
+        {
+          "title": "1. Fondasi & Data (Sesi 1–2)",
+          "sub": "OSEMN, CRISP-DM, sumber, struktur & skala Stevens"
+        },
+        {
+          "title": "2. Statistik & Visual (Sesi 3–5)",
+          "sub": "Uji hipotesis, storytelling jujur, ROC, tabular & regresi"
+        },
+        {
+          "title": "3. Machine Learning (Sesi 6)",
+          "sub": "Supervised/Unsupervised, Ensemble, Overfitting & CV"
+        },
+        {
+          "title": "4. Teks & Citra (Sesi 7–8)",
+          "sub": "Pipeline NLP, TF-IDF, Transformer, kanal RGB/HSV & morfologi"
+        },
+        {
+          "title": "5. Big Data & Evaluasi (UAS)",
+          "sub": "5V, HDFS/Spark, Data Lake, Confusion Matrix & F1-Score"
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Siklus OSEMN & Pembedaan Tegas Algoritma vs Model",
+      "is_unreviewed_angle": false,
+      "context_summary": "Kerangka kerja OSEMN memetakan proyek sains data ke lima tahap berurutan: Obtain (mengumpulkan), Scrub (membersihkan), Explore (mengeksplorasi/EDA), Model (melatih pemodelan), dan Interpret (menafsirkan untuk keputusan bisnis). Dalam terminologi teknis, Algoritma adalah prosedur komputasi pembelajaran, sedangkan Model adalah artefak matematis (misalnya bobot koefisien atau aturan pohon) yang dihasilkan setelah algoritma dilatih pada data.",
+      "exact_formula_or_rule": "$\\text{OSEMN}: \\text{Obtain} \\to \\text{Scrub} \\to \\text{Explore} \\to \\text{Model} \\to \\text{Interpret}$; $\\; \\text{Algoritma} + \\text{Data Latih} \\to \\text{Model}$",
+      "visual": {
+        "type": "flow",
+        "caption": "Lima tahap kerangka OSEMN: tahap Scrub umumnya menyita porsi waktu terbesar sebelum pemodelan",
+        "steps": [
+          {
+            "title": "Obtain",
+            "sub": "Akuisisi data dari DB, API, sensor"
+          },
+          {
+            "title": "Scrub",
+            "sub": "Pembersihan missing value, noise & format"
+          },
+          {
+            "title": "Explore",
+            "sub": "EDA statistik & pola korelasi"
+          },
+          {
+            "title": "Model",
+            "sub": "Latih algoritma membentuk model prediktif"
+          },
+          {
+            "title": "Interpret",
+            "sub": "Terjemahkan insight menjadi aksi domain"
+          }
+        ]
+      },
+      "question": "Setelah membersihkan rekam medis dan melakukan EDA, tim sains data rumah sakit menjalankan prosedur Logistic Regression untuk memperoleh persamaan bobot koefisien risiko rawat inap ulang, lalu memaparkan faktor risikonya kepada dokter. Dalam kerangka OSEMN dan terminologi STDA4101, pernyataan yang PALING TEPAT adalah...",
+      "options": [
+        "Tahap yang sedang berjalan adalah Scrub ke Explore, dengan Logistic Regression sebagai Model dan persamaan koefisien sebagai Algoritma.",
+        "Tahap yang sedang berjalan adalah Model ke Interpret, dengan Logistic Regression sebagai Algoritma dan persamaan bobot koefisien hasil pelatihan sebagai Model.",
+        "Tahap yang sedang berjalan adalah Model ke Interpret, dengan persamaan bobot koefisien sebagai Algoritma dan dokter sebagai Evaluasi Data.",
+        "Tahap yang sedang berjalan adalah Explore ke Model, dan baik Logistic Regression maupun bobot koefisien keduanya disebut Model."
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Pembersihan (Scrub) dan EDA (Explore) sudah selesai dilakukan; selain itu pengertian Algoritma dan Model di opsi ini terbalik."
+        },
+        {
+          "status": "benar",
+          "reason": "Melatih Logistic Regression masuk tahap Model dan memaparkan faktor risiko ke dokter masuk tahap Interpret; Logistic Regression adalah Algoritma (prosedur), sedangkan bobot koefisien hasil latihnya adalah Model (representasi pola)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Urutan tahap Model ke Interpret sudah tepat, tetapi terbalik menyebut persamaan koefisien sebagai Algoritma."
+        },
+        {
+          "status": "salah",
+          "reason": "Algoritma dan Model adalah dua entitas berbeda dalam sains data; memaparkan insight ke dokter sudah melangkah ke tahap Interpret."
+        }
+      ],
+      "key_takeaway": "Algoritma adalah 'resep/prosedur belajar' (seperti Logistic Regression), sedangkan Model adalah 'hasil jadi bermuatan parameter' yang siap dipakai memprediksi."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 2",
+      "title": "Klasifikasi Terpadu: Sumber, Struktur Semi-Terstruktur & Skala Rasio",
+      "is_unreviewed_angle": true,
+      "context_summary": "Satu objek data dalam sains data selalu dapat diklasifikasikan pada tiga dimensi terpisah: Sumber (Primer langsung/Streaming vs Sekunder pihak lain), Struktur (Terstruktur seperti SQL, Semi-Terstruktur seperti JSON/XML ber-tag, dan Tidak Terstruktur seperti teks bebas/citra), serta Skala Pengukuran Stevens. Format JSON dan XML sering salah dikira tidak terstruktur padahal memiliki pasangan key-value atau tag hierarkis.",
+      "exact_formula_or_rule": "Semi-Terstruktur (`JSON`, `XML`): memiliki *tag*/*key* penanda struktur fleksibel; Skala Rasio: nol mutlak ($0\\text{ ms} =$ tanpa jeda)",
+      "visual": {
+        "type": "scale",
+        "caption": "Empat skala pengukuran data beserta uji kelayakan operasi statistiknya",
+        "levels": [
+          {
+            "name": "Nominal",
+            "rule": "Hanya kategori pembeda",
+            "example": "Status HTTP kategori / nama metode API"
+          },
+          {
+            "name": "Ordinal",
+            "rule": "Kategori berperingkat tanpa jarak tetap",
+            "example": "Prioritas tiket (Low, Medium, High)"
+          },
+          {
+            "name": "Interval",
+            "rule": "Jarak seragam tanpa nol mutlak",
+            "example": "Suhu Celcius, skor indeks standar"
+          },
+          {
+            "name": "Rasio",
+            "rule": "Jarak seragam + nol mutlak sejati",
+            "example": "Waktu respon server (ms), jumlah klik"
+          }
+        ]
+      },
+      "question": "Sebuah sistem pemantauan server internal merekam log respons API secara *real-time* langsung dari sensor aplikasi dalam format **XML** yang memuat atribut `waktu_respon_ms` (misalnya `0`, `120`, `240` milidetik). Kombinasi klasifikasi (Sumber, Struktur, Skala atribut `waktu_respon_ms`) yang PALING TEPAT adalah...",
+      "options": [
+        "Data Sekunder, Tidak Terstruktur, dan Skala Interval",
+        "Data Primer/Streaming, Tidak Terstruktur, dan Skala Rasio",
+        "Data Primer/Streaming, Semi-Terstruktur, dan Skala Interval",
+        "Data Primer/Streaming, Semi-Terstruktur, dan Skala Rasio"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Ketiga dimensi keliru: log direkam langsung (bukan sekunder), XML ber-tag (semi-terstruktur), dan durasi milidetik memiliki nol mutlak (rasio)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Sumber dan skala Rasio sudah tepat, tetapi XML tidak tergolong data tidak terstruktur penuh melainkan Semi-Terstruktur."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Sumber Primer/Streaming dan struktur Semi-Terstruktur sudah tepat, tetapi keliru menggolongkan durasi milidetik sebagai Interval karena waktu respon memiliki nol mutlak (Rasio)."
+        },
+        {
+          "status": "benar",
+          "reason": "Rekaman langsung real-time dari sistem sendiri adalah data Primer/Streaming, format XML adalah Semi-Terstruktur karena memakai tag penanda, dan waktu respon (ms) berskala Rasio karena 0 ms berarti tidak ada jeda sehingga 240 ms tepat 2× dari 120 ms."
+        }
+      ],
+      "key_takeaway": "Ingat dua jebakan Sesi 2: JSON/XML adalah Semi-Terstruktur, dan segala besaran durasi/ukuran dengan nol sejati berskala Rasio."
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 3",
+      "title": "Kesalahan Tipe I ($\\alpha$) vs Tipe II ($\\beta$) pada Sistem Keputusan Otomatis",
+      "is_unreviewed_angle": true,
+      "context_summary": "Dalam uji hipotesis, $H_0$ melambangkan status quo atau kondisi normal awal, sedangkan $H_1$ melambangkan klaim perubahan/deteksi positif. Kesalahan Tipe I ($\\alpha$, *False Positive*) terjadi saat kita menolak $H_0$ padahal $H_0$ sejatinya benar; sebaliknya Kesalahan Tipe II ($\\beta$, *False Negative*) terjadi saat kita gagal menolak $H_0$ padahal $H_1$ sejatinya benar.",
+      "exact_formula_or_rule": "Tipe I ($\\alpha$): tolak $H_0$ saat $H_0$ **benar** (*False Positive*); Tipe II ($\\beta$): gagal tolak $H_0$ saat $H_0$ **salah** (*False Negative*)",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks pemetaan Kesalahan Tipe I dan Tipe II pada filter spam (H₀: email penting/bukan spam)",
+        "row_labels": [
+          "Sistem: Tandai Spam (Tolak H₀)",
+          "Sistem: Masuk Kotak Masuk (Terima H₀)"
+        ],
+        "col_labels": [
+          "Nyata: Email Penting (H₀ Benar)",
+          "Nyata: Email Spam (H₁ Benar)"
+        ],
+        "cells": [
+          [
+            "Kesalahan Tipe I (α / FP): Surat penting dibuang!",
+            "Deteksi Tepat (True Positive)"
+          ],
+          [
+            "Keputusan Tepat (True Negative)",
+            "Kesalahan Tipe II (β / FN): Spam lolos masuk"
+          ]
+        ]
+      },
+      "question": "Sebuah filter email merumuskan hipotesis $H_0$: 'Email adalah pesan sah/penting (bukan spam)' melawan $H_1$: 'Email adalah spam'. Apabila filter secara keliru memindahkan surat panggilan wawancara kerja asli ke folder spam, kesalahan apakah yang terjadi?",
+      "options": [
+        "Kesalahan Tipe I ($\\alpha$ / *False Positive*), karena sistem menolak $H_0$ padahal $H_0$ sejatinya benar.",
+        "Kesalahan Tipe II ($\\beta$ / *False Negative*), karena sistem gagal mendeteksi bahwa email tersebut penting.",
+        "Kesalahan Tipe I ($\\alpha$), karena sistem menerima $H_0$ padahal $H_1$ sejatinya benar.",
+        "Kesalahan sampling non-probabilitas akibat volume email yang terlalu kecil."
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Surat panggilan wawancara asli berarti $H_0$ benar; memindahkannya ke folder spam berarti menolak $H_0$, yang merupakan definisi eksak Kesalahan Tipe I ($\\alpha$ / False Positive)."
+        },
+        {
+          "status": "salah",
+          "reason": "Kesalahan Tipe II ($\\beta$) pada perumusan ini terjadi jika email spam sejati ($H_1$ benar) dibiarkan lolos masuk ke kotak masuk utama."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Penamaan Kesalahan Tipe I ($\\alpha$) sudah benar, tetapi alasannya terbalik — menerima $H_0$ saat $H_1$ benar adalah definisi Tipe II ($\\beta$)."
+        },
+        {
+          "status": "salah",
+          "reason": "Kejadian tersebut merupakan galat keputusan klasifikasi/uji hipotesis, bukan masalah teknik penarikan sampel."
+        }
+      ],
+      "key_takeaway": "Selalu baca $H_0$ terlebih dahulu: menolak $H_0$ yang benar = Tipe I ($\\alpha$); gagal menolak $H_0$ yang salah = Tipe II ($\\beta$)."
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 4",
+      "title": "Membaca Kurva ROC, Trade-off TPR vs FPR, dan Makna AUROC",
+      "is_unreviewed_angle": true,
+      "context_summary": "Kurva ROC (*Receiver Operating Characteristic*) memetakan *True Positive Rate* (TPR/Sensitivity) pada sumbu Y terhadap *False Positive Rate* (FPR = $1 - \\text{Specificity}$) pada sumbu X di berbagai ambang batas probabilitas. Garis diagonal $y = x$ melambangkan tebakan acak ($\\text{AUROC} = 0{,}5$), sedangkan kurva yang makin melengkung ke pojok kiri atas $(0, 1)$ menunjukkan daya pisah model yang makin unggul.",
+      "exact_formula_or_rule": "Sumbu Y $= \\text{TPR} = \\frac{TP}{TP+FN}$, $\\;$ Sumbu X $= \\text{FPR} = \\frac{FP}{FP+TN} = 1 - \\text{Specificity}$",
+      "visual": {
+        "type": "curve",
+        "caption": "Kurva ROC: titik mendekati pojok kiri atas (FPR kecil, TPR besar) menunjukkan performa unggul di atas diagonal acak",
+        "variant": "roc",
+        "markers": [
+          "Pojok ideal (FPR=0, TPR=1)",
+          "Titik operasi (0,10; 0,85)",
+          "Diagonal acak (AUROC = 0,5)"
+        ]
+      },
+      "question": "Pada evaluasi model deteksi penipuan transaksi, salah satu titik ambang batas pada kurva ROC terletak di koordinat $(\\text{FPR} = 0{,}10,\\; \\text{TPR} = 0{,}85)$. Interpretasi operasional yang PALING TEPAT untuk titik tersebut adalah...",
+      "options": [
+        "Model hanya menangkap $10\\%$ transaksi penipuan sejati dan salah memblokir $85\\%$ transaksi sah.",
+        "Model memiliki Precision $85\\%$ dan Accuracy keseluruhan tepat $90\\%$ terlepas dari proporsi kelasnya.",
+        "Model berhasil mendeteksi $85\\%$ transaksi penipuan sejati (Sensitivity $85\\%$), namun salah menandai $10\\%$ transaksi sah sebagai penipuan (Specificity $90\\%$).",
+        "Model berhasil mendeteksi $85\\%$ transaksi penipuan sejati dengan Specificity sebesar $10\\%$."
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Tertukar antara sumbu X (FPR = 0,10) dan sumbu Y (TPR = 0,85)."
+        },
+        {
+          "status": "salah",
+          "reason": "Kurva ROC tidak langsung menampilkan Precision maupun Accuracy karena keduanya bergantung pada rasio ketidakseimbangan kelas."
+        },
+        {
+          "status": "benar",
+          "reason": "$\\text{TPR} = 0{,}85$ berarti $85\\%$ kasus positif/penipuan tertangkap (Sensitivity $85\\%$), sedangkan $\\text{FPR} = 0{,}10$ berarti $10\\%$ transaksi sah salah ditandai sehingga $\\text{Specificity} = 1 - 0{,}10 = 0{,}90$ ($90\\%$)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Interpretasi TPR = $85\\%$ sudah benar, tetapi $\\text{Specificity} = 1 - \\text{FPR} = 90\\%$, bukan $10\\%$."
+        }
+      ],
+      "key_takeaway": "Pada ROC, sumbu Y adalah TPR (makin tinggi makin bagus) dan sumbu X adalah FPR = $1 - \\text{Specificity}$ (makin rendah makin bagus)."
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 5",
+      "title": "Menghitung Trirata ($TRI$) dan Mendeteksi Arah Kemiringan Data Tabular",
+      "is_unreviewed_angle": false,
+      "context_summary": "Pada statistik deskriptif data numerik Sesi 5, Trirata ($TRI$) merangkum pemusatan berbasis kuartil dengan memberi bobot ganda pada Median ($Q_2$) lalu merata-ratakannya bersama Kuartil Bawah ($Q_1$) dan Kuartil Atas ($Q_3$). Membandingkan Mean dengan Median sekaligus memperlihatkan arah kemiringan (*skewness*): jika $\\text{Mean} < \\text{Median}$, distribusi menceng ke kiri.",
+      "exact_formula_or_rule": "$TRI = \\frac{q_A + 2Md + q_B}{4} = \\frac{Q_3 + 2Q_2 + Q_1}{4}$",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan ukuran pemusatan & penyebaran berbasis momen vs berbasis kuartil",
+        "left_title": "Berbasis Momen (Mean, s²)",
+        "right_title": "Berbasis Kuartil (Md, TRI, IQR)",
+        "rows": [
+          {
+            "aspect": "Rumus Inti",
+            "left": "x̄ = Σx/n; s² = Σ(x−x̄)²/(n−1)",
+            "right": "TRI = (Q₃ + 2Md + Q₁)/4; IQR = Q₃ − Q₁"
+          },
+          {
+            "aspect": "Kepekaan Outlier",
+            "left": "Sangat sensitif terhadap nilai ekstrem",
+            "right": "Stabil/robust terhadap pencilan ekor"
+          },
+          {
+            "aspect": "Kondisi Ideal",
+            "left": "Data numerik simetris mendekati Normal",
+            "right": "Data menceng (skewed) atau berpencilan"
+          }
+        ]
+      },
+      "question": "Diberikan 7 nilai kuis sampel terurut: `[40, 50, 60, 70, 74, 78, 80]` dengan kuartil bawah $q_B = 50$, median $Md = 70$, dan kuartil atas $q_A = 78$ (Mean $\\approx 64{,}57$). Nilai Trirata ($TRI$) dan arah kemiringan (*skewness*) data tersebut adalah...",
+      "options": [
+        "$TRI = 67$ dan distribusi menceng ke kiri (*negatively skewed*).",
+        "$TRI = 66$ dan distribusi menceng ke kiri (*negatively skewed*).",
+        "$TRI = 49{,}5$ dan distribusi menceng ke kanan (*positively skewed*).",
+        "$TRI = 67$ dan distribusi menceng ke kanan (*positively skewed*)."
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "$TRI = (78 + 2(70) + 50)/4 = 268/4 = 67$; karena $\\text{Mean} (64{,}57) < \\text{Median} (70)$, ekor data menjulur ke kiri (*negatively skewed*)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Arah kemiringan menceng ke kiri sudah benar, tetapi $66$ muncul dari rata-rata polos $(78 + 70 + 50)/3$ yang melupakan bobot $2$ pada Median dan pembagi $4$."
+        },
+        {
+          "status": "salah",
+          "reason": "Nilai $49{,}5 = (78 + 70 + 50)/4$ lupa mengalikan Median dengan $2$, dan arah kemiringannya pun terbalik."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Perhitungan $TRI = 67$ sudah tepat, tetapi karena $\\text{Mean} < \\text{Median}$, distribusinya menceng ke kiri, bukan ke kanan."
+        }
+      ],
+      "key_takeaway": "Trirata selalu berpenyebut 4 karena Median dihitung dua kali: $(Q_3 + 2\\text{Md} + Q_1)/4$."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 6",
+      "title": "Diagnosis Overfitting vs Underfitting lewat Kurva Train–Validation & K-Fold CV",
+      "is_unreviewed_angle": true,
+      "context_summary": "Model Machine Learning yang baik dinilai dari kemampuan generalisasinya pada data baru (validasi/uji), bukan semata skor pada data latih. Underfitting terjadi saat model terlalu sederhana sehingga skor latih maupun validasi sama-sama rendah, sedangkan Overfitting terjadi saat model terlalu kompleks menghafal noise sehingga skor latih mendekati 100% sementara skor validasi justru turun drastis.",
+      "exact_formula_or_rule": "Underfit: $\\text{Acc}_{\\text{train}} \\text{ rendah},\\; \\text{Acc}_{\\text{val}} \\text{ rendah}$; Overfit: $\\text{Acc}_{\\text{train}} \\gg \\text{Acc}_{\\text{val}}$",
+      "visual": {
+        "type": "curve",
+        "caption": "Kurva kompleksitas model: galat latih terus turun, tetapi galat validasi membentuk huruf U (titik optimal di lembah)",
+        "variant": "overfit",
+        "markers": [
+          "Underfitting (terlalu sederhana)",
+          "Sweet Spot (generalisasi terbaik)",
+          "Overfitting (menghafal noise)"
+        ]
+      },
+      "question": "Dalam eksperimen 5-Fold Cross-Validation Decision Tree, tercatat pasangan akurasi (Latih, Validasi): `depth=2` (64%, 63%), `depth=5` (88%, 86%), `depth=12` (97%, 82%), dan `depth=25` (100%, 71%). Diagnosis dan pilihan model terbaik untuk produksi adalah...",
+      "options": [
+        "Pilih `depth=25` karena mencapai akurasi latih sempurna 100% tanpa galat.",
+        "Pilih `depth=5` karena generalisasi validasi tertinggi (86%) dengan celah kecil; `depth=2` mengalami underfitting, sedangkan `depth=25` mengalami overfitting berat.",
+        "Pilih `depth=12` karena rata-rata akurasi latih dan validasinya (89,5%) lebih tinggi daripada `depth=5` (87%).",
+        "Pilih `depth=2` karena selisih akurasi latih dan validasinya paling kecil (hanya 1%)."
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Akurasi latih 100% disertai validasi anjlok ke 71% adalah tanda klasik overfitting berat — model hanya menghafal data latih."
+        },
+        {
+          "status": "benar",
+          "reason": "`depth=5` berada pada titik keseimbangan bias-varians dengan akurasi validasi tertinggi (86%) dan selisih latih–validasi tipis (2%); `depth=2` underfitting (keduanya rendah), sedangkan `depth=12` dan `depth=25` makin overfitting."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "`depth=12` memang masih lebih baik dari `depth=25`, namun memilih model tidak boleh merata-ratakan skor latih dan validasi karena skor validasi `depth=12` (82%) sudah turun di bawah `depth=5` (86%)."
+        },
+        {
+          "status": "salah",
+          "reason": "Celah kecil 1% pada `depth=2` terjadi pada performa yang sama-sama buruk (64% vs 63%), menandakan underfitting/bias tinggi."
+        }
+      ],
+      "key_takeaway": "Pilih hyperparameter dengan skor validasi/CV terbaik dan celah train–val sehat — jangan terkecoh oleh akurasi latih 100%."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 6",
+      "title": "Taksonomi Supervised Learning: Memilih Algoritma & Metrik Regresi vs Klasifikasi",
+      "is_unreviewed_angle": false,
+      "context_summary": "Supervised Learning terbagi atas Regresi (target numerik kontinu, dievaluasi dengan MAE, MSE, RMSE, atau $R^2$) dan Klasifikasi (target kelas diskret/kategorik, dievaluasi dengan Accuracy, Precision, Recall, F1-Score, atau AUROC). Jebakan UAS paling klasik adalah mengira Logistic Regression adalah algoritma regresi, padahal ia algoritma klasifikasi probabilistik.",
+      "exact_formula_or_rule": "Target kontinu $\\to$ Regresi (RMSE/MAE/$R^2$); Target kelas diskret $\\to$ Klasifikasi (Logistic Regression, F1/AUROC)",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "Peta cepat kategori Machine Learning dan pasangan target/metrik utamanya",
+        "root": "Kategori Machine Learning",
+        "branches": [
+          {
+            "name": "Supervised: Regresi",
+            "detail": "Target kontinu (harga, limit Rp) → Linear Reg, RF Regressor | RMSE, MAE"
+          },
+          {
+            "name": "Supervised: Klasifikasi",
+            "detail": "Target kategori (lulus/gagal) → Logistic Reg, SVM, RF | F1, AUROC"
+          },
+          {
+            "name": "Unsupervised",
+            "detail": "Tanpa label → K-Means, DBSCAN (clustering) & PCA (reduksi dimensi)"
+          },
+          {
+            "name": "Reinforcement Learning",
+            "detail": "Agen belajar via interaksi lingkungan, aksi, reward & penalty"
+          }
+        ]
+      },
+      "question": "Tim data fintech membangun dua model sekaligus: **Model P** memprediksi besaran limit kartu kredit (jutaan rupiah), sedangkan **Model Q** memprediksi status persetujuan pengajuan (Disetujui / Ditolak) beserta peluangnya. Pasangan algoritma dan metrik evaluasi yang PALING TEPAT untuk (Model P, Model Q) adalah...",
+      "options": [
+        "Model P: Logistic Regression (RMSE); Model Q: Linear Regression (F1-Score).",
+        "Model P: K-Means Clustering (RMSE); Model Q: PCA (Accuracy).",
+        "Model P: Linear Regression (F1-Score/AUROC); Model Q: Logistic Regression (RMSE/MAE).",
+        "Model P: Linear Regression (RMSE/MAE); Model Q: Logistic Regression (F1-Score/AUROC)."
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Algoritma terbalik: Logistic Regression adalah algoritma klasifikasi (bukan untuk memprediksi angka rupiah kontinu), sedangkan Linear Regression untuk regresi."
+        },
+        {
+          "status": "salah",
+          "reason": "K-Means dan PCA adalah metode Unsupervised Learning (tanpa target label), tidak tepat untuk prediksi berlabel."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Pemilihan algoritma untuk Model P dan Model Q sudah tepat, tetapi metrik evaluasinya tertukar antara metrik klasifikasi dan metrik regresi."
+        },
+        {
+          "status": "benar",
+          "reason": "Limit kredit (rupiah) adalah target numerik kontinu sehingga menggunakan Regresi (Linear Regression + RMSE/MAE), sedangkan status Disetujui/Ditolak adalah klasifikasi biner (Logistic Regression + F1-Score/AUROC)."
+        }
+      ],
+      "key_takeaway": "Walau bernama 'Regression', Logistic Regression memprediksi probabilitas KELAS (Klasifikasi), bukan nilai kontinu."
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 7",
+      "title": "Pipeline Praproses Teks NLP & Logika Matematis Pembobotan TF-IDF",
+      "is_unreviewed_angle": false,
+      "context_summary": "Teks mentah tidak dapat langsung masuk ke algoritma ML sebelum melewati pipeline praproses (case folding, cleaning, tokenization, stopword removal, stemming/lemmatization) dan vektorisasi. Pembobotan TF-IDF mengalikan frekuensi kata dalam dokumen ($\\text{TF}$) dengan kebalikan frekuensi dokumen ($\\text{IDF} = \\log(N/\\text{df})$), sehingga kata umum yang muncul di semua dokumen otomatis berbobot nol.",
+      "exact_formula_or_rule": "$\\text{TF-IDF}(t, d, D) = \\text{TF}(t, d) \\times \\log_{10}\\!\\left(\\frac{N}{\\text{df}(t)}\\right)$",
+      "visual": {
+        "type": "flow",
+        "caption": "Urutan standar pipeline NLP Sesi 7 dari ulasan mentah menjadi vektor numerik TF-IDF",
+        "steps": [
+          {
+            "title": "Case Folding & Cleaning",
+            "sub": "Ubah huruf kecil, buang simbol & noise"
+          },
+          {
+            "title": "Tokenization",
+            "sub": "Pecah kalimat menjadi daftar token kata"
+          },
+          {
+            "title": "Stopword Removal",
+            "sub": "Saring kata fungsi umum ('yang', 'dan')"
+          },
+          {
+            "title": "Stemming / Lemma",
+            "sub": "Reduksi ke akar kata / kata dasar kamus"
+          },
+          {
+            "title": "Vektorisasi TF-IDF",
+            "sub": "Beri bobot tinggi pada kata pembeda khas"
+          }
+        ]
+      },
+      "question": "Dalam korpus berjumlah $N = 1.000$ berita ekonomi (memakai $\\log_{10}$), pada Dokumen A kata `'yang'` muncul $5$ kali dan tersebar di seluruh $1.000$ dokumen ($\\text{df} = 1.000$), sedangkan kata `'inflasi'` muncul $2$ kali dan hanya muncul di $10$ dokumen ($\\text{df} = 10$). Skor TF-IDF kata `'yang'` dan `'inflasi'` pada Dokumen A berturut-turut adalah...",
+      "options": [
+        "$5$ dan $2$",
+        "$0$ dan $2$",
+        "$0$ dan $4$",
+        "$5$ dan $4$"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Angka 5 dan 2 hanyalah frekuensi mentah Bag of Words (TF) tanpa dikalikan faktor penalti IDF."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Skor 0 untuk `'yang'` sudah benar, namun untuk `'inflasi'` lupa mengalikan $\\text{IDF} = 2$ dengan $\\text{TF} = 2$ (seharusnya $2 \\times 2 = 4$)."
+        },
+        {
+          "status": "benar",
+          "reason": "$\\text{TF-IDF}(\\text{'yang'}) = 5 \\times \\log_{10}(1000/1000) = 5 \\times 0 = 0$; sedangkan $\\text{TF-IDF}(\\text{'inflasi'}) = 2 \\times \\log_{10}(1000/10) = 2 \\times 2 = 4$."
+        },
+        {
+          "status": "salah",
+          "reason": "Untuk `'yang'`, $\\log_{10}(1) = 0$ bukan $1$, sehingga bobotnya harus nol."
+        }
+      ],
+      "key_takeaway": "Kata yang muncul di semua dokumen memiliki $\\log(N/N) = 0$ sehingga otomatis dinetralkan oleh TF-IDF; kata jarang namun muncul berulang di satu dokumen mendapat skor tertinggi."
+    },
+    {
+      "id": "md_9",
+      "bab": "Sesi 8",
+      "title": "Dimensi Tensor Citra Digital (RGB vs Grayscale) & Normalisasi Piksel 8-Bit",
+      "is_unreviewed_angle": true,
+      "context_summary": "Citra berwarna RGB 8-bit menyimpan 3 nilai intensitas (Merah, Hijau, Biru) per piksel dalam rentang $0$–$255$, sehingga dimensi tensornya $H \\times W \\times 3$. Mengonversinya ke Grayscale menyusutkan kanal menjadi 1 ($H \\times W \\times 1$), sementara normalisasi membagi tiap intensitas dengan $255$ agar seluruh piksel berada pada skala $[0, 1]$ sehingga pelatihan model lebih stabil.",
+      "exact_formula_or_rule": "Dimensi RGB: $H \\times W \\times 3$; Grayscale: $H \\times W \\times 1$; Normalisasi 8-bit: $I_{\\text{norm}} = \\frac{I}{255} \\in [0, 1]$",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan representasi citra RGB vs Grayscale dan operasi morfologi biner",
+        "left_title": "Citra RGB (3 Kanal)",
+        "right_title": "Citra Grayscale (1 Kanal)",
+        "rows": [
+          {
+            "aspect": "Bentuk Tensor",
+            "left": "H × W × 3 (3 angka per piksel)",
+            "right": "H × W × 1 (1 intensitas per piksel)"
+          },
+          {
+            "aspect": "Total Nilai (64×64)",
+            "left": "12.288 nilai intensitas",
+            "right": "4.096 nilai intensitas (hemat 3×)"
+          },
+          {
+            "aspect": "Konversi & Skala",
+            "left": "Skala mentah 0–255 per kanal",
+            "right": "0,299R + 0,587G + 0,114B; norm: I / 255"
+          }
+        ]
+      },
+      "question": "Sebuah citra berwarna RGB 8-bit berukuran $64 \\times 64$ piksel dikonversi menjadi citra **Grayscale** 1 kanal, lalu seluruh nilai pikselnya dinormalisasi ke rentang $[0, 1]$ dengan $I_{\\text{norm}} = I / 255$. Total elemen numerik citra Grayscale tersebut dan hasil normalisasi untuk piksel berintensitas $I = 51$ berturut-turut adalah...",
+      "options": [
+        "$12.288$ elemen dan $I_{\\text{norm}} = 0{,}20$",
+        "$64$ elemen dan $I_{\\text{norm}} = 0{,}20$",
+        "$4.096$ elemen dan $I_{\\text{norm}} = 0{,}51$",
+        "$4.096$ elemen dan $I_{\\text{norm}} = 0{,}20$"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Hasil normalisasi $51 / 255 = 0{,}20$ sudah tepat, tetapi $12.288$ adalah jumlah elemen citra RGB ($64 \\times 64 \\times 3$) sebelum dikonversi ke Grayscale."
+        },
+        {
+          "status": "salah",
+          "reason": "Matriks $64 \\times 64$ memiliki $4.096$ piksel, bukan $64$ piksel."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Jumlah elemen $4.096$ sudah tepat, namun normalisasi keliru membagi $51$ dengan $100$ alih-alih $255$ (nilai maksimum 8-bit)."
+        },
+        {
+          "status": "benar",
+          "reason": "Citra Grayscale $64 \\times 64 \\times 1$ memuat tepat $4.096$ elemen intensitas, dan normalisasi 8-bit menghasilkan $I_{\\text{norm}} = 51 / 255 = 1/5 = 0{,}20$."
+        }
+      ],
+      "key_takeaway": "Citra Grayscale $H \\times W$ punya tepat $H \\cdot W$ angka (sepertiga dari RGB), dan normalisasi 8-bit selalu dibagi $255$ (bukan $100$ atau $256$)."
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "Confusion Matrix pada Data Imbalanced: Precision, Recall & Rata-Rata Harmonik $F_1$",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pada kasus berkelas tidak seimbang (*imbalanced*) seperti deteksi penipuan atau penyakit langka, Accuracy mudah menipu karena didominasi True Negative (TN). Sebagai gantinya, kita memakai Precision (ketepatan alarm positif), Recall (daya tangkap kasus positif sejati), dan $F_1$-Score yang merupakan **rata-rata harmonik** (bukan rata-rata aritmetika) dari Precision dan Recall.",
+      "exact_formula_or_rule": "$\\text{Precision} = \\frac{TP}{TP+FP}$, $\\; \\text{Recall} = \\frac{TP}{TP+FN}$, $\\; F_1 = \\frac{2 \\cdot \\text{Precision} \\cdot \\text{Recall}}{\\text{Precision} + \\text{Recall}}$",
+      "visual": {
+        "type": "matrix",
+        "caption": "Confusion Matrix 2×2 kasus deteksi fraud (1.000 transaksi: 50 fraud, 950 normal)",
+        "row_labels": [
+          "Prediksi: Fraud (+)",
+          "Prediksi: Normal (−)"
+        ],
+        "col_labels": [
+          "Aktual: Fraud (+)",
+          "Aktual: Normal (−)"
+        ],
+        "cells": [
+          [
+            "TP = 30 (Tertangkap)",
+            "FP = 10 (Alarm palsu)"
+          ],
+          [
+            "FN = 20 (Fraud lolos!)",
+            "TN = 940 (Normal tepat)"
+          ]
+        ]
+      },
+      "question": "Evaluasi model deteksi penipuan pada 1.000 transaksi menghasilkan $TP = 30$, $FP = 10$, $FN = 20$, dan $TN = 940$ (Accuracy $= 97\\%$). Nilai **Precision**, **Recall**, dan **$F_1$-Score** untuk kelas penipuan berturut-turut adalah...",
+      "options": [
+        "Precision $= 0{,}60$, Recall $= 0{,}75$, dan $F_1 = 0{,}667$",
+        "Precision $= 0{,}75$, Recall $= 0{,}60$, dan $F_1 = 0{,}667$",
+        "Precision $= 0{,}75$, Recall $= 0{,}60$, dan $F_1 = 0{,}675$",
+        "Precision $= 0{,}75$, Recall $= 0{,}60$, dan $F_1 = 0{,}970$"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Nilai $F_1 = 0{,}667$ benar, tetapi rumus Precision dan Recall tertukar penyebutnya ($TP+FP$ vs $TP+FN$)."
+        },
+        {
+          "status": "benar",
+          "reason": "$\\text{Precision} = 30/(30+10) = 0{,}75$, $\\text{Recall} = 30/(30+20) = 0{,}60$, dan $F_1 = 2(0{,}75)(0{,}60)/(0{,}75+0{,}60) = 0{,}90/1{,}35 = 2/3 \\approx 0{,}667$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Precision ($30/40 = 0{,}75$) dan Recall ($30/50 = 0{,}60$) sudah tepat, tetapi $0{,}675$ adalah rata-rata aritmetika $(0{,}75+0{,}60)/2$, padahal $F_1$ wajib memakai rata-rata harmonik."
+        },
+        {
+          "status": "salah",
+          "reason": "$0{,}970$ adalah Accuracy total $(30+940)/1000$ yang menyamarkan fakta bahwa 40% kasus fraud ($20/50$) masih lolos."
+        }
+      ],
+      "key_takeaway": "Precision berpenyebut prediksi positif ($TP+FP$), Recall berpenyebut aktual positif ($TP+FN$), dan $F_1$ selalu lebih kecil atau sama dengan rata-rata aritmetikanya."
+    }
   ]
 }

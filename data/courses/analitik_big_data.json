@@ -3303,5 +3303,614 @@
       "explanation": "Alur yang tepat memadukan seluruh prinsip dengan konsisten: streaming latensi rendah (Kafka/Spark Streaming), keamanan in-transit (TLS 1.3) & at-rest (AES-256), tata kelola akses HIPAA (RBAC Apache Ranger + minimum necessary), pipeline ML bebas data leakage (split sebelum SMOTE/scaling), dan XAI (SHAP/LIME) untuk domain klinis.",
       "remedial_section": "Tambahan UAS — Sintesis Arsitektur, ML Pipeline & Regulasi"
     }
+  ],
+  "visual_overview": {
+    "headline": "Peta Arsitektur & Analitik Big Data: dari 5V hingga Spark, Time Series, XAI & Privasi",
+    "visual": {
+      "type": "flow",
+      "caption": "Pipeline end-to-end Analitik Big Data (STDA4302) dari akuisisi hingga tata kelola",
+      "steps": [
+        {
+          "title": "5V & Lifecycle",
+          "sub": "Scale-out, taksonomi analitik & deteksi drift"
+        },
+        {
+          "title": "Ekosistem Terdistribusi",
+          "sub": "HDFS, YARN, Spark DAG Narrow vs Wide, Flink"
+        },
+        {
+          "title": "Prep & Unsupervised",
+          "sub": "MCAR/MAR/MNAR, K-Means++, evaluasi klaster"
+        },
+        {
+          "title": "Forecasting & Klasifikasi",
+          "sub": "Aditif/Multiplikatif, ADF/KPSS, PR vs ROC-AUC"
+        },
+        {
+          "title": "Arsitektur & Regulasi",
+          "sub": "Lambda vs Kappa, enkripsi, RBAC, GDPR/HIPAA"
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Scale-Up (Vertical) vs Scale-Out (Horizontal) pada Infrastruktur Big Data",
+      "is_unreviewed_angle": false,
+      "context_summary": "Pertumbuhan volume data skala petabyte melampaui batas fisik perangkat keras tunggal. Pendekatan Scale-Up (vertical scaling) meningkatkan kapasitas dengan menambah CPU/RAM pada satu server mahal, tetapi menabrak batas plafon perangkat keras dan menyisakan Single Point of Failure (SPOF). Sebaliknya, ekosistem Big Data (Hadoop/Spark/NoSQL) bertumpu pada Scale-Out (horizontal scaling) dengan menambah banyak server komoditas (commodity hardware) secara paralel disertai replikasi untuk toleransi kegagalan.",
+      "exact_formula_or_rule": "Scale-Up = 1 mesin makin besar (batas fisik & SPOF) | Scale-Out = tambah banyak node komoditas paralel (elastis & fault-tolerant)",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan arsitektur Scale-Up vs Scale-Out pada beban kerja Big Data",
+        "left_title": "Scale-Up (Vertical Scaling)",
+        "right_title": "Scale-Out (Horizontal Scaling)",
+        "rows": [
+          {
+            "aspect": "Mekanisme",
+            "left": "Upgrade CPU/RAM/disk di 1 server",
+            "right": "Menambah jumlah node di klaster"
+          },
+          {
+            "aspect": "Biaya & Batas",
+            "left": "Biaya eksponensial, ada plafon fisik",
+            "right": "Linear dengan commodity hardware"
+          },
+          {
+            "aspect": "Ketahanan (HA)",
+            "left": "Rentan Single Point of Failure (SPOF)",
+            "right": "Tahan gagal node via replikasi"
+          },
+          {
+            "aspect": "Kompleksitas",
+            "left": "Sederhana (tanpa koordinasi jaringan)",
+            "right": "Butuh partisi, replikasi & orkestrasi"
+          }
+        ]
+      },
+      "question": "Sebuah platform e-commerce melihat beban data analitik melonjak 20 kali lipat dalam setahun dan ingin menghindari titik kegagalan tunggal (Single Point of Failure) dengan biaya perangkat keras yang tumbuh linear. Mengapa strategi Scale-Out lebih tepat dibanding Scale-Up?",
+      "options": [
+        "Karena Scale-Out menghilangkan seluruh kebutuhan sinkronisasi jaringan dan partisi data antar server",
+        "Karena Scale-Out menambah node komoditas secara horizontal sehingga kapasitas elastis dan kegagalan satu node ditangani oleh replika di node lain",
+        "Karena Scale-Out menjamin transaksi ACID kuat lintas node tanpa tambahan latensi jaringan",
+        "Karena Scale-Up hanya dapat digunakan untuk data tidak terstruktur sedangkan Scale-Out khusus data terstruktur"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Justru sebaliknya, Scale-Out menambah kompleksitas koordinasi jaringan, sharding, dan replikasi antar node."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Scale-Out memanfaatkan banyak server komoditas paralel yang bisa ditambah secara elastis sekaligus menyediakan redundansi bila satu mesin rusak."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Scale-Out memang unggul untuk skala dan ketahanan, tetapi transaksi ACID lintas banyak node justru menimbulkan overhead latensi jaringan (trade-off CAP/PACELC)."
+        },
+        {
+          "status": "salah",
+          "reason": "Jenis struktur data bukan pembatas antara Scale-Up dan Scale-Out; bahkan Scale-Out paling dominan dipakai untuk data semi/tidak terstruktur berskala masif."
+        }
+      ],
+      "key_takeaway": "Big Data bertumpu pada Scale-Out (menambah node komoditas paralel) untuk menembus batas fisik mesin tunggal dan menghilangkan SPOF."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 2",
+      "title": "Data Drift vs Concept Drift pada Tahap Monitoring Lifecycle",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pada tahap akhir Big Data Analytics Lifecycle (Monitoring & Evaluasi setelah deployment), performa model prediktif dapat merosot seiring waktu karena dua fenomena berbeda. Data Drift (covariate shift) terjadi ketika distribusi fitur input P(X) berubah sementara hubungan sebab-akibat ke target P(Y|X) tetap sama. Sebaliknya, Concept Drift terjadi ketika definisi atau pola hubungan antara input dan target P(Y|X) itu sendiri berubah sehingga prediksi lama menjadi salah meskipun distribusi input tampak serupa.",
+      "exact_formula_or_rule": "Data Drift: P(X) berubah, P(Y|X) tetap | Concept Drift: P(Y|X) berubah (pola target bergeser)",
+      "visual": {
+        "type": "compare",
+        "caption": "Membedakan Data Drift dan Concept Drift saat memantau model produksi",
+        "left_title": "Data Drift (Covariate Shift)",
+        "right_title": "Concept Drift",
+        "rows": [
+          {
+            "aspect": "Komponen Berubah",
+            "left": "Distribusi fitur input P(X)",
+            "right": "Relasi input ke target P(Y|X)"
+          },
+          {
+            "aspect": "Contoh Kasus",
+            "left": "Segmen usia pengguna aplikasi bergeser jadi lebih muda",
+            "right": "Perilaku penipu (fraudster) mengubah taktik transaksi"
+          },
+          {
+            "aspect": "Cara Deteksi",
+            "left": "Uji distribusi fitur (KS-test, PSI) tanpa perlu label",
+            "right": "Penurunan metrik akurasi/F1 terhadap label aktual"
+          }
+        ]
+      },
+      "question": "Sebuah bank menerapkan model deteksi penipuan kartu kredit. Enam bulan kemudian, distribusi nilai transaksi dan lokasi pengguna relatif stabil, tetapi para pelaku fraud menemukan celah transaksi nominal kecil berulang sehingga tingkat deteksi (Recall) model anjlok drastis. Fenomena apakah yang sedang terjadi pada tahap Monitoring & Evaluasi tersebut?",
+      "options": [
+        "Data Drift, karena distribusi variabel input nominal transaksi tidak mengalami perubahan",
+        "Fragmentasi data, karena data transaksi tersebar di banyak silo departemen",
+        "Underfitting statis, karena algoritma tidak pernah dilatih menggunakan data historis",
+        "Concept Drift, karena hubungan pola fitur terhadap status fraud P(Y|X) telah berubah akibat taktik baru"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Sudah mengarah pada degradasi model di tahap monitoring, tetapi Data Drift ditandai perubahan distribusi fitur P(X), padahal di skenario ini distribusi input stabil sementara pola penipuan P(Y|X) berubah."
+        },
+        {
+          "status": "salah",
+          "reason": "Fragmentasi data adalah masalah integrasi sumber data di awal lifecycle, bukan pergeseran pola prediksi pasca-deployment."
+        },
+        {
+          "status": "salah",
+          "reason": "Model awalnya berjalan baik sebelum taktik baru muncul, sehingga penyebabnya adalah pergeseran lingkungan produksi, bukan underfitting awal."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Ketika perilaku target berubah (taktik fraud baru) sehingga pemetaan P(Y|X) bergeser dan Recall jatuh, itu adalah Concept Drift yang menuntut retraining dengan data berlabel terbaru."
+        }
+      ],
+      "key_takeaway": "Data Drift menggeser distribusi input P(X), sedangkan Concept Drift mengubah hubungan P(Y|X) sehingga model wajib dilatih ulang."
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 3",
+      "title": "Narrow vs Wide Transformation (Shuffle) & reduceByKey vs groupByKey di Spark",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pada mesin eksekusi DAG Apache Spark, transformasi dibagi menjadi Narrow Transformation (setiap partisi anak hanya bergantung pada tepat satu partisi induk, misalnya `map` dan `filter`) dan Wide Transformation (memerlukan Shuffle data lintas node jaringan dan memecah batas Stage, misalnya `groupByKey`, `reduceByKey`, `join`). Untuk agregasi per kunci, `reduceByKey` jauh lebih efisien daripada `groupByKey` karena melakukan pra-agregasi lokal (map-side combine) sebelum mengirim data lewat jaringan.",
+      "exact_formula_or_rule": "Narrow (map/filter) -> tanpa Shuffle (1 Stage) | Wide (groupByKey/reduceByKey) -> Shuffle (pecah Stage); reduceByKey lakukan combiner lokal",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan Narrow vs Wide Transformation dan efisiensi Shuffle pada Spark",
+        "left_title": "Narrow Transformation",
+        "right_title": "Wide Transformation (Shuffle)",
+        "rows": [
+          {
+            "aspect": "Ketergantungan Partisi",
+            "left": "1 partisi induk -> 1 partisi anak",
+            "right": "Banyak partisi induk -> banyak partisi anak"
+          },
+          {
+            "aspect": "Contoh Operator",
+            "left": "map(), filter(), flatMap()",
+            "right": "groupByKey(), reduceByKey(), join()"
+          },
+          {
+            "aspect": "Batas Stage & Jaringan",
+            "left": "Dipipeline dalam 1 Stage, nol shuffle",
+            "right": "Memecah Stage baru & transfer jaringan"
+          },
+          {
+            "aspect": "Tips Agregasi",
+            "left": "Lakukan filter sedini mungkin",
+            "right": "Pilih reduceByKey() dibanding groupByKey()"
+          }
+        ]
+      },
+      "question": "Dalam pekerjaan PySpark untuk menjumlahkan nilai transaksi per `toko_id` pada 500 juta baris data, mengapa `rdd.reduceByKey(lambda a, b: a + b)` jauh lebih cepat dan aman dari kehabisan memori (OOM) dibandingkan `rdd.groupByKey().mapValues(sum)`?",
+      "options": [
+        "Karena `reduceByKey` melakukan pra-agregasi parsial secara lokal di setiap partisi sebelum Shuffle, sedangkan `groupByKey` mengirim seluruh nilai mentah lintas jaringan ke executor tujuan",
+        "Karena `reduceByKey` termasuk Narrow Transformation sehingga sama sekali tidak melakukan Shuffle lintas jaringan",
+        "Karena `groupByKey` hanya bisa berjalan di Hadoop MapReduce dan tidak didukung oleh mesin DAG Apache Spark",
+        "Karena `reduceByKey` mengeksekusi komputasi secara eager tanpa menunggu pemanggilan Action"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! `reduceByKey` menggabungkan nilai per kunci secara lokal di tiap partisi (map-side combine) sehingga hanya 1 angka parsial per kunci per partisi yang dikirim melintasi jaringan."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Benar bahwa `reduceByKey` jauh lebih hemat jaringan, tetapi `reduceByKey` TETAP merupakan Wide Transformation yang memicu Shuffle — keunggulannya ada pada pengurangan volume data via combiner lokal sebelum Shuffle."
+        },
+        {
+          "status": "salah",
+          "reason": "`groupByKey` adalah operasi resmi Spark RDD, hanya saja sangat boros jaringan dan memori ketika digunakan sekadar untuk agregasi asosiatif seperti penjumlahan."
+        },
+        {
+          "status": "salah",
+          "reason": "Baik `reduceByKey` maupun `groupByKey` keduanya adalah transformasi yang bersifat lazy evaluation hingga sebuah Action dipanggil."
+        }
+      ],
+      "key_takeaway": "Keduanya Wide Transformation, tetapi `reduceByKey` melakukan pra-agregasi lokal sebelum Shuffle sehingga memangkas trafik jaringan dan risiko OOM."
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 4",
+      "title": "Mekanisme Missing Values: MCAR, MAR, dan MNAR dalam Persiapan Data",
+      "is_unreviewed_angle": false,
+      "context_summary": "Menangani nilai hilang (missing values) pada tahap persiapan data tidak boleh asal menghapus baris (listwise deletion) tanpa memahami penyebab hilangnya data. Berdasarkan mekanisme statistiknya, missing data dibagi tiga: MCAR (Missing Completely At Random — acak murni tanpa kaitan variabel apa pun), MAR (Missing At Random — peluang hilang bergantung pada variabel lain yang teramati), dan MNAR (Missing Not At Random — peluang hilang bergantung langsung pada nilai yang hilang itu sendiri, misal responden berpenghasilan sangat tinggi sengaja mengosongkan kolom gaji).",
+      "exact_formula_or_rule": "MCAR: P(hilang) independen | MAR: P(hilang | X_teramati) | MNAR: P(hilang | Y_hilang) -> hapus baris memicu bias berat",
+      "visual": {
+        "type": "scale",
+        "caption": "Tingkat risiko bias tiga mekanisme data hilang (Missing Data Mechanisms)",
+        "levels": [
+          {
+            "name": "1. MCAR (Acak Murni)",
+            "rule": "Tak berkorelasi dengan variabel mana pun",
+            "example": "Sensor mati acak sesaat; hapus baris tak bias (hanya kurangi n)"
+          },
+          {
+            "name": "2. MAR (Bergantung Teramati)",
+            "rule": "Hilang terkait fitur lain yang ada di tabel",
+            "example": "Pria lebih jarang isi kolom usia; tangani via imputasi berbasis model"
+          },
+          {
+            "name": "3. MNAR (Tidak Acak)",
+            "rule": "Hilang terkait nilai variabel itu sendiri",
+            "example": "Gaji sangat tinggi sengaja dikosongkan; wajib flag missingness & kajian domain"
+          }
+        ]
+      },
+      "question": "Dalam survei kredit perbankan, nasabah yang memiliki tunggakan utang sangat besar cenderung sengaja mengosongkan kolom `total_utang_lain`. Jika seorang analis langsung menghapus seluruh baris kosong tersebut (listwise deletion) sebelum melatih model risiko kredit, jenis mekanisme hilang apakah ini dan apa risikonya?",
+      "options": [
+        "MCAR; tidak menimbulkan bias sehingga model tetap akurat sepenuhnya",
+        "MAR; dapat diselesaikan tuntas hanya dengan mengganti nilai kosong menjadi rata-rata global",
+        "MNAR; penghapusan baris menyebabkan bias seleksi sistematis karena profil risiko tinggi terbuang dari data latih",
+        "Data leakage; karena kolom target bocor masuk ke dalam fitur prediktor"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Hilangnya data tidak acak murni karena dipicu langsung oleh besarnya utang itu sendiri (bukan MCAR)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Benar bahwa imputasi perlu hati-hati, tetapi pada kasus ini penyebab kosongnya adalah nilai variabel itu sendiri (MNAR), bukan variabel lain yang teramati (MAR), dan imputasi rata-rata global tetap merusak sinyal risiko."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Karena kekosongan bergantung pada nilai yang tidak dilaporkan itu sendiri (MNAR), menghapus baris akan membuang nasabah berisiko tinggi dan membiaskan model."
+        },
+        {
+          "status": "salah",
+          "reason": "Data leakage berkaitan dengan kebocoran informasi masa depan/uji ke pelatihan, bukan mekanisme responden mengosongkan kolom sensitif."
+        }
+      ],
+      "key_takeaway": "Jika data hilang karena nilainya sendiri (MNAR), menghapus baris atau imputasi rata-rata akan membiaskan model; tambahkan indikator missingness."
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 5",
+      "title": "Inisialisasi K-Means++ dan Mini-Batch K-Means untuk Skala Big Data",
+      "is_unreviewed_angle": true,
+      "context_summary": "Algoritma K-Means standar memilih k centroid awal secara acak seragam, sehingga sangat rentan terjebak pada konvergensi lokal yang buruk (local optimum) apabila dua centroid awal jatuh terlalu berdekatan. K-Means++ memperbaiki fase inisialisasi dengan memilih centroid berikutnya secara probabilistik sebanding dengan kuadrat jarak terdekat ke centroid yang sudah terpilih, P(x) ∝ D(x)². Untuk dataset berukuran jutaan baris, Mini-Batch K-Means mempercepat pembaruan centroid menggunakan sampel acak berukuran kecil tiap iterasi.",
+      "exact_formula_or_rule": "Probabilitas pemilihan centroid berikutnya pada K-Means++: P(x) = D(x)² / Σ D(x_i)²",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan K-Means Standar, K-Means++, dan Mini-Batch K-Means",
+        "left_title": "K-Means Standar (Random Init)",
+        "right_title": "K-Means++ / Mini-Batch",
+        "rows": [
+          {
+            "aspect": "Inisialisasi Centroid",
+            "left": "Acak seragam, rawan centroid menumpuk",
+            "right": "K-Means++: sebar jauh via P(x) ∝ D(x)²"
+          },
+          {
+            "aspect": "Stabilitas WCSS",
+            "left": "Fluktuatif, mudah terjebak local minimum",
+            "right": "Jauh lebih stabil & konvergen lebih cepat"
+          },
+          {
+            "aspect": "Skala Jutaan Baris",
+            "left": "Hitung jarak seluruh data di tiap iterasi",
+            "right": "Mini-Batch update centroid memakai subset acak"
+          }
+        ]
+      },
+      "question": "Bagaimana algoritma K-Means++ memilih centroid awal kedua dan seterusnya setelah centroid pertama dipilih secara acak dari dataset?",
+      "options": [
+        "Memilih titik yang paling dekat dengan centroid pertama agar klaster awal segera padat",
+        "Memilih titik berikutnya secara probabilistik dengan peluang sebanding dengan kuadrat jarak terdekatnya ke centroid yang sudah ada, P(x) ∝ D(x)²",
+        "Mengambil rata-rata aritmetika seluruh data sebagai centroid kedua lalu menggesernya secara acak",
+        "Mengelompokkan data memakai dendrogram hierarkis terlebih dahulu untuk semua titik"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Memilih titik terdekat justru memperparah penumpukan centroid awal di satu klaster yang sama."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Dengan probabilitas P(x) ∝ D(x)², titik yang letaknya jauh dari centroid eksisting memiliki peluang jauh lebih besar terpilih sehingga centroid awal tersebar merata."
+        },
+        {
+          "status": "salah",
+          "reason": "Rata-rata global bukan mekanisme K-Means++ dan justru menempatkan centroid di tengah ruang data, bukan di area klaster terjauh."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Meski inisialisasi berbasis klasterisasi hierarkis memang pernah digunakan pada dataset kecil, metode tersebut terlalu mahal (O(n²)) dan bukan definisi algoritma K-Means++."
+        }
+      ],
+      "key_takeaway": "K-Means++ menyebar centroid awal secara cerdas memakai peluang P(x) ∝ D(x)² agar terhindar dari jebakan local minimum."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 6",
+      "title": "Dekomposisi Deret Waktu: Model Aditif vs Multiplikatif",
+      "is_unreviewed_angle": true,
+      "context_summary": "Dekomposisi deret waktu memecah seri menjadi komponen Tren (T_t), Musiman (S_t), dan Residual (R_t). Model Aditif (Y_t = T_t + S_t + R_t) digunakan apabila besarnya amplitudo fluktuasi musiman relatif konstan dari waktu ke waktu terlepas dari level tren. Sebaliknya, Model Multiplikatif (Y_t = T_t × S_t × R_t) wajib dipilih ketika lebar ayunan musiman ikut membesar secara proporsional seiring meningkatnya tren, dan dapat dilinearkan menjadi aditif lewat transformasi logaritma: log(Y_t) = log(T_t) + log(S_t) + log(R_t).",
+      "exact_formula_or_rule": "Aditif: Y_t = T_t + S_t + R_t (amplitudo tetap) | Multiplikatif: Y_t = T_t × S_t × R_t (amplitudo tumbuh bersama tren)",
+      "visual": {
+        "type": "compare",
+        "caption": "Kapan memilih Dekomposisi Aditif vs Multiplikatif pada Time Series",
+        "left_title": "Model Aditif (+)",
+        "right_title": "Model Multiplikatif (×)",
+        "rows": [
+          {
+            "aspect": "Persamaan",
+            "left": "Y_t = T_t + S_t + R_t",
+            "right": "Y_t = T_t × S_t × R_t"
+          },
+          {
+            "aspect": "Amplitudo Musiman",
+            "left": "Konstan sepanjang waktu",
+            "right": "Membesar proporsional terhadap tren"
+          },
+          {
+            "aspect": "Contoh Pola",
+            "left": "Lonjakan selalu +500 unit tiap Desember",
+            "right": "Lonjakan selalu +20% dari tren tiap Desember"
+          },
+          {
+            "aspect": "Transformasi",
+            "left": "Langsung pada skala asli",
+            "right": "Transformasi log(Y_t) mengubahnya jadi aditif"
+          }
+        ]
+      },
+      "question": "Data jumlah penumpang maskapai bulanan selama 10 tahun menunjukkan tren naik pesat, sekaligus lonjakan musim liburan yang dulunya +20.000 penumpang per tahun kini membesar menjadi +120.000 penumpang seiring tingginya tren (selalu sekitar +30% dari level tren). Model dekomposisi dan transformasi apa yang paling tepat?",
+      "options": [
+        "Model Aditif langsung karena selisih absolut musim liburan meningkat secara linear",
+        "Model Aditif setelah melakukan differencing orde 2 agar amplitudo musiman hilang",
+        "Simple Moving Average saja karena tren naik tidak memengaruhi komponen musiman",
+        "Model Multiplikatif, dan jika ingin memakai metode aditif dapat diterapkan transformasi logaritma log(Y_t) terlebih dahulu"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Model Aditif mensyaratkan besarnya lonjakan absolut musiman konstan dari tahun ke tahun, padahal di sini amplitudonya membesar 6 kali lipat mengikuti tren."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Differencing memang dapat menghilangkan tren non-stasioner untuk ARIMA, tetapi tidak menstabilkan varians/amplitudo multiplikatif tanpa transformasi log/Box-Cox terlebih dahulu."
+        },
+        {
+          "status": "salah",
+          "reason": "SMA justru meratakan dan tertinggal jauh dari tren naik sekaligus gagal memodelkan pola musiman yang membesar."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Fluktuasi musiman yang bersifat proporsional (+30% terhadap tren) adalah ciri khas Model Multiplikatif, dan log(Y_t) mengubah perkalian komponen menjadi penjumlahan."
+        }
+      ],
+      "key_takeaway": "Amplitudo musiman konstan -> Aditif; amplitudo musiman membesar seiring tren -> Multiplikatif (stabilkan dengan transformasi log)."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 7",
+      "title": "Jebakan ROC-AUC vs PR-AUC pada Imbalanced Data & Makna AUC < 0,5",
+      "is_unreviewed_angle": false,
+      "context_summary": "Kurva ROC memplot True Positive Rate (Recall) terhadap False Positive Rate (FP / (FP + TN)). Pada dataset ekstrem imbalanced (misalnya 0,1% fraud dan 99,9% normal), jumlah True Negative (TN) yang masif membuat FPR tampak sangat kecil meskipun jumlah False Positive sebenarnya besar, sehingga ROC-AUC terlihat terlalu optimistis; dalam situasi ini Precision-Recall (PR) Curve dan PR-AUC jauh lebih jujur karena mengabaikan TN. Selain itu, nilai ROC-AUC = 0,5 berarti tebakan acak, sedangkan ROC-AUC < 0,5 (misal 0,15) berarti model memprediksi kelas secara terbalik (jika probabilitasnya dibalik menjadi 1 − p, AUC-nya menjadi 1 − 0,15 = 0,85).",
+      "exact_formula_or_rule": "FPR = FP/(FP+TN) terdistorsi TN besar -> pakai PR-AUC; ROC-AUC(terbalik) = 1 - AUC",
+      "visual": {
+        "type": "curve",
+        "caption": "Kurva ROC: perbandingan model ideal (AUC=1), acak (AUC=0,5), dan terbalik (AUC<0,5)",
+        "variant": "roc",
+        "markers": [
+          "AUC = 1,0 (Sempurna)",
+          "AUC = 0,5 (Garis Acak)",
+          "AUC < 0,5 (Label Terbalik)"
+        ]
+      },
+      "question": "Pada kasus deteksi transaksi fraud ekstrem (0,2% positif, 99,8% negatif), mengapa Precision-Recall (PR) Curve sering lebih informatif daripada kurva ROC, dan apa arti matematis jika sebuah model klasifikasi biner justru menghasilkan ROC-AUC = 0,20?",
+      "options": [
+        "PR Curve fokus pada kelas positif tanpa memakai TN sehingga sensitif terhadap ledakan FP; ROC-AUC = 0,20 berarti model memprediksi terbalik (membalik skornya memberi AUC = 0,80)",
+        "PR Curve tidak terpengaruh jumlah TN yang sangat besar; ROC-AUC = 0,20 berarti model sama sekali tidak menangkap pola apa pun",
+        "ROC Curve tidak dapat dihitung pada dataset imbalanced; ROC-AUC = 0,20 berarti akurasi model tepat 20%",
+        "PR Curve selalu menghasilkan nilai lebih tinggi daripada ROC-AUC; ROC-AUC = 0,20 berarti model mengalami overfitting sempurna"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! PR Curve (Precision vs Recall) tidak memuat TN sehingga langsung mengekspos lonjakan FP di data imbalanced, dan ROC-AUC = 0,20 menandakan pembalikan arah skor (1 − 0,20 = 0,80)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Alasan keunggulan PR Curve sudah benar, tetapi model yang tidak menangkap pola sama sekali bernilai AUC = 0,50, bukan 0,20; AUC = 0,20 justru menyimpan sinyal kuat yang tandanya terbalik."
+        },
+        {
+          "status": "salah",
+          "reason": "ROC tetap bisa dihitung pada data imbalanced (hanya bisa terlalu optimistis), dan AUC bukan sama dengan persentase Accuracy."
+        },
+        {
+          "status": "salah",
+          "reason": "PR-AUC justru lazim jauh lebih rendah daripada ROC-AUC pada kelas langka, dan overfitting tidak selalu membalik AUC di bawah 0,5."
+        }
+      ],
+      "key_takeaway": "Pada kelas positif sangat langka, utamakan PR-AUC karena tidak tertutup TN raksasa; ROC-AUC < 0,5 berarti prediksi terbalik, bukan acak."
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 8",
+      "title": "Arsitektur Lambda vs Arsitektur Kappa pada Sistem Big Data Produksi",
+      "is_unreviewed_angle": false,
+      "context_summary": "Untuk menyajikan hasil analitik historis sekaligus real-time secara bersamaan, dikenal dua pola arsitektur Big Data utama. Arsitektur Lambda memelihara dua jalur pemrosesan paralel — Batch Layer (akurat untuk seluruh data historis, misal Spark Batch/HDFS) dan Speed Layer (latensi rendah untuk data terbaru, misal Spark Streaming/Flink) — yang digabungkan di Serving Layer, tetapi menuntut pemeliharaan dua basis kode berbeda. Arsitektur Kappa menyederhanakan kompleksitas tersebut dengan menghapus Batch Layer dan memproses seluruh data sebagai aliran event melalui satu mesin Stream Processing yang didukung log tahan lama & dapat diputar ulang (replayable log seperti Apache Kafka).",
+      "exact_formula_or_rule": "Lambda = Batch Layer + Speed Layer + Serving Layer (2 kode) | Kappa = Single Stream Layer + Replayable Log (1 kode)",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks perbandingan Arsitektur Lambda vs Kappa berdasarkan lapisan dan pemeliharaan",
+        "row_labels": [
+          "Arsitektur Lambda",
+          "Arsitektur Kappa"
+        ],
+        "col_labels": [
+          "Lapisan Pemrosesan",
+          "Konsekuensi Rekomputasi & Kode"
+        ],
+        "cells": [
+          [
+            "Batch Layer + Speed Layer + Serving Layer",
+            "Harus merawat 2 basis kode paralel (batch & stream)"
+          ],
+          [
+            "Hanya Stream Layer + Replayable Log (Kafka)",
+            "Cukup 1 basis kode; proses ulang via replay log historis"
+          ]
+        ]
+      },
+      "question": "Sebuah tim rekayasa data mengeluhkan beban operasional karena harus menulis, menyinkronkan, dan menguji dua versi logika bisnis yang sama — satu di Hadoop/Spark Batch dan satu lagi di Flink Streaming — pada arsitektur Lambda mereka. Jika tim beralih ke Arsitektur Kappa, bagaimana cara mereka melakukan pemrosesan ulang (reprocessing) data historis ketika logika bisnis berubah?",
+      "options": [
+        "Menjalankan ulang Batch Layer di HDFS setiap malam sambil mematikan sementara Speed Layer",
+        "Menghapus seluruh data historis karena Arsitektur Kappa hanya mampu menyimpan data 5 menit terakhir di RAM",
+        "Memutar ulang (replay) log event historis dari penyimpanan stream persisten (seperti Kafka) melalui satu pipeline Stream Processing versi terbaru",
+        "Mengonversi seluruh mesin stream menjadi basis data relasional RDBMS tunggal"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Arsitektur Kappa justru menghapus keberadaan Batch Layer yang terpisah."
+        },
+        {
+          "status": "salah",
+          "reason": "Kappa tetap mendukung analitik historis selama retensi log/penyimpanan berjenjang (tiered storage) dikonfigurasi untuk menyimpan riwayat event."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Kappa memanfaatkan satu mesin stream dan log yang immutable/replayable (mis. Kafka/Pulsar) untuk memutar ulang event dari awal saat ada perubahan kode atau perbaikan bug."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Serving view hasil akhir memang boleh disimpan ke database kueri, tetapi proses komputasi ulang di Kappa tetap dilakukan lewat replay pipeline stream, bukan memindahkan mesin ke RDBMS."
+        }
+      ],
+      "key_takeaway": "Lambda memakai Batch + Speed Layer (dua kode), sedangkan Kappa menyatukan keduanya dalam satu Stream Layer dengan replayable log."
+    },
+    {
+      "id": "md_9",
+      "bab": "Tambahan UAS",
+      "title": "Event-Time, Watermark, dan Jenis Windowing di Apache Flink",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pada pemrosesan aliran nyata (seperti Apache Flink), waktu kejadian asli di perangkat sumber (Event-Time) sering berbeda dari waktu paket tiba di server (Processing-Time) akibat keterlambatan jaringan. Untuk memutuskan kapan sebuah jendela waktu (window) boleh ditutup dan mengeluarkan hasil meski event datang tidak berurutan (out-of-order), Flink menggunakan Watermark W(t) yang menyatakan keyakinan sistem bahwa tidak ada lagi event dengan timestamp <= t. Tiga pola jendela dasar adalah Tumbling (ukuran tetap tanpa tumpang tindih), Sliding (ukuran tetap saling tumpang tindih), dan Session (dinamis dipisah jeda ketidakaktifan/gap).",
+      "exact_formula_or_rule": "Watermark W(t) = max_event_time - max_out_of_orderness; Tumbling (tetap, tak overlap) vs Sliding (overlap) vs Session (gap)",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "Taksonomi jendela waktu (Windowing) & mekanisme Watermark pada Stream Processing",
+        "root": "Event-Time Windowing (Flink)",
+        "branches": [
+          {
+            "name": "Tumbling Window",
+            "detail": "Durasi tetap & saling lepas (mis. tiap 5 menit penuh)"
+          },
+          {
+            "name": "Sliding Window",
+            "detail": "Durasi tetap & tumpang tindih (mis. 10 menit geser tiap 1 menit)"
+          },
+          {
+            "name": "Session Window",
+            "detail": "Durasi dinamis berdasarkan jeda inaktivitas pengguna (gap)"
+          },
+          {
+            "name": "Watermark W(t)",
+            "detail": "Penanda progres Event-Time penentu penutupan window"
+          }
+        ]
+      },
+      "question": "Sebuah platform e-commerce ingin menghitung rata-rata jumlah klik pengguna dalam rentang 10 menit terakhir yang diperbarui setiap 2 menit, sekaligus tetap akurat meski sinyal ponsel pengguna terlambat tiba hingga 30 detik. Kombinasi konsep windowing dan mekanisme pengendali keterlambatan yang paling tepat di Apache Flink adalah...",
+      "options": [
+        "Tumbling Window (10 menit) dengan Processing-Time tanpa Watermark",
+        "Sliding Window (size 2 menit, slide 10 menit) berbasis Event-Time tanpa toleransi keterlambatan",
+        "Session Window (gap 2 menit) berbasis Processing-Time untuk menjamin urutan kedatangan paket",
+        "Sliding Window (size 10 menit, slide 2 menit) berbasis Event-Time dengan Watermark bounded-out-of-orderness 30 detik"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Tumbling Window tidak tumpang tindih (hanya keluar tiap 10 menit, bukan tiap 2 menit), dan Processing-Time salah mengelompokkan event yang terlambat tiba."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Sudah tepat memilih Sliding Window dan Event-Time, tetapi parameter size dan slide tertukar (10 menit adalah ukuran jendela, 2 menit adalah langkah gesernya) serta butuh Watermark 30 detik."
+        },
+        {
+          "status": "salah",
+          "reason": "Session Window mengelompokkan berdasarkan jeda diam pengguna, bukan interval pembaruan periodik 2 menit."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Rentang 10 menit yang bergeser tiap 2 menit adalah Sliding Window (10m, 2m), dan Event-Time dengan Watermark toleransi 30 detik menangani paket terlambat dengan akurat."
+        }
+      ],
+      "key_takeaway": "Gunakan Event-Time + Watermark untuk data terlambat; pilih Tumbling (terpisah), Sliding (tumpang tindih), atau Session (berbasis jeda diam)."
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "Matriks Gabungan Uji Stasioneritas ADF vs KPSS (Kasus Trend-Stationary)",
+      "is_unreviewed_angle": true,
+      "context_summary": "Menggunakan uji ADF dan KPSS secara berpasangan jauh lebih aman daripada satu uji saja karena hipotesis nol keduanya saling berkebalikan. Pada uji ADF, H₀ menyatakan deret memiliki akar unit (non-stasioner), sehingga p < 0,05 berarti stasioner. Pada uji KPSS, H₀ menyatakan deret stasioner, sehingga p < 0,05 berarti non-stasioner. Apabila keduanya sama-sama menolak H₀ (ADF p < 0,05 DAN KPSS p < 0,05), deret terindikasi Trend-Stationary — yakni berfluktuasi secara stasioner di sekitar garis tren deterministik, sehingga penanganannya adalah detrending (mengurangkan tren) agar tidak terjadi over-differencing.",
+      "exact_formula_or_rule": "ADF (H0: non-stasioner) + KPSS (H0: stasioner) -> Keduanya p < 0,05 = Trend-Stationary -> atasi via Detrending",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks keputusan 4 kuadran gabungan uji ADF dan KPSS pada taraf α = 0,05",
+        "row_labels": [
+          "ADF p < 0,05 (Tolak H0)",
+          "ADF p >= 0,05 (Gagal Tolak)"
+        ],
+        "col_labels": [
+          "KPSS p >= 0,05 (Gagal Tolak)",
+          "KPSS p < 0,05 (Tolak H0)"
+        ],
+        "cells": [
+          [
+            "Stasioner Murni (Siap ARMA)",
+            "Trend-Stationary (Lakukan Detrending)"
+          ],
+          [
+            "Difference-Stationary / Ambigu (Differencing)",
+            "Non-Stasioner Jelas (Lakukan Differencing d>=1)"
+          ]
+        ]
+      },
+      "question": "Hasil pengujian stasioneritas pada deret waktu penjualan tahunan (α = 0,05) menunjukkan ADF test p-value = 0,018 dan KPSS test p-value = 0,010. Kesimpulan diagnostik dan langkah praproses yang paling tepat adalah...",
+      "options": [
+        "Deret sudah stasioner murni sehingga langsung dimodelkan dengan ARIMA(p, 0, q) tanpa transformasi apa pun",
+        "Deret bersifat Trend-Stationary (stasioner di sekitar tren deterministik), sehingga langkah utamanya adalah detrending untuk menyingkirkan tren",
+        "Deret jelas memiliki akar unit non-stasioner murni sehingga wajib dilakukan differencing dua kali (d = 2)",
+        "Kedua uji saling bertentangan secara acak sehingga data deret waktu tidak layak diramalkan"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Stasioner murni mensyaratkan ADF p < 0,05 DAN KPSS p >= 0,05 (gagal menolak H0 stasioner KPSS)."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! ADF menolak akar unit sementara KPSS menolak stasioneritas level merupakan tanda klasik Trend-Stationary yang ditangani dengan memodelkan atau mengurangkan tren (detrending)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Benar bahwa KPSS p < 0,05 menandakan deret belum stasioner level, tetapi karena ADF menolak adanya akar unit (p = 0,018), differencing d = 2 justru memicu over-differencing."
+        },
+        {
+          "status": "salah",
+          "reason": "Hasil keduanya tidak bertentangan secara acak; justru kombinasi dua hipotesis nol yang berbeda itulah yang memungkinkan deteksi tren deterministik vs stokastik."
+        }
+      ],
+      "key_takeaway": "ADF p < 0,05 dan KPSS p < 0,05 menandakan Trend-Stationary (atasi dengan detrending), sedangkan ADF >= 0,05 dan KPSS < 0,05 menandakan non-stasioner penuh (differencing)."
+    }
   ]
 }

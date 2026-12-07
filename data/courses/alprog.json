@@ -3216,5 +3216,615 @@
       "explanation": "Suku Fibonacci ke-6 (`0, 1, 1, 2, 3, 5, 8`) bernilai `8`. Karena menggunakan sentinel aman `memo=None` (bukan `{}`), `fib.__defaults__[0]` tetap `None`, sehingga `len(None or {})` bernilai `0`.",
       "remedial_section": "Tambahan UAS — Rekursi, Dictionary Memoization, & Anti-Mutable-Default"
     }
+  ],
+  "visual_overview": {
+    "headline": "Peta Alur Algoritma & Pemrograman Python: dari Tipe Data hingga Rekursi & File I/O",
+    "visual": {
+      "type": "flow",
+      "caption": "Alur penguasaan ALPROG (PEMA4000) dari dasar sintaks menuju pemecahan masalah produksi",
+      "steps": [
+        {
+          "title": "Tipe Data & Ekspresi",
+          "sub": "int/float/bool, floor //, modulo %, short-circuit"
+        },
+        {
+          "title": "Kontrol Alur",
+          "sub": "if/elif/match-case, for/while, break/continue/else"
+        },
+        {
+          "title": "Koleksi & Scope",
+          "sub": "list/tuple/dict/set, unpacking, fungsi & LEGB"
+        },
+        {
+          "title": "Exception & Kompleksitas",
+          "sub": "try/except/else/finally, Big-O lookup set vs list"
+        },
+        {
+          "title": "Rekursi, File & Kasus",
+          "sub": "call stack, mode I/O r/w/a/x, kasus pendidikan & bisnis"
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Aturan Modulo (%) untuk Bilangan Negatif di Python 3",
+      "is_unreviewed_angle": true,
+      "context_summary": "Berbeda dengan C atau Java yang membulatkan pembagian menuju nol, Python 3 menggunakan pembagian floor (//) menuju negatif tak hingga (-∞). Akibatnya, tanda hasil operasi modulo (a % b) di Python SELALU mengikuti tanda pembagi (b), bukan tanda bilangan yang dibagi (a). Identitas fundamental yang selalu dipenuhi adalah a == (a // b) * b + (a % b).",
+      "exact_formula_or_rule": "a % b = a - (a // b) * b, dengan tanda hasil mengikuti tanda b (pembagi)",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan hasil modulo negatif: Python 3 (floor) vs C/Java (truncate)",
+        "left_title": "Python 3 (Floor ke -∞)",
+        "right_title": "C / Java (Truncate ke 0)",
+        "rows": [
+          {
+            "aspect": "-11 // 4",
+            "left": "-3 (turun ke -∞)",
+            "right": "-2 (menuju 0)"
+          },
+          {
+            "aspect": "-11 % 4",
+            "left": "1 (positif, ikut tanda 4)",
+            "right": "-3 (negatif, ikut tanda -11)"
+          },
+          {
+            "aspect": "11 % -4",
+            "left": "-1 (negatif, ikut tanda -4)",
+            "right": "3 (positif, ikut tanda 11)"
+          }
+        ]
+      },
+      "question": "Ketika menguji aturan pembagian floor terhadap operasi sisa bagi bertanda negatif di Python 3, hasil pencetakan manakah yang muncul dari ekspresi berikut?\n```python\nprint(-11 % 4, 11 % -4)\n```",
+      "options": [
+        "-3 3",
+        "-1 1",
+        "1 -1",
+        "3 -3"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "-3 dan 3 adalah hasil gaya bahasa C/Java yang memotong hasil bagi ke arah nol (truncation), bukan aturan floor division Python 3."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Besar nilainya sudah benar (1 dan 1), tetapi tandanya tertukar karena lupa aturan bahwa tanda hasil modulo di Python selalu mengikuti tanda pembagi (b)."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Karena -11 // 4 = -3 maka -11 % 4 = -11 - (-3)(4) = 1; dan karena 11 // -4 = -3 maka 11 % -4 = 11 - (-3)(-4) = -1."
+        },
+        {
+          "status": "salah",
+          "reason": "Besar sisa 3 berasal dari perhitungan 11 = 2*4 + 3 tanpa menerapkan pembulatan ke bawah (-3) pada bilangan negatif."
+        }
+      ],
+      "key_takeaway": "Di Python 3, tanda hasil a % b selalu sama dengan tanda pembagi b karena mengikuti floor division a // b."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 2",
+      "title": "Nilai Kembalian Aktual Operator Short-Circuit (and / or)",
+      "is_unreviewed_angle": true,
+      "context_summary": "Operator logika `and` dan `or` di Python tidak selalu mengembalikan tipe `bool` (`True`/`False`), melainkan mengembalikan nilai operand aktual yang menentukan hasil evaluasi. Operator `or` mengembalikan operand pertama yang bernilai truthy (atau operand terakhir jika semua falsy), sedangkan `and` mengembalikan operand pertama yang falsy (atau operand terakhir jika semua truthy). Nilai falsy standar mencakup `0`, ``, `[]`, `{}`, `None`, dan `False`.",
+      "exact_formula_or_rule": "Prioritas: not > and > or; x or y -> x jika bool(x) else y; x and y -> x jika not bool(x) else y",
+      "visual": {
+        "type": "flow",
+        "caption": "Alur evaluasi ekspresi `\"Data\" and [] or \"Fallback\"` berdasarkan prioritas operator",
+        "steps": [
+          {
+            "title": "1. Cek Prioritas",
+            "sub": "`and` dievaluasi lebih dulu daripada `or`"
+          },
+          {
+            "title": "2. Evaluasi `and`",
+            "sub": "`\"Data\"` truthy -> lanjut ke `[]` (falsy) -> hasil `[]`"
+          },
+          {
+            "title": "3. Evaluasi `or`",
+            "sub": "`[]` falsy -> lanjut ke `\"Fallback\"` (truthy)"
+          },
+          {
+            "title": "4. Hasil Akhir",
+            "sub": "Mengembalikan string aktual `\"Fallback\"`"
+          }
+        ]
+      },
+      "question": "Dalam evaluasi short-circuit yang mengembalikan objek operand asli tanpa konversi boolean otomatis, apa hasil akhir yang ditampilkan oleh pernyataan di bawah ini?\n```python\na = \"\" or \"UT\"\nb = \"Data\" and [] or \"Fallback\"\nprint(a, b)\n```",
+      "options": [
+        "UT Fallback",
+        "UT []",
+        "True True",
+        "False Fallback"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! `\"\"` falsy sehingga `a` mendapat `\"UT\"`; pada `b`, `\"Data\" and []` menghasilkan `[]` (falsy), lalu `[] or \"Fallback\"` mengembalikan `\"Fallback\"`."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Evaluasi `a` sudah tepat menghasilkan `UT`, tetapi pada `b`, hasil sementara `[]` dari `\"Data\" and []` bersifat falsy sehingga operator `or` meneruskannya ke `\"Fallback\"`."
+        },
+        {
+          "status": "salah",
+          "reason": "Operator `and` dan `or` di Python mengembalikan objek operand aktualnya, bukan mengonversi otomatis hasil menjadi boolean True/False."
+        },
+        {
+          "status": "salah",
+          "reason": "Evaluasi `\"\" or \"UT\"` tidak menghasilkan `False`, melainkan langsung mengembalikan operand kedua `\"UT\"` yang bersifat truthy."
+        }
+      ],
+      "key_takeaway": "Operator `and` berhenti di nilai falsy pertama dan `or` berhenti di nilai truthy pertama, selalu mengembalikan nilai objek aslinya."
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 3",
+      "title": "Arah Step pada range() dan Perulangan Kosong Tanpa Error",
+      "is_unreviewed_angle": false,
+      "context_summary": "Fungsi `range(start, stop, step)` menghasilkan deret bilangan secara eksklusif terhadap `stop` (berhenti sebelum mencapai atau melewati `stop`). Jika arah `step` berlawanan dengan arah dari `start` ke `stop` (misalnya `start > stop` tetapi `step > 0`), Python tidak membangkitkan error melainkan menghasilkan objek range kosong `[]`. Memahami perilaku ini mencegah bug perulangan yang diam-diam tidak pernah berjalan.",
+      "exact_formula_or_rule": "range(start, stop, step): jika step > 0 butuh start < stop; jika step < 0 butuh start > stop; selain itu hasil kosong []",
+      "visual": {
+        "type": "scale",
+        "caption": "Tiga kasus batas parameter `range(start, stop, step)` di Python",
+        "levels": [
+          {
+            "name": "Step Positif Valid",
+            "rule": "start < stop dan step > 0",
+            "example": "list(range(1, 6, 2)) -> [1, 3, 5]"
+          },
+          {
+            "name": "Step Negatif Valid",
+            "rule": "start > stop dan step < 0",
+            "example": "list(range(5, 1, -2)) -> [5, 3]"
+          },
+          {
+            "name": "Arah Berlawanan (Kosong)",
+            "rule": "start >= stop dengan step > 0",
+            "example": "list(range(5, 1, 1)) -> [] (tanpa error)"
+          },
+          {
+            "name": "Step Nol (Error)",
+            "rule": "step == 0 dilarang",
+            "example": "range(1, 5, 0) -> ValueError"
+          }
+        ]
+      },
+      "question": "Seorang praktikan menggabungkan dua objek `range` dengan arah langkah berlawanan seperti pada baris skrip berikut:\n```python\nhasil = list(range(5, 1, 1)) + list(range(5, 1, -2))\nprint(hasil, len(hasil))\n```\nNilai apa yang tampil saat skrip dieksekusi?",
+      "options": [
+        "Memicu ValueError karena start lebih besar dari stop pada range pertama",
+        "[5, 4, 3, 2, 5, 3] 6",
+        "[5, 3, 1] 3",
+        "[5, 3] 2"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "`ValueError` hanya muncul jika `step == 0`, bukan ketika arah `start` dan `stop` tidak sejalan dengan tanda `step`."
+        },
+        {
+          "status": "salah",
+          "reason": "`range(5, 1, 1)` tidak otomatis membalik langkah menjadi mundur; langkah +1 dari 5 menuju 1 langsung menghasilkan deret kosong."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Sudah benar mengenali `range(5, 1, 1)` kosong, tetapi batas `stop = 1` bersifat eksklusif sehingga angka `1` tidak ikut masuk ke `range(5, 1, -2)`."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! `range(5, 1, 1)` menghasilkan `[]` (arah step +1 tidak bisa menuju 1 dari 5), sedangkan `range(5, 1, -2)` menghasilkan `[5, 3]` (berhenti sebelum 1), sehingga gabungannya `[5, 3]` berpanjang 2."
+        }
+      ],
+      "key_takeaway": "Arah `step` yang berlawanan dengan `start -> stop` tidak memicu error, melainkan menghasilkan `range` kosong, dan `stop` selalu eksklusif."
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 4",
+      "title": "Extended Iterable Unpacking dengan Operator Bintang (*)",
+      "is_unreviewed_angle": true,
+      "context_summary": "Di Python 3, penugasan unpacking memungkinkan satu variabel diberi awalan bintang (`*`) untuk menangkap nol atau lebih sisa elemen dari koleksi (list, tuple, atau string). Variabel bertanda `*` SELALU bertipe `list`, bahkan ketika menampung 0 elemen (menjadi `[]`) atau saat meng-unpack sebuah `tuple`. Hanya boleh ada paling banyak satu target bertanda `*` dalam satu ekspresi unpacking.",
+      "exact_formula_or_rule": "a, *tengah, b = iterable  -> tipe(tengah) selalu list (boleh kosong [])",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan Unpacking Standar vs Extended Unpacking (`*`) di Python 3",
+        "left_title": "Unpacking Standar",
+        "right_title": "Extended Unpacking (*)",
+        "rows": [
+          {
+            "aspect": "Jumlah Elemen",
+            "left": "Harus sama persis dengan variabel",
+            "right": "Fleksibel (>= jumlah variabel non-bintang)"
+          },
+          {
+            "aspect": "Tipe Variabel Penangkap",
+            "left": "Mengikuti tipe elemen individual",
+            "right": "Variabel `*` selalu bertipe `list`"
+          },
+          {
+            "aspect": "Saat Sisa Kosong",
+            "left": "Memicu ValueError",
+            "right": "Variabel `*` otomatis bernilai `[]`"
+          }
+        ]
+      },
+      "question": "Pada fitur extended iterable unpacking Python 3 dengan target penangkap bertanda bintang (`*`), keluaran manakah yang dihasilkan oleh eksekusi dua baris penugasan berikut?\n```python\na, *b, c = (10, 20, 30, 40)\nx, *y = [99]\nprint(b, y)\n```",
+      "options": [
+        "(20, 30) []",
+        "[20, 30] []",
+        "[20, 30] None",
+        "Memicu ValueError pada baris `x, *y = [99]` karena hanya ada 1 elemen"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Nilai elemen yang tertangkap pada `b` dan `y` sudah benar, tetapi variabel bertanda `*` SELALU menghasilkan `list` (`[20, 30]`), bukan `tuple` meskipun sumbernya adalah tuple."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! `b` menangkap elemen tengah sebagai list `[20, 30]`, dan `y` menangkap sisa nol elemen sebagai list kosong `[]`."
+        },
+        {
+          "status": "salah",
+          "reason": "Saat tidak ada elemen tersisa untuk `*y`, Python mengisi `y` dengan list kosong `[]`, bukan `None`."
+        },
+        {
+          "status": "salah",
+          "reason": "`ValueError` tidak terjadi karena `x` mengambil `99` dan `*y` diizinkan menangkap nol elemen."
+        }
+      ],
+      "key_takeaway": "Target bertanda `*` dalam unpacking selalu bertipe `list` dan aman menerima 0 elemen menjadi `[]`."
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 5",
+      "title": "Aturan Resolusi Ruang Lingkup LEGB & Jebakan Shadowing Built-in",
+      "is_unreviewed_angle": true,
+      "context_summary": "Python mencari setiap nama variabel atau fungsi secara berurutan mengikuti aturan LEGB: Local (dalam fungsi aktif) -> Enclosing (fungsi pembungkus) -> Global (tingkat modul) -> Built-in (fungsi bawaan seperti `len`, `max`, `sum`, `list`). Karena ruang lingkup Global dicek sebelum Built-in, memberi nama variabel global sama dengan fungsi bawaan (misalnya `max = 50`) akan menimpa (shadow) fungsi built-in tersebut di seluruh modul.",
+      "exact_formula_or_rule": "Urutan pencarian nama: Local (L) -> Enclosing (E) -> Global (G) -> Built-in (B)",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "Hierarki pencarian nama LEGB dari lingkup terdalam ke terluar",
+        "root": "Resolusi Nama Python (LEGB)",
+        "branches": [
+          {
+            "name": "1. Local (L)",
+            "detail": "Variabel yang didefinisikan di dalam fungsi aktif"
+          },
+          {
+            "name": "2. Enclosing (E)",
+            "detail": "Variabel pada fungsi luar bagi nested function"
+          },
+          {
+            "name": "3. Global (G)",
+            "detail": "Variabel tingkat modul (atas-level file .py)"
+          },
+          {
+            "name": "4. Built-in (B)",
+            "detail": "Nama bawaan Python (max, len, sum, str, int)"
+          }
+        ]
+      },
+      "question": "Seorang mahasiswa menuliskan kode berikut dalam sebuah skrip Python:\n```python\nmax = 50\ndef bandingkan(a, b):\n    return max(a, b)\n\nprint(bandingkan(10, 20))\n```\nApa yang terjadi ketika kode tersebut dijalankan?",
+      "options": [
+        "Mencetak 20 karena fungsi built-in `max()` memiliki prioritas lebih tinggi daripada variabel global",
+        "Mencetak 50 karena nilai global `max` langsung dikembalikan",
+        "Memicu `TypeError` karena `max` merujuk pada objek `int` global yang tidak bisa dipanggil sebagai fungsi",
+        "Memicu `UnboundLocalError` karena `max` tidak dideklarasikan dengan kata kunci `global`"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Salah urutan LEGB: Global (G) selalu diperiksa lebih dulu daripada Built-in (B), sehingga variabel global `max = 50` menutupi fungsi bawaan `max()`."
+        },
+        {
+          "status": "salah",
+          "reason": "Baris `max(a, b)` mencoba memanggil objek `50` layaknya fungsi dengan tanda kurung `(a, b)`, bukan sekadar mengembalikan nilainya."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Sesuai LEGB, `max` ditemukan di ruang lingkup Global sebagai bilangan bulat `50`, lalu ekspresi `50(10, 20)` memicu `TypeError: 'int' object is not callable`."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Benar bahwa kode akan gagal karena konflik ruang lingkup global, tetapi `UnboundLocalError` hanya muncul jika ada penugasan lokal `max = ...` di dalam fungsi, bukan saat memanggil variabel global."
+        }
+      ],
+      "key_takeaway": "Karena urutan LEGB memeriksa Global sebelum Built-in, hindari menamai variabel dengan nama fungsi bawaan seperti `list`, `sum`, `max`, atau `str`."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 6",
+      "title": "Eksekusi Blok else vs finally & Penangkapan Tuple Exception",
+      "is_unreviewed_angle": false,
+      "context_summary": "Dalam struktur `try...except...else...finally`, klausa `else` hanya dieksekusi apabila seluruh baris di dalam blok `try` selesai tanpa membangkitkan exception apa pun, dan posisinya selalu berjalan sebelum `finally`. Sementara itu, untuk menangkap beberapa jenis exception dengan penanganan yang sama di Python 3, nama-nama kelas exception WAJIB dibungkus dalam tanda kurung sebagai tuple: `except (ValueError, ZeroDivisionError):`.",
+      "exact_formula_or_rule": "try -> [jika error: except (E1, E2)] | [jika sukses: else] -> selalu: finally",
+      "visual": {
+        "type": "flow",
+        "caption": "Jalur kontrol eksekusi pada struktur lengkap try-except-else-finally",
+        "steps": [
+          {
+            "title": "Blok try",
+            "sub": "Jalankan kode berisiko error"
+          },
+          {
+            "title": "Cabang Error / Sukses",
+            "sub": "Error -> except (E1, E2); Bebas error -> else"
+          },
+          {
+            "title": "Blok finally",
+            "sub": "Selalu dijalankan di akhir untuk pembersihan"
+          },
+          {
+            "title": "Lanjut Program",
+            "sub": "Kembali ke baris setelah struktur try"
+          }
+        ]
+      },
+      "question": "Lacak urutan pengeksekusian cabang `except (ValueError, ZeroDivisionError)`, `else`, dan `finally` pada iterasi dua input string di bawah ini:\n```python\nfor teks in [\"4\", \"0\"]:\n    try:\n        hasil = 12 // int(teks)\n    except (ValueError, ZeroDivisionError):\n        print(\"ERR\", end=\"-\")\n    else:\n        print(hasil, end=\"-\")\n    finally:\n        print(\"FIN\", end=\" \")\n```",
+      "options": [
+        "3-FIN ERR-FIN",
+        "3-ERR-FIN ERR-FIN",
+        "3-FIN ERR-3-FIN",
+        "Memicu SyntaxError karena `except` tidak boleh memuat dua kelas exception sekaligus"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! Untuk `\"4\"`, `try` sukses (`hasil = 3`) sehingga masuk `else` (`3-`) lalu `finally` (`FIN `); untuk `\"0\"`, terjadi `ZeroDivisionError` sehingga masuk `except` (`ERR-`), melewati `else`, lalu masuk `finally` (`FIN `)."
+        },
+        {
+          "status": "salah",
+          "reason": "Pada iterasi `\"4\"` tidak terjadi error sehingga blok `except` dilewati sepenuhnya dan tidak mencetak `ERR-`."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Iterasi pertama sudah tepat, tetapi pada iterasi `\"0\"` blok `else` tidak dieksekusi ketika `except` sudah menangkap `ZeroDivisionError`."
+        },
+        {
+          "status": "salah",
+          "reason": "Di Python 3, menangkap banyak exception dalam satu klausa `except` sah asalkan dibungkus tuple `except (ValueError, ZeroDivisionError):`."
+        }
+      ],
+      "key_takeaway": "Blok `else` hanya berjalan ketika `try` bebas error (sebelum `finally`), dan multiple exception di Python 3 wajib ditulis dalam tuple."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 7",
+      "title": "Perilaku Pemotongan (Truncation) Fungsi zip() pada Data Nilai Pendidikan",
+      "is_unreviewed_angle": false,
+      "context_summary": "Saat memasangkan dua daftar paralel dalam aplikasi pendidikan (misalnya daftar nama siswa dan daftar nilai ujian), fungsi bawaan `zip(iter1, iter2)` menggabungkan elemen berdasarkan indeks yang bersesuaian. Secara default, apabila panjang kedua daftar berbeda, `zip()` otomatis berhenti mengikuti daftar yang terpendek dan mengabaikan sisa elemen tanpa memunculkan error. Di Python 3.10+, argumen `strict=True` dapat dipakai jika ingin memaksa `ValueError` saat panjang tidak cocok.",
+      "exact_formula_or_rule": "len(list(zip(A, B))) == min(len(A), len(B))  (kecuali strict=True di Python 3.10+)",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks perilaku zip(siswa, nilai) berdasarkan kesamaan panjang dan mode strict",
+        "row_labels": [
+          "Panjang Sama",
+          "Panjang Berbeda"
+        ],
+        "col_labels": [
+          "Default (strict=False)",
+          "Mode Ketat (strict=True)"
+        ],
+        "cells": [
+          [
+            "Semua pasangan terbentuk lengkap",
+            "Semua pasangan terbentuk lengkap"
+          ],
+          [
+            "Berhenti di list terpendek (silent drop)",
+            "Memicu ValueError secara eksplisit"
+          ]
+        ]
+      },
+      "question": "Dalam program rekap nilai kelas, seorang guru menulis kode berikut:\n```python\nsiswa = [\"Ani\", \"Budi\", \"Cici\", \"Dedi\"]\nnilai = [85, 90, 78]\nrekap = dict(zip(siswa, nilai))\nprint(len(rekap), \"Dedi\" in rekap)\n```\nApa keluaran yang dihasilkan?",
+      "options": [
+        "4 True",
+        "Memicu IndexError karena panjang list `siswa` dan `nilai` tidak sama",
+        "4 False",
+        "3 False"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "`zip()` tidak mengisi nilai default (`None`) untuk elemen keempat `\"Dedi\"`, sehingga pasangan hanya terbentuk sebanyak 3 item."
+        },
+        {
+          "status": "salah",
+          "reason": "Tanpa `strict=True`, `zip()` tidak pernah membangkitkan `IndexError` maupun `ValueError` ketika panjang daftar berbeda."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Sudah benar bahwa `\"Dedi\"` tidak masuk ke `rekap`, tetapi akibatnya jumlah pasangan dalam dictionary `rekap` juga hanya 3, bukan 4."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! `zip()` berhenti pada iterable terpendek (panjang 3), membentuk `{'Ani': 85, 'Budi': 90, 'Cici': 78}`, sehingga `len(rekap) == 3` dan `\"Dedi\" in rekap` bernilai `False`."
+        }
+      ],
+      "key_takeaway": "`zip()` default diam-diam memotong ke panjang terpendek; gunakan `strict=True` atau validasi panjang agar data siswa tidak hilang."
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 8",
+      "title": "Efisiensi Pencarian Keanggotaan (in): List O(n) vs Set/Dict O(1)",
+      "is_unreviewed_angle": false,
+      "context_summary": "Pada kasus pemrosesan data non-pendidikan skala besar (seperti validasi puluhan ribu ID transaksi terhadap daftar hitam), pemilihan struktur data menentukan kecepatan program secara drastis. Pengecekan keanggotaan `x in koleksi` pada `list` atau `tuple` melakukan pencarian linear berurutan berbiaya O(n), sedangkan pada `set` atau `dict` memanfaatkan tabel hash berbiaya rata-rata O(1). Mengonversi daftar referensi ke `set` sekali sebelum loop memangkas kompleksitas total dari kuadratik O(m·n) menjadi linear O(m + n).",
+      "exact_formula_or_rule": "x in list -> O(n) | x in set / dict -> O(1) rata-rata | loop m item cek n item: O(m·n) vs O(m + n)",
+      "visual": {
+        "type": "scale",
+        "caption": "Tingkat biaya waktu pencarian keanggotaan `x in koleksi` untuk n = 100.000 data",
+        "levels": [
+          {
+            "name": "O(1) — Hash Lookup",
+            "rule": "Akses langsung via hash key",
+            "example": "`id in set_blokir` atau `id in dict_user`"
+          },
+          {
+            "name": "O(log n) — Binary Search",
+            "rule": "Bagi dua pada list terurut",
+            "example": "Modul `bisect` pada list yang sudah diurutkan"
+          },
+          {
+            "name": "O(n) — Linear Scan",
+            "rule": "Pindai elemen satu per satu",
+            "example": "`id in list_blokir` (lambat di dalam loop besar)"
+          }
+        ]
+      },
+      "question": "Sebuah skrip e-commerce memeriksa apakah masing-masing dari 50.000 `id_baru` (dalam `list`) terdapat pada daftar 100.000 `id_blokir`. Mengapa mengubah `id_blokir = set(id_blokir)` sebelum melakukan loop pemeriksaan `if x in id_blokir:` jauh lebih cepat?",
+      "options": [
+        "Karena `set` otomatis mengurutkan elemen sehingga menggunakan pencarian biner O(log n) per pengecekan",
+        "Karena pengecekan `in` pada `set` berbasis tabel hash berbiaya rata-rata O(1), menurunkan kompleksitas total dari O(m·n) menjadi O(m + n)",
+        "Karena `set` selalu menggunakan memori lebih kecil daripada `list` dan mendukung akses indeks O(1)",
+        "Karena `list` tidak mendukung operator `in` untuk jumlah elemen di atas 10.000"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Benar bahwa `set` jauh lebih cepat dibanding scan linear `list`, tetapi `set` di Python tidak terurut dan tidak memakai binary search O(log n), melainkan hash table O(1)."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Pembuatan `set` memakan O(n) satu kali, lalu m kali pengecekan masing-masing O(1), sehingga totalnya O(m + n) dibanding O(m·n) jika memakai `list`."
+        },
+        {
+          "status": "salah",
+          "reason": "`set` justru umumnya memakai memori lebih besar dibanding `list` (karena overhead tabel hash) dan tidak mendukung pengindeksan posisi (`s[0]`)."
+        },
+        {
+          "status": "salah",
+          "reason": "`list` tetap mendukung operator `in` untuk ukuran berapa pun, hanya saja waktu eksekusinya menjadi sangat lambat secara linear O(n) per pengecekan."
+        }
+      ],
+      "key_takeaway": "Selalu ubah daftar referensi pencarian berulang menjadi `set` agar operator `in` berjalan dalam O(1) rata-rata, bukan O(n)."
+    },
+    {
+      "id": "md_9",
+      "bab": "Tambahan UAS",
+      "title": "Pohon Pemanggilan Rekursi & Kompleksitas Eksponensial O(2^n)",
+      "is_unreviewed_angle": true,
+      "context_summary": "Fungsi rekursif yang memanggil dirinya sendiri dua kali per langkah tanpa penyimpanan hasil antara (memoization) membentuk pohon pemanggilan (call tree) dengan banyak sub-masalah yang dihitung ulang berulang kali. Selain harus memverifikasi base case agar terhindar dari `RecursionError` (batas tumpukan default Python ~1000 frame), kita juga perlu melacak total pemanggilan fungsi untuk memahami ledakan biaya komputasi O(2^n).",
+      "exact_formula_or_rule": "T(n) = T(n-1) + T(n-2) + 1 -> kompleksitas O(2^n) tanpa memoization vs O(n) dengan memoization",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "Pohon pemanggilan `f(4)` yang menunjukkan duplikasi komputasi `f(2)` dan `f(1)`",
+        "root": "f(4) [total 9 panggilan, hasil = 5]",
+        "branches": [
+          {
+            "name": "f(3) -> 5 panggilan",
+            "detail": "Memanggil f(2) [f(1)+f(0)] dan f(1)"
+          },
+          {
+            "name": "f(2) -> 3 panggilan",
+            "detail": "Dihitung ulang dari nol: f(1) + f(0)"
+          },
+          {
+            "name": "Sub-masalah Berulang",
+            "detail": "f(2) dipanggil 2x, f(1) dipanggil 3x, f(0) dipanggil 2x"
+          }
+        ]
+      },
+      "question": "Perhatikan fungsi rekursif berikut:\n```python\nhitung = 0\ndef f(n):\n    global hitung\n    hitung += 1\n    if n <= 1:\n        return 1\n    return f(n - 1) + f(n - 2)\n\nhasil = f(4)\nprint(hasil, hitung)\n```\nBerapa nilai `hasil` dan total pemanggilan `hitung` yang dicetak?",
+      "options": [
+        "5 9",
+        "5 5",
+        "3 9",
+        "8 9"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Tepat! `f(0)=1, f(1)=1, f(2)=2, f(3)=3, f(4)=5`; jumlah panggilan: C(0)=1, C(1)=1, C(2)=3, C(3)=5, dan C(4) = 1 + C(3) + C(2) = 1 + 5 + 3 = 9."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Nilai kembalian `f(4) = 5` sudah tepat, tetapi jumlah pemanggilan `hitung` bukan 5 melainkan 9 karena `f(2)`, `f(1)`, dan `f(0)` dieksekusi berulang kali di cabang berbeda."
+        },
+        {
+          "status": "salah",
+          "reason": "Jumlah panggilan 9 sudah benar, tetapi karena base case mengembalikan 1 untuk `n=0` maupun `n=1`, maka `f(2)=2, f(3)=3, f(4)=5`, bukan 3."
+        },
+        {
+          "status": "salah",
+          "reason": "Nilai 8 adalah `f(5)`, bukan `f(4)`."
+        }
+      ],
+      "key_takeaway": "Rekursi bercabang ganda tanpa memoization menghitung ulang sub-masalah berulang kali; hitung total panggilan dengan relasi C(n) = 1 + C(n-1) + C(n-2)."
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "Mode File I/O Eksklusif ('x') & Karakter Newline pada readlines()",
+      "is_unreviewed_angle": false,
+      "context_summary": "Python menyediakan empat mode dasar pembukaan berkas teks: `'r'` (baca, gagal jika belum ada), `'w'` (tulis ulang/menimpa isi lama), `'a'` (tambah di akhir), dan `'x'` (exclusive creation: membuat file baru dan memicu `FileExistsError` jika file sudah ada). Ketika membaca seluruh baris dengan `f.readlines()`, Python mengembalikan sebuah `list` of strings dengan karakter baris baru `'\\n'` masih melekat di akhir setiap baris (kecuali baris terakhir tanpa newline).",
+      "exact_formula_or_rule": "open(path, 'x') -> FileExistsError jika file ada | f.readlines() -> list baris lengkap dengan '\\n'",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan perilaku mode pembukaan file teks saat berkas target SUDAH ada vs BELUM ada",
+        "left_title": "File Sudah Ada",
+        "right_title": "File Belum Ada",
+        "rows": [
+          {
+            "aspect": "Mode 'r' (Read)",
+            "left": "Berhasil dibaca dari awal",
+            "right": "Memicu FileNotFoundError"
+          },
+          {
+            "aspect": "Mode 'w' (Write)",
+            "left": "Menghapus isi lama (truncate)",
+            "right": "Membuat file baru kosong"
+          },
+          {
+            "aspect": "Mode 'a' (Append)",
+            "left": "Menulis sambungan di akhir file",
+            "right": "Membuat file baru kosong"
+          },
+          {
+            "aspect": "Mode 'x' (Exclusive)",
+            "left": "Memicu FileExistsError (aman)",
+            "right": "Membuat file baru untuk ditulis"
+          }
+        ]
+      },
+      "question": "Sebuah file `data.txt` SUDAH ada di direktori kerja dan berisi dua baris tepat (`\"A\\nB\"`). Manakah pernyataan yang BENAR jika skrip menjalankan (1) `open(\"data.txt\", \"x\")` dan (2) membuka ulang dengan mode `\"r\"` lalu memanggil `f.readlines()`?",
+      "options": [
+        "(1) Menimpa isi `data.txt` menjadi kosong; (2) mengembalikan `['A', 'B']`",
+        "(1) Membuka file untuk menambah di akhir; (2) mengembalikan satu string `'A\\nB'`",
+        "(1) Memicu `FileExistsError`; (2) mengembalikan `['A', 'B']` tanpa karakter `'\\n'`",
+        "(1) Memicu `FileExistsError`; (2) mengembalikan `['A\\n', 'B']`"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Mode yang menimpa isi file lama adalah `'w'`, bukan `'x'`, dan `readlines()` tidak otomatis menghapus `'\\n'`."
+        },
+        {
+          "status": "salah",
+          "reason": "Mode append adalah `'a'`, dan fungsi yang mengembalikan satu string utuh adalah `f.read()`, bukan `f.readlines()`."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Identifikasi `FileExistsError` untuk mode `'x'` sudah tepat, tetapi `readlines()` tetap menyertakan `'\\n'` di akhir baris pertama kecuali dibersihkan manual dengan `.strip()` atau `splitlines()`."
+        },
+        {
+          "status": "benar",
+          "reason": "Tepat! Mode `'x'` dirancang mencegah penimpaan tak sengaja sehingga memicu `FileExistsError` jika file sudah ada, dan `readlines()` mempertahankan `'\\n'` sehingga hasilnya `['A\\n', 'B']`."
+        }
+      ],
+      "key_takeaway": "Gunakan mode `'x'` agar tidak menimpa file yang sudah ada, dan ingat bahwa `readlines()` mempertahankan `'\\n'` di tiap baris."
+    }
   ]
 }

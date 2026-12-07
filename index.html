@@ -182,12 +182,15 @@
               <button class="pill active" data-sem="all">Semua (13)</button>
               <button class="pill" data-sem="1">Semester 1 (6)</button>
               <button class="pill" data-sem="3">Semester 3 (7)</button>
+              <button class="pill" id="btn-toggle-db-visual" type="button">🗂️ Database Visual</button>
             </div>
             <div class="search-wrap">
               <svg class="ico sm search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input type="search" id="course-search" aria-label="Cari mata kuliah atau kode MK" placeholder="Cari mata kuliah atau kode MK..." />
             </div>
           </div>
+
+          <div id="db-visual-explorer" class="db-explorer-panel" style="display:none;"></div>
 
           <div id="course-grid" class="course-grid">
             <!-- Skeleton loaders -->
@@ -209,6 +212,7 @@
 
           <!-- Subtab: Modul Baca -->
           <div id="subtab-modul" class="subtab-panel active">
+            <div id="course-visual-overview" class="course-visual-card"></div>
             <div class="modul-layout">
               <aside class="chapter-sidebar">
                 <div class="sidebar-head">
@@ -289,12 +293,56 @@
           </div>
         </section>
 
-        <!-- SECTION 3: LATIHAN (SIMULASI SOAL + LAB PRAKTEK) -->
+        <!-- SECTION 3: LATIHAN (SIMULASI SOAL + BACA-TES 15M + LAB PRAKTEK) -->
         <section id="sec-latihan" class="page-section">
           <div class="course-switcher-bar" id="latihan-course-bar"></div>
           <div class="subtab-bar">
             <button class="subtab-btn active" data-subtab="quiz">📝 Simulasi Soal <span class="tab-badge" id="tab-badge-quiz">150</span></button>
+            <button class="subtab-btn" data-subtab="sprint">⚡ Baca–Tes 15m &amp; Rollover <span class="tab-badge" id="tab-badge-sprint">10</span></button>
             <button class="subtab-btn" data-subtab="practice">💻 Lab Praktek &amp; Pyodide <span class="tab-badge" id="tab-badge-labs">50</span></button>
+          </div>
+
+          <!-- Subtab: Mode Baca 1 Konteks -> Tes Cepat & Rollover 15 Menit -->
+          <div id="subtab-sprint" class="subtab-panel">
+            <div class="sprint-header-card">
+              <div class="sprint-top-row">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <span id="sprint-session-clock" class="sprint-clock-pill">⏱️ 15:00</span>
+                  <div>
+                    <div style="font-weight:800;font-size:15px;">⚡ Mode Cepat 15 Menit — Baca 1 Konteks, Tes Baru &amp; Rollover</div>
+                    <div class="muted" style="font-size:12.5px;">Baca 1 konteks visual → jawab soal baru (+ alasan Benar/Kurang Benar/Salah) → ulas soal terdahulu. Di akhir waktu (≤4 mnt) otomatis masuk <strong>Rollover Cepat</strong> untuk isi istirahat!</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <button id="btn-sprint-start" class="btn btn-primary btn-sm">▶ Mulai 15m</button>
+                  <button id="btn-sprint-reset" class="btn btn-ghost btn-sm">↺ Ulang</button>
+                  <button id="btn-sprint-finish" class="btn btn-ghost btn-sm">🏁 Selesai</button>
+                </div>
+              </div>
+              <div class="progress-track" style="margin-top:10px;">
+                <div id="sprint-session-fill" class="progress-fill" style="width:0%;background:linear-gradient(90deg,var(--sage),var(--lavender),var(--peach));"></div>
+              </div>
+              <div class="sprint-metrics-row">
+                <button id="btn-sprint-mode-cycle" class="pill active" type="button" style="min-height:36px;padding:6px 12px;font-size:13px;">📖→🧪 Siklus Baca–Tes</button>
+                <button id="btn-sprint-mode-rollover" class="pill" type="button" style="min-height:36px;padding:6px 12px;font-size:13px;">⚡ Rollover Cepat</button>
+                <label style="font-size:12.5px;font-weight:700;color:var(--text-muted);display:inline-flex;align-items:center;gap:6px;">
+                  Rollover:
+                  <select id="sprint-rollover-sec" name="sprint_rollover_sec" class="mini-select" aria-label="Durasi rollover tiap soal">
+                    <option value="15">15 dtk/soal</option>
+                    <option value="20" selected>20 dtk/soal</option>
+                    <option value="30">30 dtk/soal</option>
+                  </select>
+                </label>
+                <span class="c-badge pastel" id="sprint-stat-ctx">Konteks: 0</span>
+                <span class="c-badge" id="sprint-stat-score">Skor: 0/0</span>
+                <span class="c-badge" id="sprint-stat-speed">Kecepatan: -</span>
+              </div>
+            </div>
+            <div id="sprint-auto-banner" class="sprint-auto-banner" style="display:none;">
+              <span>⏱️ Sisa waktu ≤ 4 menit! Otomatis beralih ke <strong>Mode Rollover Cepat</strong> agar tetap padat &amp; efisien mengisi istirahat.</span>
+              <button id="btn-sprint-back-cycle" class="btn btn-ghost btn-sm" type="button">Kembali ke Baca–Tes</button>
+            </div>
+            <div id="sprint-stage" class="sprint-stage-card"></div>
           </div>
 
           <!-- Subtab: Quiz (Satu Soal Per Layar) -->
@@ -563,9 +611,9 @@
               <p class="muted">Informasi versi situs statis PWA, cakupan materi, dan kapasitas penyimpanan browser.</p>
               <div class="pwa-info-list">
                 <div>Nama Aplikasi: <strong>Portal Belajar Sains Data</strong></div>
-                <div>Versi Aplikasi: <strong id="settings-app-version">v2.4.0 (Pastel Kalem PWA)</strong></div>
-                <div>Cache Service Worker: <strong id="settings-cache-version">portal-v8</strong></div>
-                <div>Bank Materi: <strong>13 Mata Kuliah • 1.950 Soal • 650 Lab</strong></div>
+                <div>Versi Aplikasi: <strong id="settings-app-version">v2.5.0 (Pastel Kalem — Visual &amp; Sprint 15m)</strong></div>
+                <div>Cache Service Worker: <strong id="settings-cache-version">portal-v12</strong></div>
+                <div>Bank Materi: <strong>13 Mata Kuliah • 2.080 Soal (1.950 + 130 Baru) • 650 Lab</strong></div>
                 <div>Ukuran Data Lokal: <strong id="settings-storage-size">0 KB</strong></div>
               </div>
             </div>

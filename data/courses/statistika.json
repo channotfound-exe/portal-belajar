@@ -3370,5 +3370,582 @@
       "explanation": "Identitas kebalikan tabel $F$ mewajibkan pertukaran derajat bebas: $f_{0{,}975;(8,12)} = \\frac{1}{f_{0{,}025;(12,8)}} = \\frac{1}{4{,}20} \\approx 0{,}238$. Karena $0{,}238 < F_{\\text{hit}} = 0{,}28 < 3{,}51$, maka **Gagal tolak $H_0$**. Jika mahasiswa lupa menukar $(8,12) \\to (12,8)$ dan menghitung $1/3{,}51 = 0{,}285$, ia akan salah menyimpulkan tolak $H_0$!",
       "remedial_section": "Tambahan UAS — Troubleshooting Pembacaan Ekor Kiri Tabel F"
     }
+  ],
+  "visual_overview": {
+    "headline": "Alur Statistika Deskriptif → Peluang & Distribusi → Inferensia UAS",
+    "visual": {
+      "type": "flow",
+      "caption": "Peta keterhubungan materi MKKI4201 dari ringkasan data mentah hingga pengujian hipotesis populasi",
+      "steps": [
+        {
+          "title": "1. Deskriptif (Sesi 1)",
+          "sub": "Skala Stevens, tabel frekuensi, mean/median/modus, varians sampel"
+        },
+        {
+          "title": "2. Peluang & PMF (Sesi 2–3)",
+          "sub": "Aksioma, Bayes, kombinatorika, ekspektasi E(X) & Var(X)"
+        },
+        {
+          "title": "3. Distribusi Khusus (Sesi 4–5)",
+          "sub": "Binomial, Hipergeometrik, Poisson, Normal Z, Eksponensial"
+        },
+        {
+          "title": "4. CLT & Pendugaan (Sesi 6 & UAS)",
+          "sub": "Distribusi sampling, koreksi kontinuitas, SK μ, p, dan σ²"
+        },
+        {
+          "title": "5. Uji Hipotesis (Sesi 7–8)",
+          "sub": "Uji Z, t, proporsi, χ², F untuk 1 & 2 populasi"
+        }
+      ]
+    }
+  },
+  "micro_drills": [
+    {
+      "id": "md_1",
+      "bab": "Sesi 1",
+      "title": "Skala Pengukuran Stevens & Batas Operasi Matematika yang Sah",
+      "is_unreviewed_angle": false,
+      "context_summary": "Skala pengukuran Stevens bersifat kumulatif: Nominal hanya melabeli kategori, Ordinal menambahkan urutan peringkat, Interval menambahkan kesamaan selisih tanpa nol mutlak, dan Rasio memiliki titik nol mutlak. Kesalahan paling fatal di UAS adalah menerapkan rasio kelipatan (misalnya 'dua kali lipat') pada variabel berskala Interval atau menghitung rata-rata aritmetika pada kode Nominal.",
+      "exact_formula_or_rule": "Hierarki sifat: $\\text{Nominal (}=,\\neq\\text{)} \\subset \\text{Ordinal (}<,>\\text{)} \\subset \\text{Interval (}+,-\\text{)} \\subset \\text{Rasio (}\\times,\\div\\text{, nol mutlak)}$",
+      "visual": {
+        "type": "scale",
+        "caption": "Empat tingkat skala pengukuran Stevens dari paling rendah hingga paling kaya informasi",
+        "levels": [
+          {
+            "name": "Nominal",
+            "rule": "Label pembeda saja (=, ≠); hanya sah Modus",
+            "example": "Nomor punggung atlet, kode pos"
+          },
+          {
+            "name": "Ordinal",
+            "rule": "Pembeda + urutan (<, >); selisih belum seragam",
+            "example": "Tingkat keparahan cedera (ringan/sedang/berat)"
+          },
+          {
+            "name": "Interval",
+            "rule": "Selisih bermakna (+, −), TANPA nol mutlak",
+            "example": "Tahun kalender Masehi, suhu °C, skor IQ"
+          },
+          {
+            "name": "Rasio",
+            "rule": "Punya nol mutlak; rasio kelipatan (×, ÷) sah",
+            "example": "Waktu tempuh lari (detik), berat (kg), gaji"
+          }
+        ]
+      },
+      "question": "Dalam riset kebugaran tercatat empat variabel: (1) Nomor punggung atlet, (2) Tingkat keparahan cedera (Ringan, Sedang, Berat), (3) Tahun kelahiran atlet (Masehi), dan (4) Waktu tempuh lari 100 meter (detik). Pernyataan yang secara matematis SAH menurut skala Stevens adalah...",
+      "options": [
+        "Atlet dengan nomor punggung 20 memiliki skor kebugaran dua kali atlet bernomor punggung 10.",
+        "Selisih umur antara kelahiran tahun 2004 dan 2000 sama dengan selisih 1994 dan 1990, tetapi tahun 2000 bukan dua kali tahun 1000; sedangkan waktu tempuh 20 detik memang dua kali lebih lama dari 10 detik.",
+        "Tahun kelahiran dan waktu tempuh lari keduanya berskala Rasio karena angka tahun 0 Masehi menyatakan ketiadaan waktu secara mutlak.",
+        "Selisih jarak keparahan antara cedera Ringan ke Sedang selalu sama persis dengan selisih antara Sedang ke Berat."
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Nomor punggung atlet berskala Nominal (sekadar identitas/label), sehingga perbandingan kelipatan ataupun urutan tidak bermakna."
+        },
+        {
+          "status": "benar",
+          "reason": "Tahun Masehi berskala Interval (selisih tahun bermakna, namun titik 0 Masehi hanyalah konvensi kalender, bukan nol mutlak), sedangkan waktu tempuh (detik) berskala Rasio sehingga perbandingan 20/10 = 2 kali sepenuhnya sah."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Benar bahwa waktu tempuh lari berskala Rasio, tetapi keliru menggolongkan tahun kalender Masehi sebagai Rasio karena tahun 0 bukanlah ketiadaan waktu mutlak."
+        },
+        {
+          "status": "salah",
+          "reason": "Tingkat keparahan cedera berskala Ordinal yang hanya menunjukkan peringkat, bukan kesamaan jarak/interval antar kategori."
+        }
+      ],
+      "key_takeaway": "Uji cepat Interval vs Rasio: tanyakan apakah nilai 0 berarti 'benar-benar tidak ada kuantitas' — jika tidak, rasio kelipatan haram dipakai."
+    },
+    {
+      "id": "md_2",
+      "bab": "Sesi 1",
+      "title": "Distribusi Menceng Kiri (Negatively Skewed) & Efek Pencilan Rendah",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pada distribusi menceng kiri (ekor memanjang ke arah nilai kecil), keberadaan beberapa pencilan ekstrem rendah menarik rata-rata hitung (Mean) menjauh ke kiri, sementara Median dan Modus relatif tahan terhadap tarikan ekor. Oleh karena itu urutan pemusatannya terbalik dibanding menceng kanan, yakni Mean < Median < Modus.",
+      "exact_formula_or_rule": "Distribusi menceng kiri ($\\alpha_3 < 0$): $\\bar{x} < \\text{Me} < \\text{Mo}$; ukuran paling robust: Median & $\\text{IQR} = Q_3 - Q_1$",
+      "visual": {
+        "type": "curve",
+        "caption": "Kurva menceng kiri: ekor nilai rendah menarik Mean ke kiri di bawah Median dan Modus",
+        "variant": "skew_left",
+        "markers": [
+          "Mean tertarik ke ekor kiri",
+          "Median di tengah (robust)",
+          "Modus di puncak kanan"
+        ]
+      },
+      "question": "Nilai UAS 50 mahasiswa membentuk distribusi sangat menceng ke kiri (negatively skewed) karena sebagian besar meraih nilai tinggi dan hanya 3 mahasiswa mendapat nilai sangat rendah mendekati nol. Jika diketahui Median = 82 dan Modus = 88, pasangan pernyataan yang PALING TEPAT adalah...",
+      "options": [
+        "Mean pasti lebih besar dari 88, dan pasangan ukuran pemusatan–penyebaran terbaik adalah Mean serta Simpangan Baku.",
+        "Mean tepat sama dengan 85 (rata-rata Median dan Modus), sedangkan Modus adalah ukuran penyebaran terbaik.",
+        "Mean kemungkinan berada di bawah 82, namun pasangan ukuran yang paling tepat tetap Mean dan Varians sampel karena melibatkan seluruh data.",
+        "Mean kemungkinan berada di bawah 82, dan pasangan ukuran pemusatan–penyebaran yang paling tahan pencilan adalah Median serta Jangkauan Antarkuartil (IQR)."
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Urutan Mean > Modus berlaku pada distribusi menceng kanan, bukan menceng kiri; Mean dan Simpangan Baku juga sangat sensitif terhadap pencilan."
+        },
+        {
+          "status": "salah",
+          "reason": "Mean tidak otomatis berada di tengah Median dan Modus pada kurva menceng kiri, dan Modus adalah ukuran pemusatan bukan penyebaran."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Arah posisi Mean (< 82) sudah tepat, tetapi memilih Mean dan Varians untuk data sangat menceng/berpencilan justru membuat ringkasan bias oleh 3 nilai ekstrem rendah."
+        },
+        {
+          "status": "benar",
+          "reason": "Pada distribusi menceng kiri, ekor nilai rendah menarik Mean sehingga Mean < Median (82) < Modus (88); untuk data berpencilan tajam, Median dan IQR merupakan ukuran paling robust."
+        }
+      ],
+      "key_takeaway": "Ekor distribusi selalu menarik Mean ke arahnya: menceng kiri berarti Mean < Median < Modus, dan lindungi analisis dengan Median + IQR."
+    },
+    {
+      "id": "md_3",
+      "bab": "Sesi 2",
+      "title": "Jebakan Saling Pisah vs Independen & Peluang Bersyarat",
+      "is_unreviewed_angle": true,
+      "context_summary": "Dua kejadian A dan B disebut saling pisah (mutually exclusive) jika keduanya tidak mungkin terjadi bersamaan, yakni $P(A \\cap B) = 0$. Sebaliknya, A dan B saling independen jika terjadinya B tidak mengubah peluang A, yaitu $P(A|B) = P(A)$ atau setara dengan $P(A \\cap B) = P(A)P(B)$. Jika $P(A) > 0$ dan $P(B) > 0$, maka saling pisah dan independen TIDAK PERNAH bisa terjadi sekaligus.",
+      "exact_formula_or_rule": "Independen: $P(A|B) = P(A) \\iff P(A \\cap B) = P(A)P(B)$; Gabungan: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks perbedaan kejadian Saling Pisah vs Independen untuk P(A) > 0 dan P(B) > 0",
+        "row_labels": [
+          "Saling Pisah: P(A∩B)=0",
+          "Tidak Saling Pisah: P(A∩B)>0"
+        ],
+        "col_labels": [
+          "Independen: P(A∩B)=P(A)P(B)",
+          "Dependen: P(A∩B)≠P(A)P(B)"
+        ],
+        "cells": [
+          [
+            "MUSTAHIL (sebab P(A)P(B) > 0 ≠ 0)",
+            "WAJIB TERJADI (jika A terjadi, B pasti 0)"
+          ],
+          [
+            "Mungkin terjadi: P(A|B) = P(A)",
+            "Umum terjadi: P(A|B) ≠ P(A)"
+          ]
+        ]
+      },
+      "question": "Diketahui dua kejadian $A$ dan $B$ memenuhi $P(A) = 0{,}50$, $P(B) = 0{,}40$, dan peluang bersyarat $P(A \\mid B) = 0{,}50$. Kesimpulan mengenai hubungan $A$ dan $B$ beserta nilai $P(A \\cup B)$ yang benar adalah...",
+      "options": [
+        "$A$ dan $B$ saling independen sekaligus saling pisah, dengan $P(A \\cup B) = 0{,}90$.",
+        "$A$ dan $B$ saling independen dan tidak saling pisah, dengan $P(A \\cup B) = 0{,}90$.",
+        "$A$ dan $B$ saling independen dan tidak saling pisah, dengan $P(A \\cup B) = 0{,}70$.",
+        "$A$ dan $B$ saling dependen karena $P(A \\cap B) = 0{,}20 \\neq 0$, dengan $P(A \\cup B) = 0{,}70$."
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Untuk $P(A)>0$ dan $P(B)>0$, dua kejadian tidak mungkin sekaligus independen dan saling pisah; penjumlahan langsung $0{,}90$ mengabaikan irisan $0{,}20$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Identifikasi sifat independen dan tidak saling pisah sudah benar, namun perhitungan $P(A \\cup B) = 0{,}90$ keliru karena lupa mengurangkan irisan $P(A \\cap B) = 0{,}20$."
+        },
+        {
+          "status": "benar",
+          "reason": "Karena $P(A \\mid B) = 0{,}50 = P(A)$, maka $A$ dan $B$ independen sehingga $P(A \\cap B) = 0{,}50 \\times 0{,}40 = 0{,}20 > 0$ (tidak saling pisah) dan $P(A \\cup B) = 0{,}50 + 0{,}40 - 0{,}20 = 0{,}70$."
+        },
+        {
+          "status": "salah",
+          "reason": "Nilai $P(A \\cap B) = 0{,}20 > 0$ membuktikan tidak saling pisah, bukan dependen; karena $0{,}20 = P(A)P(B)$, keduanya justru independen."
+        }
+      ],
+      "key_takeaway": "Saling pisah berarti $P(A \\cap B) = 0$ (sangat dependen), sedangkan independen berarti $P(A|B) = P(A)$ sehingga irisannya $P(A)P(B) > 0$."
+    },
+    {
+      "id": "md_4",
+      "bab": "Sesi 3",
+      "title": "Ekspektasi $E(X)$, Momen Kedua $E(X^2)$, dan Jebakan Kuadrat pada $\\text{Var}(X)$",
+      "is_unreviewed_angle": false,
+      "context_summary": "Fungsi massa peluang (PMF) diskret sah apabila setiap $f(x_i) \\ge 0$ dan $\\sum f(x_i) = 1$. Untuk menghitung varians secara cepat saat ujian, gunakan rumus komputasi $\\text{Var}(X) = E(X^2) - [E(X)]^2$. Kesalahan yang paling sering muncul adalah lupa menguadratkan $E(X)$ saat mengurangkan dari $E(X^2)$.",
+      "exact_formula_or_rule": "$E(X) = \\sum x_i f(x_i)$, $\\; E(X^2) = \\sum x_i^2 f(x_i)$, $\\; \\text{Var}(X) = E(X^2) - [E(X)]^2$",
+      "visual": {
+        "type": "flow",
+        "caption": "Urutan 4 langkah menghitung varians variabel acak diskret tanpa kesalahan aljabar",
+        "steps": [
+          {
+            "title": "Cek PMF",
+            "sub": "Pastikan semua f(x) ≥ 0 dan Σ f(x) = 1"
+          },
+          {
+            "title": "Hitung E(X)",
+            "sub": "Jumlahkan x · f(x) untuk tiap nilai x"
+          },
+          {
+            "title": "Hitung E(X²)",
+            "sub": "Kuadratkan x dulu, lalu kalikan f(x)"
+          },
+          {
+            "title": "Hitung Var(X)",
+            "sub": "E(X²) dikurangi [E(X)]² (WAJIB dikuadratkan)"
+          }
+        ]
+      },
+      "question": "Variabel acak diskret $X$ menyatakan banyak paket prioritas dalam satu sesi pengiriman dengan PMF: $f(1) = 0{,}50$, $f(2) = 0{,}25$, dan $f(4) = 0{,}25$. Nilai ekspektasi $E(X)$ dan varians $\\text{Var}(X)$ berturut-turut adalah...",
+      "options": [
+        "$E(X) = 2{,}0$ dan $\\text{Var}(X) = 1{,}5$",
+        "$E(X) = 2{,}0$ dan $\\text{Var}(X) = 3{,}5$",
+        "$E(X) = 2{,}0$ dan $\\text{Var}(X) = 5{,}5$",
+        "$E(X) = 2{,}33$ dan $\\text{Var}(X) = 1{,}5$"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "$E(X) = 1(0{,}50) + 2(0{,}25) + 4(0{,}25) = 2{,}0$; $E(X^2) = 1(0{,}50) + 4(0{,}25) + 16(0{,}25) = 5{,}5$; maka $\\text{Var}(X) = 5{,}5 - (2{,}0)^2 = 1{,}5$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Nilai $E(X) = 2{,}0$ dan $E(X^2) = 5{,}5$ sudah benar, tetapi hasil $3{,}5$ muncul karena lupa menguadratkan $E(X)$ ($5{,}5 - 2{,}0$ alih-alih $5{,}5 - 2{,}0^2$)."
+        },
+        {
+          "status": "salah",
+          "reason": "Nilai $5{,}5$ adalah momen kedua $E(X^2)$, belum dikurangi $[E(X)]^2 = 4{,}0$ untuk menjadi varians."
+        },
+        {
+          "status": "salah",
+          "reason": "$2{,}33$ adalah rata-rata polos $(1+2+4)/3$ yang mengabaikan bobot peluang $f(x)$ yang tidak seragam."
+        }
+      ],
+      "key_takeaway": "Selalu ingat rumus 'rata-rata kuadrat dikurangi kuadrat rata-rata': $\\text{Var}(X) = E(X^2) - [E(X)]^2$."
+    },
+    {
+      "id": "md_5",
+      "bab": "Sesi 4",
+      "title": "Identifikasi Balik Parameter Binomial $(n, p)$ dari Mean & Varians",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pada distribusi Binomial $X \\sim \\text{Bin}(n, p)$, percobaan diulang $n$ kali secara independen dengan peluang sukses tetap $p$ dan gagal $q = 1 - p$. Hubungan eksak antara rata-rata $\\mu = np$ dan varians $\\sigma^2 = npq$ memungkinkan kita menemukan $q$ secara instan lewat rasio $\\sigma^2 / \\mu$, sekaligus membuktikan bahwa pada Binomial nilai varians selalu lebih kecil dari mean ($\\sigma^2 < \\mu$).",
+      "exact_formula_or_rule": "$\\mu = np,\\; \\sigma^2 = npq \\implies q = \\frac{\\sigma^2}{\\mu},\\; p = 1 - q,\\; n = \\frac{\\mu}{p}$",
+      "visual": {
+        "type": "hierarchy",
+        "caption": "Peta pemilih cepat 4 distribusi diskret utama UAS MKKI4201 beserta rasio mean-variansnya",
+        "root": "Distribusi Diskret Khusus",
+        "branches": [
+          {
+            "name": "Binomial (n, p)",
+            "detail": "n tetap, independen; μ = np, σ² = npq < μ"
+          },
+          {
+            "name": "Hipergeometrik (N, D, n)",
+            "detail": "Tanpa pengembalian (n/N > 0,05); σ² dikali FPC (N−n)/(N−1)"
+          },
+          {
+            "name": "Poisson (λ)",
+            "detail": "Kejadian langka per ruang/waktu; ciri khas μ = σ² = λ"
+          },
+          {
+            "name": "Geometrik (p)",
+            "detail": "Menunggu sukses pertama (x=1,2,...); μ = 1/p, σ² = q/p²"
+          }
+        ]
+      },
+      "question": "Suatu peubah acak diskret $X$ berdistribusi Binomial dengan rata-rata $\\mu = 6$ dan varians $\\sigma^2 = 4{,}8$. Banyaknya percobaan $n$ dan peluang sukses $p$ yang tepat adalah...",
+      "options": [
+        "$n = 15$ dan $p = 0{,}4$",
+        "$n = 30$ dan $p = 0{,}8$",
+        "$n = 30$ dan $p = 0{,}2$",
+        "$n = 24$ dan $p = 0{,}25$"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Meskipun $15 \\times 0{,}4 = 6$, variansnya adalah $15(0{,}4)(0{,}6) = 3{,}6 \\neq 4{,}8$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Nilai $n = 30$ tepat, tetapi terjadi jebakan tertukar antara $q$ dan $p$: rasio $\\sigma^2 / \\mu = 4{,}8 / 6 = 0{,}8$ adalah peluang gagal $q$, bukan peluang sukses $p$."
+        },
+        {
+          "status": "benar",
+          "reason": "Dari $q = \\sigma^2 / \\mu = 4{,}8 / 6 = 0{,}8$, diperoleh $p = 1 - 0{,}8 = 0{,}2$, lalu $n = \\mu / p = 6 / 0{,}2 = 30$ (cek: $npq = 30 \\times 0{,}2 \\times 0{,}8 = 4{,}8$)."
+        },
+        {
+          "status": "salah",
+          "reason": "Untuk $n=24$ dan $p=0{,}25$, mean memang $6$, tetapi variansnya $24(0{,}25)(0{,}75) = 4{,}5 \\neq 4{,}8$."
+        }
+      ],
+      "key_takeaway": "Pada Binomial, $\\sigma^2 / \\mu$ selalu menghasilkan peluang GAGAL $q$ (bukan $p$), lalu ambil $p = 1 - q$ dan $n = \\mu / p$."
+    },
+    {
+      "id": "md_6",
+      "bab": "Sesi 5",
+      "title": "Invers Normal Standar ($X = \\mu + Z\\sigma$) & Jebakan Varians vs Simpangan Baku",
+      "is_unreviewed_angle": false,
+      "context_summary": "Untuk mencari nilai batas $x_0$ dari suatu persentil distribusi Normal $N(\\mu, \\sigma^2)$, tentukan terlebih dahulu skor $z$ yang sesuai dari luas ekor kurva, lalu balikkan dengan $x_0 = \\mu + z\\sigma$. Jebakan paling sering di UAS adalah soal memberikan varians $\\sigma^2$, sehingga mahasiswa wajib mengambil akar kuadrat $\\sigma = \\sqrt{\\sigma^2}$ sebelum mensubstitusi ke rumus.",
+      "exact_formula_or_rule": "Transformasi balik: $X_0 = \\mu + z\\sigma$ dengan $\\sigma = \\sqrt{\\sigma^2}$ (bukan $\\sigma^2$!)",
+      "visual": {
+        "type": "curve",
+        "caption": "Kurva Normal simetrik: batas ekor kanan 2,5% berada pada z = +1,96 di atas rata-rata μ",
+        "variant": "normal",
+        "markers": [
+          "μ − 1,96σ (ekor kiri 2,5%)",
+          "μ (pusat simetri 50%)",
+          "μ + 1,96σ (ekor kanan 2,5%)"
+        ]
+      },
+      "question": "Waktu muat halaman web berdistribusi Normal dengan rata-rata $\\mu = 4{,}0$ detik dan **varians** $\\sigma^2 = 0{,}25\\text{ detik}^2$. Jika tim teknik ingin menetapkan ambang peringatan agar hanya $2{,}5\\%$ halaman paling lambat yang melampauinya (diketahui $z_{0{,}025} = 1{,}96$ dan $z_{0{,}05} = 1{,}645$), maka ambang waktu $x_0$ tersebut adalah...",
+      "options": [
+        "$4{,}49$ detik",
+        "$4{,}98$ detik",
+        "$4{,}82$ detik",
+        "$3{,}02$ detik"
+      ],
+      "answer_index": 1,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Pemilihan $z = +1{,}96$ dan struktur rumus $x_0 = \\mu + z\\sigma$ sudah benar, tetapi keliru memasukkan varians $\\sigma^2 = 0{,}25$ secara langsung ($4{,}0 + 1{,}96 \\times 0{,}25 = 4{,}49$) tanpa mengakarkannya menjadi $\\sigma = 0{,}5$."
+        },
+        {
+          "status": "benar",
+          "reason": "Simpangan baku $\\sigma = \\sqrt{0{,}25} = 0{,}5$ detik; untuk ekor kanan $2{,}5\\%$ dipakai $z = +1{,}96$, sehingga $x_0 = 4{,}0 + 1{,}96(0{,}5) = 4{,}98$ detik."
+        },
+        {
+          "status": "salah",
+          "reason": "Hasil $4{,}82$ memakai $z_{0{,}05} = 1{,}645$ yang merupakan batas ekor kanan $5\\%$, bukan $2{,}5\\%$."
+        },
+        {
+          "status": "salah",
+          "reason": "Hasil $3{,}02 = 4{,}0 - 1{,}96(0{,}5)$ merupakan batas $2{,}5\\%$ halaman paling cepat (ekor kiri), bukan paling lambat (ekor kanan)."
+        }
+      ],
+      "key_takeaway": "Begitu melihat kata 'varians' atau satuan kuadrat di soal Normal, segera tulis $\\sigma = \\sqrt{\\sigma^2}$ sebelum menghitung $Z$ atau $X_0$."
+    },
+    {
+      "id": "md_7",
+      "bab": "Sesi 6",
+      "title": "Selang Kepercayaan Rata-Rata: Pemilihan $Z$ vs Student-$t$ dan Derajat Bebas $n - 1$",
+      "is_unreviewed_angle": false,
+      "context_summary": "Ketika menduga rata-rata populasi $\\mu$ dengan selang kepercayaan dua sisi, gunakan $z_{\\alpha/2}$ apabila simpangan baku populasi $\\sigma$ diketahui. Jika $\\sigma$ tidak diketahui dan ukuran sampel kecil ($n < 30$) dari populasi Normal, wajib gunakan distribusi Student-$t$ dengan derajat bebas $db = n - 1$ serta simpangan baku sampel $s$.",
+      "exact_formula_or_rule": "SK $(1-\\alpha)$ untuk $\\mu$ ($\\sigma$ tak diketahui): $\\bar{x} \\pm t_{\\alpha/2;\\, n-1}\\frac{s}{\\sqrt{n}}$",
+      "visual": {
+        "type": "compare",
+        "caption": "Perbandingan penentuan statistik Z vs Student-t pada Selang Kepercayaan rata-rata 1 populasi",
+        "left_title": "Selang Z (σ diketahui)",
+        "right_title": "Selang Student-t (σ tak diketahui)",
+        "rows": [
+          {
+            "aspect": "Kondisi Pakai",
+            "left": "σ populasi diketahui (atau n besar)",
+            "right": "σ tak diketahui & sampel kecil (n < 30)"
+          },
+          {
+            "aspect": "Nilai Kritis",
+            "left": "z_{α/2} (mis. 1,96 untuk 95%)",
+            "right": "t_{α/2; n−1} (lebih besar dari z)"
+          },
+          {
+            "aspect": "Galat Baku (SE)",
+            "left": "σ / √n",
+            "right": "s / √n (pakai s sampel)"
+          },
+          {
+            "aspect": "Lebar Selang",
+            "left": "Lebih sempit karena σ pasti",
+            "right": "Lebih lebar mengompensasi ketidakpastian s"
+          }
+        ]
+      },
+      "question": "Untuk menduga rata-rata waktu servis mesin (diasumsikan Normal, $\\sigma$ tidak diketahui), diambil sampel acak $n = 16$ unit yang menghasilkan $\\bar{x} = 42$ menit dan $s = 8$ menit. Diketahui $t_{0{,}025;\\,15} = 2{,}131$, $t_{0{,}025;\\,16} = 2{,}120$, dan $z_{0{,}025} = 1{,}96$. Selang kepercayaan $95\\%$ bagi rata-rata populasi $\\mu$ adalah...",
+      "options": [
+        "$[38{,}080;\\; 45{,}920]$ menit",
+        "$[37{,}760;\\; 46{,}240]$ menit",
+        "$[24{,}952;\\; 59{,}048]$ menit",
+        "$[37{,}738;\\; 46{,}262]$ menit"
+      ],
+      "answer_index": 3,
+      "option_feedback": [
+        {
+          "status": "salah",
+          "reason": "Menggunakan $z_{0{,}025} = 1{,}96$ tidak tepat karena $\\sigma$ tidak diketahui dan sampel kecil ($n = 16 < 30$)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Pemilihan distribusi Student-$t$ dan galat baku $s/\\sqrt{16} = 2$ sudah benar, tetapi keliru mengambil derajat bebas $db = n = 16$ ($t = 2{,}120$) alih-alih $db = n - 1 = 15$."
+        },
+        {
+          "status": "salah",
+          "reason": "Lupa membagi $s = 8$ dengan $\\sqrt{n} = 4$, sehingga margin of error menjadi empat kali lipat terlalu lebar ($2{,}131 \\times 8 = 17{,}048$)."
+        },
+        {
+          "status": "benar",
+          "reason": "Dengan $db = 16 - 1 = 15$, $SE = 8/\\sqrt{16} = 2$, dan $ME = 2{,}131 \\times 2 = 4{,}262$, maka SK $95\\%$ adalah $42 \\pm 4{,}262 = [37{,}738;\\; 46{,}262]$ menit."
+        }
+      ],
+      "key_takeaway": "Selang kepercayaan rata-rata dengan $\\sigma$ tak diketahui selalu memakai $t_{\\alpha/2;\\, n-1}$ dan galat baku $s/\\sqrt{n}$."
+    },
+    {
+      "id": "md_8",
+      "bab": "Sesi 7",
+      "title": "Uji Hipotesis Proporsi 1 Populasi: Jebakan Penyebut $p_0$ vs $\\hat{p}$ dan Uji 1 Arah",
+      "is_unreviewed_angle": true,
+      "context_summary": "Pada uji hipotesis proporsi 1 populasi ($H_0: p = p_0$), statistik uji $Z$ dihitung di bawah asumsi $H_0$ benar, sehingga penyebutnya WAJIB memakai $\\sqrt{p_0(1-p_0)/n}$, BUKAN $\\sqrt{\\hat{p}(1-\\hat{p})/n}$ yang hanya dipakai pada Selang Kepercayaan. Selain itu, untuk uji satu arah pada $\\alpha = 5\\%$, nilai kritisnya $z_{0{,}05} = 1{,}645$ (bukan $1{,}96$).",
+      "exact_formula_or_rule": "Uji Proporsi 1 Populasi: $Z_{\\text{hit}} = \\frac{\\hat{p} - p_0}{\\sqrt{\\frac{p_0(1 - p_0)}{n}}}$ (pakai $p_0$, bukan $\\hat{p}$!)",
+      "visual": {
+        "type": "matrix",
+        "caption": "Matriks keputusan uji hipotesis: hubungan antara realitas populasi dan keputusan statistik",
+        "row_labels": [
+          "Keputusan: Tolak H₀",
+          "Keputusan: Gagal Tolak H₀"
+        ],
+        "col_labels": [
+          "Realitas: H₀ Benar",
+          "Realitas: H₀ Salah (H₁ Benar)"
+        ],
+        "cells": [
+          [
+            "Kesalahan Jenis I (α)",
+            "Keputusan Tepat: Kuasa Uji (1 − β)"
+          ],
+          [
+            "Keputusan Tepat (1 − α)",
+            "Kesalahan Jenis II (β)"
+          ]
+        ]
+      },
+      "question": "Sebuah platform kursus daring menetapkan standar proporsi penyelesaian kelas $p_0 = 0{,}50$. Setelah pembaruan kurikulum, sampel acak $n = 100$ peserta menunjukkan $62$ peserta lulus tepat waktu ($\\hat{p} = 0{,}62$). Untuk menguji $H_0: p = 0{,}50$ vs $H_1: p > 0{,}50$ pada $\\alpha = 0{,}05$ ($z_{0{,}05} = 1{,}645$; $z_{0{,}025} = 1{,}96$), nilai $Z_{\\text{hit}}$ dan keputusan yang paling eksak adalah...",
+      "options": [
+        "$Z_{\\text{hit}} = 2{,}40 > 1{,}645$, sehingga $H_0$ ditolak (cukup bukti proporsi penyelesaian meningkat di atas $50\\%$).",
+        "$Z_{\\text{hit}} = 2{,}47 > 1{,}645$, sehingga $H_0$ ditolak karena memakai galat baku sampel $\\sqrt{\\hat{p}(1-\\hat{p})/n}$.",
+        "$Z_{\\text{hit}} = 2{,}40 > 1{,}96$, sehingga $H_0$ ditolak menggunakan daerah kritis dua sisi.",
+        "$Z_{\\text{hit}} = 1{,}20 < 1{,}645$, sehingga gagal menolak $H_0$."
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "Galat baku di bawah $H_0$ adalah $\\sqrt{0{,}50(0{,}50)/100} = 0{,}05$, sehingga $Z_{\\text{hit}} = (0{,}62 - 0{,}50)/0{,}05 = 2{,}40$; karena uji satu arah kanan ($H_1: p > 0{,}50$), dibandingkan dengan $z_{0{,}05} = 1{,}645$ dan $H_0$ ditolak."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Arah keputusan dan nilai kritis $1{,}645$ sudah benar, namun rumus $Z_{\\text{hit}} = 2{,}47$ salah karena menggunakan $\\hat{p}(1-\\hat{p})$ (rumus Selang Kepercayaan) alih-alih $p_0(1-p_0)$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Perhitungan $Z_{\\text{hit}} = 2{,}40$ sudah tepat, tetapi pemakaian batas kritis $1{,}96$ ($\\alpha/2$) tidak sesuai dengan hipotesis alternatif satu arah $H_1: p > 0{,}50$."
+        },
+        {
+          "status": "salah",
+          "reason": "Salah menghitung penyebut galat baku (memakai $0{,}10$ alih-alih $0{,}05$) sehingga kesimpulan uji terbalik."
+        }
+      ],
+      "key_takeaway": "Uji Hipotesis Proporsi selalu memakai $p_0(1-p_0)$ di penyebut; hanya Selang Kepercayaan Proporsi yang memakai $\\hat{p}(1-\\hat{p})$."
+    },
+    {
+      "id": "md_9",
+      "bab": "Sesi 8",
+      "title": "Uji-$t$ Dua Populasi Independen ($t$-Pooled): Varians Gabungan $s_p^2$ & Derajat Bebas",
+      "is_unreviewed_angle": false,
+      "context_summary": "Saat membandingkan rata-rata dua populasi independen berukuran kecil dengan $\\sigma_1, \\sigma_2$ tak diketahui tetapi diasumsikan sama ($\\sigma_1^2 = \\sigma_2^2$), kita menggabungkan kedua varians sampel menjadi varians gabungan $s_p^2$ dengan bobot $(n_1 - 1)$ dan $(n_2 - 1)$ serta derajat bebas total $db = n_1 + n_2 - 2$. Sebaliknya, jika subjek sama diukur sebelum–sesudah, wajib memakai uji-$t$ berpasangan ($db = n - 1$).",
+      "exact_formula_or_rule": "$s_p^2 = \\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2},\\; t_{\\text{hit}} = \\frac{\\bar{x}_1 - \\bar{x}_2}{\\sqrt{s_p^2\\left(\\frac{1}{n_1}+\\frac{1}{n_2}\\right)}},\\; db = n_1 + n_2 - 2$",
+      "visual": {
+        "type": "compare",
+        "caption": "Membedakan uji-t 2 populasi independen (pooled) vs uji-t berpasangan (dependen)",
+        "left_title": "Independen (t-Pooled)",
+        "right_title": "Berpasangan (Dependen)",
+        "rows": [
+          {
+            "aspect": "Struktur Sampel",
+            "left": "Dua kelompok subjek berbeda & saling bebas",
+            "right": "Subjek sama diukur 2 kali (pre vs post)"
+          },
+          {
+            "aspect": "Statistik Inti",
+            "left": "Selisih rata-rata (x̄₁ − x̄₂) dan s_p²",
+            "right": "Rata-rata selisih d̄ dan simpangan baku s_d"
+          },
+          {
+            "aspect": "Derajat Bebas",
+            "left": "db = n₁ + n₂ − 2",
+            "right": "db = n − 1 (banyak pasangan − 1)"
+          }
+        ]
+      },
+      "question": "Dua algoritma kompresi diuji pada dua kelompok berkas independen (asumsi $\\sigma_1^2 = \\sigma_2^2$): Algoritma X ($n_1 = 9$, $\\bar{x}_1 = 30\\text{ ms}$, varians $s_1^2 = 16$) dan Algoritma Y ($n_2 = 9$, $\\bar{x}_2 = 24\\text{ ms}$, varians $s_2^2 = 20$). Nilai varians gabungan $s_p^2$, derajat bebas $db$, dan statistik uji $t_{\\text{hit}}$ untuk $H_0: \\mu_1 = \\mu_2$ berturut-turut adalah...",
+      "options": [
+        "$s_p^2 = 18$, $db = 16$, dan $t_{\\text{hit}} = 3{,}00$",
+        "$s_p^2 = 18$, $db = 18$, dan $t_{\\text{hit}} = 3{,}00$",
+        "$s_p^2 = 18$, $db = 16$, dan $t_{\\text{hit}} = 1{,}50$",
+        "$s_p^2 = 36$, $db = 16$, dan $t_{\\text{hit}} = 2{,}12$"
+      ],
+      "answer_index": 0,
+      "option_feedback": [
+        {
+          "status": "benar",
+          "reason": "$db = 9 + 9 - 2 = 16$; $s_p^2 = [8(16)+8(20)]/16 = 18$; galat baku $\\sqrt{18(1/9 + 1/9)} = \\sqrt{4} = 2$; maka $t_{\\text{hit}} = (30 - 24)/2 = 3{,}00$."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Nilai $s_p^2 = 18$ dan $t_{\\text{hit}} = 3{,}00$ sudah benar, namun derajat bebas untuk uji-$t$ pooled adalah $n_1 + n_2 - 2 = 16$, bukan $n_1 + n_2 = 18$."
+        },
+        {
+          "status": "salah",
+          "reason": "Penyebut galat baku keliru memakai $s_p^2 (1/9 + 1/9) = 4$ tanpa menarik akar kuadratnya, sehingga $6/4 = 1{,}50$."
+        },
+        {
+          "status": "salah",
+          "reason": "Varians gabungan dijumlahkan langsung ($16 + 20 = 36$) alih-alih dirata-ratakan berbobot derajat bebas."
+        }
+      ],
+      "key_takeaway": "Pada uji-$t$ pooled, derajat bebas selalu $n_1 + n_2 - 2$, dan jika $n_1 = n_2$ maka $s_p^2$ tepat merupakan rata-rata sederhana dari $s_1^2$ dan $s_2^2$."
+    },
+    {
+      "id": "md_10",
+      "bab": "Tambahan UAS",
+      "title": "Selang Kepercayaan Varians 1 Populasi ($\\chi^2$) — Jebakan Kurva Tidak Simetris",
+      "is_unreviewed_angle": true,
+      "context_summary": "Karena distribusi Chi-Square ($\\chi^2$) bernilai positif dan menceng ke kanan (tidak simetris), selang kepercayaan bagi varians populasi $\\sigma^2$ TIDAK berbentuk 'titik tengah ± margin', melainkan rasio dengan dua nilai kritis berbeda. Jebakan klasik UAS ada dua: menukar posisi $\\chi^2_{\\alpha/2}$ (nilai besar di penyebut batas bawah) dengan $\\chi^2_{1-\\alpha/2}$ (nilai kecil di penyebut batas atas), serta lupa menguadratkan simpangan baku $s$ menjadi $s^2$.",
+      "exact_formula_or_rule": "SK $(1-\\alpha)$ untuk $\\sigma^2$: $\\frac{(n-1)s^2}{\\chi^2_{\\alpha/2;\\, n-1}} < \\sigma^2 < \\frac{(n-1)s^2}{\\chi^2_{1-\\alpha/2;\\, n-1}}$",
+      "visual": {
+        "type": "curve",
+        "caption": "Distribusi Chi-Square menceng kanan: nilai kritis kanan (besar) masuk penyebut batas bawah SK σ²",
+        "variant": "chisquare",
+        "markers": [
+          "χ²_{1−α/2} (kecil → penyebut batas atas)",
+          "Puncak kurva positif",
+          "χ²_{α/2} (besar → penyebut batas bawah)"
+        ]
+      },
+      "question": "Dari sampel acak $n = 25$ latensi paket jaringan (populasi Normal) diperoleh **simpangan baku sampel** $s = 5\\text{ ms}$. Diketahui nilai tabel $\\chi^2_{0{,}025;\\,24} = 39{,}36$ dan $\\chi^2_{0{,}975;\\,24} = 12{,}40$. Selang kepercayaan $95\\%$ bagi **varians populasi** $\\sigma^2$ (dalam $\\text{ms}^2$) adalah...",
+      "options": [
+        "$[3{,}05;\\; 9{,}68]$",
+        "$[15{,}88;\\; 50{,}40]$",
+        "$[15{,}24;\\; 48{,}39]$",
+        "$[48{,}39;\\; 15{,}24]$"
+      ],
+      "answer_index": 2,
+      "option_feedback": [
+        {
+          "status": "kurang_benar",
+          "reason": "Posisi penyebut $\\chi^2$ dan derajat bebas $24$ sudah benar, tetapi lupa menguadratkan simpangan baku $s = 5$ menjadi varians $s^2 = 25$ ($24 \\times 5 = 120$, bukan $600$)."
+        },
+        {
+          "status": "kurang_benar",
+          "reason": "Kuadrat $s^2 = 25$ dan urutan penyebut $\\chi^2$ sudah benar, namun memakai $n = 25$ alih-alih $n - 1 = 24$ di pembilang ($625/39{,}36$ dan $625/12{,}40$)."
+        },
+        {
+          "status": "benar",
+          "reason": "Pembilang $(n-1)s^2 = 24 \\times 5^2 = 600$; batas bawah $= 600 / 39{,}36 \\approx 15{,}24$ dan batas atas $= 600 / 12{,}40 \\approx 48{,}39$."
+        },
+        {
+          "status": "salah",
+          "reason": "Menukar penyebut $\\chi^2_{0{,}025}$ dan $\\chi^2_{0{,}975}$ menyebabkan batas bawah lebih besar daripada batas atas, yang secara matematis tidak valid."
+        }
+      ],
+      "key_takeaway": "Pada SK varians $\\chi^2$, selalu bagi $(n-1)s^2$ dengan angka $\\chi^2$ BESAR untuk batas bawah dan angka $\\chi^2$ KECIL untuk batas atas."
+    }
   ]
 }
